@@ -7,7 +7,7 @@ use std::{
 use crate::modules;
 use common::{
     components::registry::{self, ComponentExecuteAction, RegistryHandle},
-    utils::actors::CallError,
+    utils::actors::{CallError, SpawnExt},
 };
 use kameo::{Actor, error::HookError, message, prelude::*};
 use plugin_runtime::{
