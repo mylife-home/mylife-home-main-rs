@@ -790,8 +790,8 @@ impl Project {
         changes: &mut Vec<Change>,
         view: &ViewKey,
         id: TemplateInstanceId,
-        x: i32,
-        y: i32,
+        x: Option<i32>,
+        y: Option<i32>,
     ) -> Result<Self, UiModelError> {
         let view = self.view(view)?;
         let instance = view.instances().get_required(&id)?.moved(x, y);

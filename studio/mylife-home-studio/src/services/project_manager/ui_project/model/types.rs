@@ -393,10 +393,17 @@ impl TemplateInstance {
         Arc::new(instance)
     }
 
-    pub fn moved(&self, x: i32, y: i32) -> Arc<Self> {
+    pub fn moved(&self, x: Option<i32>, y: Option<i32>) -> Arc<Self> {
         let mut instance = self.clone();
-        instance.x = x;
-        instance.y = y;
+
+        if let Some(x) = x {
+            instance.x = x;
+        }
+
+        if let Some(y) = y {
+            instance.y = y;
+        }
+
         Arc::new(instance)
     }
 

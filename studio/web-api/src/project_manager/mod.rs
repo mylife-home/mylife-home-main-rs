@@ -1356,8 +1356,8 @@ pub struct MoveTemplateInstanceUiProjectCall {
     pub view_type: ViewType,
     pub view_id: String,
     pub id: String,
-    pub x: i32,
-    pub y: i32,
+    pub x: Option<i32>,
+    pub y: Option<i32>,
 }
 
 register_ts!(MoveTemplateInstanceUiProjectCall);
