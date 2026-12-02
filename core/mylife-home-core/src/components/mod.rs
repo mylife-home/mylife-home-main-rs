@@ -38,11 +38,6 @@ pub struct ComponentConfig {
 pub struct LocalComponentsHandle(ActorHandle<LocalComponents>);
 
 impl LocalComponentsHandle {
-    /// Create a new access
-    // pub fn new() -> Result<Self, HandleLookupError> {
-    //     Ok(Self(ActorHandle::from_name(LOCAL_COMPONENTS_NAME)?))
-    // }
-
     fn from_actor_ref(actor_ref: ActorRef<LocalComponents>) -> Self {
         Self(ActorHandle::from_ref(actor_ref, LOCAL_COMPONENTS_NAME))
     }
@@ -124,15 +119,15 @@ struct LocalComponents {
 #[derive(Debug, Error)]
 enum LocalComponentsActorError {
     #[error("Failed to lookup actor handle: {0}")]
-    HandleLookupError(#[from] HandleLookupError),
+    HandleLookup(#[from] HandleLookupError),
     #[error("Failed to add rpc service: {0}")]
-    RpcServiceAddError(#[from] CallError<RpcServiceAddError>),
+    RpcServiceAdd(#[from] CallError<RpcServiceAddError>),
     #[error("Failed to remove rpc service: {0}")]
-    RpcServiceRemoveError(#[from] CallError<RpcServiceRemoveError>),
+    RpcServiceRemove(#[from] CallError<RpcServiceRemoveError>),
     #[error("Failed to call store: {0}")]
-    StoreError(#[source] CallError),
+    StoreCall(#[source] CallError),
     #[error("failed to add component: {0}")]
-    LocalComponentAddError(#[from] LocalComponentAddError),
+    LocalComponentAdd(#[from] LocalComponentAddError),
 }
 
 impl Actor for LocalComponents {
@@ -209,7 +204,7 @@ impl message::Message<Start> for LocalComponents {
             .store
             .component_list()
             .await
-            .map_err(|e| LocalComponentsActorError::StoreError(e))?
+            .map_err(LocalComponentsActorError::StoreCall)?
         {
             self.add_component(config).await?;
         }

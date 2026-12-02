@@ -24,8 +24,8 @@ impl MylifePluginHooks for BinaryToPercent {
     }
 
     fn init(&mut self) -> Result<(), Self::Error> {
-        self.low = self.low.max(0).min(100);
-        self.high = self.high.max(0).min(100);
+        self.low = self.low.clamp(0, 100);
+        self.high = self.high.clamp(0, 100);
         self.value.set(self.low);
         Ok(())
     }

@@ -51,6 +51,9 @@ impl From<Infallible> for PluginError {
     }
 }
 
+/// What a component calls to report that one of its state members changed.
+pub type StateChangeHandler = dyn Fn(/*name:*/ &str, /*value:*/ &Value) + Send + Sync;
+
 /// MylifePluginRuntime represents a plugin type: it carries the plugin
 /// metadata and acts as a factory for component instances.
 pub trait MylifePluginRuntime: Send + Sync + Debug {
@@ -62,7 +65,7 @@ pub trait MylifePluginRuntime: Send + Sync + Debug {
         &self,
         id: &str,
         waker: Box<dyn Fn() + Send + Sync>,
-        state_change: Box<dyn Fn(/*name:*/ &str, /*value:*/ &Value) + Send + Sync>,
+        state_change: Box<StateChangeHandler>,
     ) -> Box<dyn MylifeComponent>;
 }
 

@@ -2,7 +2,7 @@ use std::{collections::HashMap, fmt, sync::Arc};
 
 use crate::{
     MylifePlugin, WakeHandle,
-    runtime::{ConfigError, MylifeComponent, MylifePluginRuntime, PluginError},
+    runtime::{ConfigError, MylifeComponent, MylifePluginRuntime, PluginError, StateChangeHandler},
 };
 use common::components::{
     metadata::PluginMetadata,
@@ -40,7 +40,7 @@ impl<PluginType: MylifePlugin> MylifePluginRuntime for PluginRuntimeImpl<PluginT
         &self,
         id: &str,
         waker: Box<dyn Fn() + Send + Sync>,
-        state_change: Box<dyn Fn(/*name:*/ &str, /*value:*/ &Value) + Send + Sync>,
+        state_change: Box<StateChangeHandler>,
     ) -> Box<dyn MylifeComponent> {
         ComponentImpl::<PluginType>::new(
             &self.access,
@@ -105,7 +105,7 @@ struct ComponentImpl<PluginType: MylifePlugin> {
     component: PluginType,
     id: String,
     plugin_metadata: Arc<PluginMetadata>,
-    state_change: Arc<dyn Fn(/*name:*/ &str, /*value:*/ &Value) + Send + Sync>,
+    state_change: Arc<StateChangeHandler>,
 }
 
 impl<PluginType: MylifePlugin> fmt::Debug for ComponentImpl<PluginType> {
@@ -125,7 +125,7 @@ impl<PluginType: MylifePlugin> ComponentImpl<PluginType> {
         id: &str,
         plugin_metadata: Arc<PluginMetadata>,
         waker: Box<dyn Fn() + Send + Sync>,
-        state_change: Box<dyn Fn(/*name:*/ &str, /*value:*/ &Value) + Send + Sync>,
+        state_change: Box<StateChangeHandler>,
     ) -> Box<Self> {
         Box::new(ComponentImpl {
             access: access.clone(),

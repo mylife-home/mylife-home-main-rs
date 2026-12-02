@@ -233,9 +233,9 @@ impl LocalComponent {
                 ConfigType::String => raw_value
                     .as_str()
                     .map(|v| ConfigValue::String(v.to_owned())),
-                ConfigType::Bool => raw_value.as_bool().map(|v| ConfigValue::Bool(v)),
-                ConfigType::Integer => raw_value.as_i64().map(|v| ConfigValue::Integer(v)),
-                ConfigType::Float => raw_value.as_f64().map(|v| ConfigValue::Float(v)),
+                ConfigType::Bool => raw_value.as_bool().map(ConfigValue::Bool),
+                ConfigType::Integer => raw_value.as_i64().map(ConfigValue::Integer),
+                ConfigType::Float => raw_value.as_f64().map(ConfigValue::Float),
             };
 
             let value =
@@ -276,7 +276,7 @@ impl Actor for LocalComponent {
                 actor_ref.clone().recipient(),
             )
             .await
-            .map_err(|error| LocalComponentActorError::component_add_error(error))?;
+            .map_err(LocalComponentActorError::component_add_error)?;
 
         let waker = {
             let id = id.clone();
@@ -359,7 +359,7 @@ impl Actor for LocalComponent {
         self.registry
             .component_remove(self.id.clone())
             .await
-            .map_err(|error| LocalComponentActorError::component_remove_error(error))?;
+            .map_err(LocalComponentActorError::component_remove_error)?;
 
         Ok(())
     }

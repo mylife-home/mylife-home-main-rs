@@ -20,11 +20,8 @@ pub fn derive_mylife_plugin(input: proc_macro::TokenStream) -> proc_macro::Token
     let mut streams = Vec::new();
     let mut errors = darling::Error::accumulator();
 
-    match errors.handle(attributes::MylifePlugin::from_derive_input(&input)) {
-        Some(attr_plugin) => {
-            streams.push(process_plugin(name, &attr_plugin));
-        }
-        None => (),
+    if let Some(attr_plugin) = errors.handle(attributes::MylifePlugin::from_derive_input(&input)) {
+        streams.push(process_plugin(name, &attr_plugin));
     };
 
     let fields = if let syn::Data::Struct(data) = &input.data {
@@ -38,20 +35,18 @@ pub fn derive_mylife_plugin(input: proc_macro::TokenStream) -> proc_macro::Token
             let attr_ident = attr.path().get_ident().unwrap();
             match attr_ident.to_string().as_str() {
                 "mylife_config" => {
-                    match errors.handle(attributes::MylifeConfig::from_field(&field)) {
-                        Some(attr_config) => {
-                            streams.push(process_config(name, &attr_config));
-                        }
-                        None => (),
+                    if let Some(attr_config) =
+                        errors.handle(attributes::MylifeConfig::from_field(field))
+                    {
+                        streams.push(process_config(name, &attr_config));
                     };
                 }
 
                 "mylife_state" => {
-                    match errors.handle(attributes::MylifeState::from_field(&field)) {
-                        Some(attr_state) => {
-                            streams.push(process_state(name, &attr_state));
-                        }
-                        None => (),
+                    if let Some(attr_state) =
+                        errors.handle(attributes::MylifeState::from_field(field))
+                    {
+                        streams.push(process_state(name, &attr_state));
                     };
                 }
 
@@ -130,21 +125,18 @@ pub fn mylife_actions(
                 let attr_ident = attr.path().get_ident().unwrap();
                 match attr_ident.to_string().as_str() {
                     "mylife_action" => {
-                        match errors.handle(attributes::MylifeAction::from_attributes(
-                            slice::from_ref(attr),
-                        )) {
-                            Some(attr_action) => {
-                                streams.push(process_action(name, &method.sig, &attr_action));
-                            }
-                            None => (),
+                        if let Some(attr_action) = errors.handle(
+                            attributes::MylifeAction::from_attributes(slice::from_ref(attr)),
+                        ) {
+                            streams.push(process_action(name, &method.sig, &attr_action));
                         };
 
-                        return false;
+                        false
                     }
 
                     unknown => {
                         emit_warning!(attr_ident, "Ignored attribute : {}", unknown);
-                        return true;
+                        true
                     }
                 }
             });
@@ -208,14 +200,14 @@ fn process_config(plugin_name: &syn::Ident, attr: &attributes::MylifeConfig) -> 
         }
     };
 
-    if let Some(provided_type) = &attr.r#type {
-        if r#type != *provided_type {
-            abort_call_site!(
-                "Wrong type provided for config '{}': should be '{:#?}'",
-                name,
-                r#type
-            );
-        }
+    if let Some(provided_type) = &attr.r#type
+        && r#type != *provided_type
+    {
+        abort_call_site!(
+            "Wrong type provided for config '{}': should be '{:#?}'",
+            name,
+            r#type
+        );
     }
 
     quote! {
@@ -326,7 +318,7 @@ fn process_action(
 fn get_state_type(var_type: &syn::Type) -> &syn::Type {
     if let syn::Type::Path(path) = var_type {
         let seg = path.path.segments.last().unwrap();
-        if seg.ident.to_string() != "State" {
+        if seg.ident != "State" {
             abort!(
                 seg.ident.span(),
                 "mylife_state variable must be of type State"
@@ -339,10 +331,9 @@ fn get_state_type(var_type: &syn::Type) -> &syn::Type {
             lt_token: _,
             gt_token: _,
         }) = &seg.arguments
+            && let syn::GenericArgument::Type(arg_type) = args.first().unwrap()
         {
-            if let syn::GenericArgument::Type(arg_type) = args.first().unwrap() {
-                return arg_type;
-            }
+            return arg_type;
         }
     }
 

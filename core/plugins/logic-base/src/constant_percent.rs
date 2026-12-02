@@ -21,7 +21,7 @@ impl MylifePluginHooks for ConstantPercent {
     }
 
     fn init(&mut self) -> Result<(), Self::Error> {
-        let value = self.config_value.max(0).min(100);
+        let value = self.config_value.clamp(0, 100);
         self.value.set(value);
         Ok(())
     }

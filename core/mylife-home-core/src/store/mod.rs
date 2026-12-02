@@ -99,13 +99,13 @@ struct Store {
 #[derive(Debug, Error)]
 enum StoreActorError {
     #[error("Failed to lookup actor handle: {0}")]
-    HandleLookupError(#[from] HandleLookupError),
+    HandleLookup(#[from] HandleLookupError),
     #[error("Failed to add rpc service: {0}")]
-    RpcServiceAddError(#[from] CallError<RpcServiceAddError>),
+    RpcServiceAdd(#[from] CallError<RpcServiceAddError>),
     #[error("Failed to remove rpc service: {0}")]
-    RpcServiceRemoveError(#[from] CallError<RpcServiceRemoveError>),
+    RpcServiceRemove(#[from] CallError<RpcServiceRemoveError>),
     #[error("Failed to load store: {0}")]
-    LoadError(#[from] LoadError),
+    Load(#[from] LoadError),
 }
 
 impl Actor for Store {
@@ -303,12 +303,12 @@ impl Store {
     async fn save(&self) -> Result<(), SaveError> {
         let mut items = Vec::with_capacity(self.bindings.len() + self.components.len());
 
-        for (_, config) in &self.bindings {
-            items.push(FileItemRef::Binding(&config));
+        for config in self.bindings.values() {
+            items.push(FileItemRef::Binding(config));
         }
 
-        for (_, config) in &self.components {
-            items.push(FileItemRef::Component(&config));
+        for config in self.components.values() {
+            items.push(FileItemRef::Component(config));
         }
 
         let content = serde_json::to_string_pretty(&items)?;
@@ -319,14 +319,14 @@ impl Store {
 
         fs::write(&self.path, content).await?;
 
-        if let Some(mount_point) = &self.mount_point {
-            if let Err(error) = Self::remount(mount_point, true) {
-                tracing::error!(
-                    %error,
-                    mount_point,
-                    "could not set mount point back to read-only"
-                );
-            }
+        if let Some(mount_point) = &self.mount_point
+            && let Err(error) = Self::remount(mount_point, true)
+        {
+            tracing::error!(
+                %error,
+                mount_point,
+                "could not set mount point back to read-only"
+            );
         }
 
         Ok(())

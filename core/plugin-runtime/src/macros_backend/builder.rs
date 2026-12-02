@@ -121,6 +121,12 @@ impl<PluginType: MylifePlugin + 'static> PluginRuntimeBuilder<PluginType> {
     }
 }
 
+impl<PluginType: MylifePlugin + 'static> Default for PluginRuntimeBuilder<PluginType> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub type BuilderPartCallback<PluginType> = fn(builder: &mut PluginRuntimeBuilder<PluginType>);
 
 #[macro_export]

@@ -21,7 +21,7 @@ impl MylifePluginHooks for ConstantByte {
     }
 
     fn init(&mut self) -> Result<(), Self::Error> {
-        let value = self.config_value.max(0).min(255);
+        let value = self.config_value.clamp(0, 255);
         self.value.set(value);
         Ok(())
     }

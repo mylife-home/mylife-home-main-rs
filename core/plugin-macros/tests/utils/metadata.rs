@@ -66,7 +66,7 @@ impl TestMetadata {
         self.config.push(TestConfigItem {
             name: String::from(name),
             description: description.map(str::to_string),
-            value_type: value_type,
+            value_type,
         });
 
         self.config.sort_by_key(|item| item.name.clone());

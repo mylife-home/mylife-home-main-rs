@@ -90,8 +90,11 @@ impl ValueBinaryDemo {
     }
 }
 
+/// One pending change to apply to the component on the next wake.
+type Update<ComponentType> = Box<dyn FnOnce(&mut ComponentType) + Send>;
+
 struct UpdateSync<ComponentType> {
-    queue: Mutex<Vec<Box<dyn FnOnce(&mut ComponentType) + Send>>>,
+    queue: Mutex<Vec<Update<ComponentType>>>,
     waker: WakeHandle,
 }
 
@@ -112,7 +115,7 @@ impl<ComponentType> UpdateSync<ComponentType> {
         }
     }
 
-    fn queue(&self) -> MutexGuard<'_, Vec<Box<dyn FnOnce(&mut ComponentType) + Send>>> {
+    fn queue(&self) -> MutexGuard<'_, Vec<Update<ComponentType>>> {
         self.queue.lock().expect("cannot lock mutex")
     }
 

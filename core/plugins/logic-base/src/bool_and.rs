@@ -28,7 +28,7 @@ impl MylifePluginHooks for BoolAnd {
     }
 
     fn init(&mut self) -> Result<(), Self::Error> {
-        self.state = vec![false; self.used_count.min(8).max(0) as usize];
+        self.state = vec![false; self.used_count.clamp(0, 8) as usize];
         self.recompute();
         Ok(())
     }

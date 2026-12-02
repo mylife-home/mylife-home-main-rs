@@ -47,11 +47,6 @@ impl fmt::Display for BindingConfig {
 pub struct BindingsHandle(ActorHandle<Bindings>);
 
 impl BindingsHandle {
-    /// Create a new access
-    // pub fn new() -> Result<Self, HandleLookupError> {
-    //     Ok(Self(ActorHandle::from_name(BINDINGS_NAME)?))
-    // }
-
     fn from_actor_ref(actor_ref: ActorRef<Bindings>) -> Self {
         Self(ActorHandle::from_ref(actor_ref, BINDINGS_NAME))
     }
@@ -102,15 +97,15 @@ struct Bindings {
 #[derive(Debug, Error)]
 enum BindingsActorError {
     #[error("Failed to lookup actor handle: {0}")]
-    HandleLookupError(#[from] HandleLookupError),
+    HandleLookup(#[from] HandleLookupError),
     #[error("Failed to add rpc service: {0}")]
-    RpcServiceAddError(#[from] CallError<RpcServiceAddError>),
+    RpcServiceAdd(#[from] CallError<RpcServiceAddError>),
     #[error("Failed to remove rpc service: {0}")]
-    RpcServiceRemoveError(#[from] CallError<RpcServiceRemoveError>),
+    RpcServiceRemove(#[from] CallError<RpcServiceRemoveError>),
     #[error("Failed to call store: {0}")]
-    StoreError(#[source] CallError),
+    StoreCall(#[source] CallError),
     #[error("failed to add component: {0}")]
-    BindingAddError(#[from] BindingAddError),
+    BindingAdd(#[from] BindingAddError),
 }
 
 impl Actor for Bindings {
@@ -131,7 +126,7 @@ impl Actor for Bindings {
             .store
             .binding_list()
             .await
-            .map_err(|e| BindingsActorError::StoreError(e))?
+            .map_err(BindingsActorError::StoreCall)?
         {
             _self.add_binding(config).await?;
         }
@@ -421,9 +416,9 @@ impl Binding {
 
     async fn find_component(
         &self,
-        id: &String,
+        id: &str,
     ) -> Result<Option<ComponentInfo>, CallError<ComponentGetError>> {
-        match self.registry.get_component(id.clone()).await {
+        match self.registry.get_component(id.to_owned()).await {
             Ok(component) => Ok(Some(component)),
             Err(err) => {
                 if let HandlerError(err) = &err
@@ -432,7 +427,7 @@ impl Binding {
                     return Ok(None);
                 }
 
-                return Err(err);
+                Err(err)
             }
         }
     }

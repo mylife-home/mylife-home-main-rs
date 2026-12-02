@@ -49,7 +49,7 @@ pub fn get_type(
             metadata::Type::Complex => abort_call_site!("Complex value not supported for now"),
         }
 
-        return provided_type.clone();
+        provided_type.clone()
     } else {
         let typ = match native_type_name.as_str() {
             "f64" => metadata::Type::Float,
@@ -60,15 +60,15 @@ pub fn get_type(
             }
         };
 
-        return attributes::Type::new(typ);
+        attributes::Type::new(typ)
     }
 }
 
 fn get_native_type_name(native_type: &syn::Type) -> String {
-    if let syn::Type::Path(path) = native_type {
-        if let Some(ident) = path.path.get_ident() {
-            return ident.to_string();
-        }
+    if let syn::Type::Path(path) = native_type
+        && let Some(ident) = path.path.get_ident()
+    {
+        return ident.to_string();
     }
 
     abort_call_site!("Invalid type '{:?}'", native_type);
@@ -85,7 +85,7 @@ pub fn make_member_name(name: &syn::Ident) -> String {
 }
 
 pub fn dump_output(output: &TokenStream) {
-    if !env::var("PRINT_MACRO_OUTPUT").is_ok() {
+    if env::var("PRINT_MACRO_OUTPUT").is_err() {
         return;
     }
 
