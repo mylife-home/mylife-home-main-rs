@@ -1,0 +1,16 @@
+[package]
+name = "component_host"
+version = "1.0.0"
+edition = "2024"
+
+[features]
+testing = []
+
+[dependencies]
+common = { path = "../../common" }
+kameo = { workspace = true }
+plugin_runtime = { path = "../plugin-runtime" }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
+tracing = { workspace = true }

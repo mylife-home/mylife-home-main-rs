@@ -326,6 +326,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "component_host"
+version = "1.0.0"
+dependencies = [
+ "common",
+ "kameo",
+ "plugin_runtime",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "const-oid"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1219,6 +1232,7 @@ dependencies = [
  "async-trait",
  "clap",
  "common",
+ "component_host",
  "futures",
  "kameo",
  "kameo_actors",
@@ -1366,6 +1380,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 name = "plugin_logic_base"
 version = "1.0.0"
 dependencies = [
+ "component_host",
  "inventory",
  "lazy_static",
  "plugin_macros",

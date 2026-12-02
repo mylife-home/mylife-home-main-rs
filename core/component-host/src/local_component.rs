@@ -4,7 +4,6 @@ use std::{
     sync::Arc,
 };
 
-use crate::modules;
 use common::{
     components::registry::{self, ComponentExecuteAction, RegistryHandle},
     utils::actors::{CallError, SpawnExt},
@@ -12,7 +11,7 @@ use common::{
 use kameo::{Actor, error::HookError, message, prelude::*};
 use plugin_runtime::{
     metadata::{ConfigType, MemberType, PluginMetadata},
-    runtime::{Config, ConfigError, ConfigValue, MylifeComponent, Value},
+    runtime::{Config, ConfigError, ConfigValue, MylifeComponent, MylifePluginRuntime, Value},
 };
 use thiserror::Error;
 
@@ -105,7 +104,9 @@ impl fmt::Debug for LocalComponent {
 #[derive(Debug)]
 pub struct LocalComponentConfig {
     pub id: String,
-    pub plugin: String,
+    /// The plugin to instantiate. Which plugins exist is the caller's to know,
+    /// so the host takes the one it is to run rather than resolve a name.
+    pub plugin: &'static dyn MylifePluginRuntime,
     pub config: RawConfig,
     pub registry: RegistryHandle,
 }
@@ -113,9 +114,6 @@ pub struct LocalComponentConfig {
 /// LocalComponentActorError occurs when something goes wrong in a local component actor.
 #[derive(Debug, Error)]
 pub enum LocalComponentActorError {
-    #[error("plugin '{0}' not found")]
-    PluginNotFound(String),
-
     #[error("component add error: {0}")]
     ComponentAddError(#[from] CallError<registry::ComponentAddError>),
 
@@ -144,10 +142,6 @@ pub enum LocalComponentActorError {
 }
 
 impl LocalComponentActorError {
-    pub fn plugin_not_found(plugin: impl Into<String>) -> Arc<Self> {
-        Arc::new(LocalComponentActorError::PluginNotFound(plugin.into()))
-    }
-
     pub fn component_add_error(error: CallError<registry::ComponentAddError>) -> Arc<Self> {
         Arc::new(LocalComponentActorError::ComponentAddError(error))
     }
@@ -258,10 +252,6 @@ impl Actor for LocalComponent {
             config,
             registry,
         } = config;
-
-        let plugin = modules::registry()
-            .plugin(&plugin)
-            .ok_or_else(|| LocalComponentActorError::plugin_not_found(plugin.clone()))?;
 
         let config = Self::translate_config(plugin.metadata(), config).map_err(|error| {
             LocalComponentActorError::config_translation_error(id.clone(), error)

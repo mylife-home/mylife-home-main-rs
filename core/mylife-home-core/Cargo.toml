@@ -13,6 +13,7 @@ path = "src/main.rs"
 async-trait = { workspace = true }
 clap = { workspace = true, features = ["derive"] }
 common = { path = "../../common" }
+component_host = { path = "../component-host" }
 futures = { workspace = true }
 kameo = { workspace = true, features = ["console"] }
 kameo_actors = { workspace = true }

@@ -11,15 +11,10 @@ use kameo::{Actor, message, prelude::*};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use crate::{
-    components::local_component::{
-        ComponentStartError, LocalComponentConfig, LocalComponentHandle, RawConfig,
-    },
-    modules,
-    store::StoreHandle,
-};
+use component_host::{ComponentStartError, LocalComponentConfig, LocalComponentHandle, RawConfig};
 
-mod local_component;
+use crate::{modules, store::StoreHandle};
+
 mod rpc_services;
 
 const LOCAL_COMPONENTS_NAME: &str = "components.local";
@@ -221,6 +216,9 @@ pub enum LocalComponentAddError {
     #[error("component '{0}' already exists")]
     AlreadyExists(String),
 
+    #[error("plugin '{0}' not found")]
+    PluginNotFound(String),
+
     #[error(transparent)]
     ComponentStartError(#[from] ComponentStartError),
 }
@@ -242,20 +240,24 @@ impl LocalComponents {
         &mut self,
         config: ComponentConfig,
     ) -> Result<(), LocalComponentAddError> {
-        let local_config = LocalComponentConfig {
-            id: config.id.clone(),
-            plugin: config.plugin.clone(),
-            config: config.config.clone(),
-            registry: self.registry.clone(),
-        };
-
         let id = config.id.clone();
 
         if self.components.contains_key(&id) {
             return Err(LocalComponentAddError::AlreadyExists(id));
         }
 
-        let component = LocalComponentHandle::start(local_config).await?;
+        let plugin = modules::registry()
+            .plugin(&config.plugin)
+            .ok_or_else(|| LocalComponentAddError::PluginNotFound(config.plugin.clone()))?;
+
+        let component = LocalComponentHandle::start(LocalComponentConfig {
+            id: id.clone(),
+            plugin,
+            config: config.config.clone(),
+            registry: self.registry.clone(),
+        })
+        .await?;
+
         self.components.insert(id, component);
 
         if let Err(error) = self.store.component_set(config.clone()).await {

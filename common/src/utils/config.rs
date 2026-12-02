@@ -12,9 +12,13 @@ static CONFIG: OnceLock<HashMap<String, toml::Value>> = OnceLock::new();
 pub fn init(path: &str) {
     let raw = std::fs::read_to_string(path)
         .unwrap_or_else(|e| panic!("could not read config '{}': {}", path, e));
-    let expanded = expand_env(&raw);
+    init_from_str(&raw, path);
+}
+
+pub fn init_from_str(raw: &str, origin: &str) {
+    let expanded = expand_env(raw);
     let sections: HashMap<String, toml::Value> = toml::from_str(&expanded)
-        .unwrap_or_else(|e| panic!("could not parse config '{}': {}", path, e));
+        .unwrap_or_else(|e| panic!("could not parse config '{}': {}", origin, e));
     CONFIG.set(sections).expect("config already initialized");
 }
 
