@@ -342,7 +342,7 @@ dependencies = [
 
 [[package]]
 name = "core-component-host"
-version = "1.0.0"
+version = "0.0.0"
 dependencies = [
  "common",
  "core-plugin-runtime",
@@ -361,7 +361,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 
 [[package]]
 name = "core-plugin-macros"
-version = "1.0.0"
+version = "0.0.0"
 dependencies = [
  "convert_case",
  "core-plugin-runtime",
@@ -377,7 +377,7 @@ dependencies = [
 
 [[package]]
 name = "core-plugin-runtime"
-version = "1.0.0"
+version = "0.0.0"
 dependencies = [
  "common",
  "inventory",
@@ -1949,7 +1949,7 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "studio-web-api"
-version = "1.0.0"
+version = "0.0.0"
 dependencies = [
  "inventory",
  "serde",
@@ -2343,7 +2343,7 @@ checksum = "abd2fc5d32b590614af8b0a20d837f32eca055edd0bbead59a9cfe80858be003"
 
 [[package]]
 name = "ui-web-api"
-version = "1.0.0"
+version = "0.0.0"
 dependencies = [
  "inventory",
  "serde",
