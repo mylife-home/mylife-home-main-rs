@@ -74,6 +74,53 @@ fn get_native_type_name(native_type: &syn::Type) -> String {
     abort_call_site!("Invalid type '{:?}'", native_type);
 }
 
+/// The module half of every plugin id this crate publishes, as
+/// `<module>.<plugin>`. It is declared in the plugin crate's own manifest:
+///
+/// ```toml
+/// [package.metadata.mylife-home]
+/// module = "logic-base"
+/// ```
+///
+/// so that the wire protocol, and with it every stored component config, does
+/// not move when the package is renamed.
+///
+/// A proc macro expands inside the crate that calls it, so `CARGO_MANIFEST_DIR`
+/// is that crate's directory, not this one's. Cargo rebuilds a crate when its
+/// manifest changes, so editing the module takes effect.
+pub fn read_module_name() -> String {
+    let Ok(dir) = env::var("CARGO_MANIFEST_DIR") else {
+        abort_call_site!("CARGO_MANIFEST_DIR is unset, so the plugin module cannot be read");
+    };
+
+    let path = std::path::Path::new(&dir).join("Cargo.toml");
+
+    let manifest = match std::fs::read_to_string(&path) {
+        Ok(manifest) => manifest,
+        Err(error) => abort_call_site!("Could not read '{}': {}", path.display(), error),
+    };
+
+    let manifest: toml::Table = match manifest.parse() {
+        Ok(manifest) => manifest,
+        Err(error) => abort_call_site!("Could not parse '{}': {}", path.display(), error),
+    };
+
+    let module = manifest
+        .get("package")
+        .and_then(|package| package.get("metadata"))
+        .and_then(|metadata| metadata.get("mylife-home"))
+        .and_then(|section| section.get("module"))
+        .and_then(|module| module.as_str());
+
+    match module {
+        Some(module) => String::from(module),
+        None => abort_call_site!(
+            "'{}' declares no plugin module, add: [package.metadata.mylife-home] module = \"...\"",
+            path.display()
+        ),
+    }
+}
+
 pub fn make_plugin_name(name: &syn::Ident) -> String {
     use convert_case::{Case, Casing};
     name.to_string().to_case(Case::Kebab)

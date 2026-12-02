@@ -61,18 +61,11 @@ impl<PluginType: MylifePlugin + 'static> PluginRuntimeBuilder<PluginType> {
         name: &str,
         description: Option<&str>,
         usage: PluginUsage,
-        package_name: &str,
+        module: &str,
         package_version: &str,
     ) {
-        let module_name = {
-            use convert_case::{Case, Casing};
-
-            let formatted = package_name.to_case(Case::Kebab);
-            String::from(formatted.trim_start_matches("plugin-"))
-        };
-
         self.name = Some(String::from(name));
-        self.module = Some(module_name);
+        self.module = Some(String::from(module));
         self.usage = Some(usage);
         self.version = Some(String::from(package_version));
         self.description = description.map(String::from);

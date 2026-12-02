@@ -3,6 +3,9 @@ name = "plugin_logic_base"
 version = "1.0.0"
 edition = "2024"
 
+[package.metadata.mylife-home]
+module = "logic-base"
+
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 [lib]
 

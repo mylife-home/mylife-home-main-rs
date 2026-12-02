@@ -168,13 +168,14 @@ fn process_plugin(name: &syn::Ident, attr: &attributes::MylifePlugin) -> TokenSt
     let name = attr.name.as_ref().unwrap_or(&struct_name);
     let description = attributes::option_string_to_tokens(&attr.description);
     let usage = &attr.usage;
+    let module = helpers::read_module_name();
 
     quote! {
         builder.set_plugin(
             #name,
             #description,
             #usage,
-            env!("CARGO_PKG_NAME"),
+            #module,
             env!("CARGO_PKG_VERSION")
         );
     }

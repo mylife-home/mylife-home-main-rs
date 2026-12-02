@@ -1402,6 +1402,7 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.118",
+ "toml",
 ]
 
 [[package]]
@@ -1409,7 +1410,6 @@ name = "plugin_runtime"
 version = "1.0.0"
 dependencies = [
  "common",
- "convert_case",
  "inventory",
  "lazy_static",
  "regex 1.12.4",
