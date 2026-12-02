@@ -260,14 +260,45 @@ fn moving_an_instance_sets_its_position() {
             &mut changes,
             &window_view("win"),
             instance_id("inst"),
-            100,
-            200,
+            Some(100),
+            Some(200),
         )
         .unwrap();
 
     let instance = instance_of(&project, &window_view("win"), "inst");
     assert_eq!((instance.x, instance.y), (100, 200));
     assert_eq!(kinds(&changes), ["set-window"]);
+}
+
+#[test]
+fn moving_an_instance_on_one_axis_leaves_the_other_alone() {
+    // The designer edits x and y in separate fields, so each move carries only
+    // the coordinate that changed.
+    let project = project_with_view_contents()
+        .move_template_instance(
+            &mut Vec::new(),
+            &window_view("win"),
+            instance_id("inst"),
+            None,
+            Some(200),
+        )
+        .unwrap();
+
+    let instance = instance_of(&project, &window_view("win"), "inst");
+    assert_eq!((instance.x, instance.y), (30, 200), "x stays at its value");
+
+    let project = project
+        .move_template_instance(
+            &mut Vec::new(),
+            &window_view("win"),
+            instance_id("inst"),
+            Some(100),
+            None,
+        )
+        .unwrap();
+
+    let instance = instance_of(&project, &window_view("win"), "inst");
+    assert_eq!((instance.x, instance.y), (100, 200));
 }
 
 #[test]
