@@ -21,7 +21,29 @@ impl MylifePluginHooks for UiStateBool {
 #[mylife_actions]
 impl UiStateBool {
     #[mylife_action]
-    fn action(&mut self, arg: bool) {
+    fn set_value(&mut self, arg: bool) {
         self.value.set(arg);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "ui-base.ui-state-bool";
+
+    #[tokio::test]
+    async fn it_holds_what_it_is_set_to() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        assert_eq!(component.state("value").await, Value::Bool(false));
+
+        component.action("setValue", Value::Bool(true));
+        component.wait_state("value", Value::Bool(true)).await;
+
+        component.terminate().await;
+        env.terminate().await;
     }
 }

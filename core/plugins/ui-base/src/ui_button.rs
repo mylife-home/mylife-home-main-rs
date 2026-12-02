@@ -25,3 +25,29 @@ impl UiButton {
         self.value.set(arg);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "ui-base.ui-button";
+
+    #[tokio::test]
+    async fn the_state_follows_the_button() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        assert_eq!(component.state("value").await, Value::Bool(false));
+
+        // A button reports both edges, unlike the pulse plugins.
+        component.action("action", Value::Bool(true));
+        component.wait_state("value", Value::Bool(true)).await;
+
+        component.action("action", Value::Bool(false));
+        component.wait_state("value", Value::Bool(false)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

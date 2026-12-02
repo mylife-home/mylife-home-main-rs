@@ -15,20 +15,22 @@
 
 use std::{
     collections::HashMap,
+    convert::Infallible,
     sync::{
-        Once, OnceLock,
+        Arc, Mutex as StdMutex, Once, OnceLock,
         atomic::{AtomicUsize, Ordering},
     },
     time::Duration,
 };
 
 use common::{
-    components::registry::{self, RegistryHandle},
+    components::registry::{self, RegistryHandle, RegistryUpdated},
     utils::{
-        actors::{SchedulerHandle, SpawnedActors, spawn_scheduler},
+        actors::{SchedulerHandle, SpawnedActor, SpawnedActors, spawn_scheduler},
         config,
     },
 };
+use kameo::{Actor, message, prelude::*};
 use plugin_runtime::{
     PluginRegistration,
     runtime::{MylifePluginRuntime, Value},
@@ -49,6 +51,7 @@ pub struct TestEnv {
     _lock: MutexGuard<'static, ()>,
     actors: SpawnedActors,
     registry: RegistryHandle,
+    changes: ChangeLog,
 }
 
 impl TestEnv {
@@ -70,6 +73,13 @@ impl TestEnv {
 
         let registry = RegistryHandle::new().expect("could not reach the component registry");
 
+        // Subscribed before any component exists, so the log also holds the
+        // values published when one starts.
+        let changes: ChangeLog = Arc::new(StdMutex::new(Vec::new()));
+        let (recorder, recorder_ref) = SpawnedActor::start::<Recorder>(changes.clone()).await;
+        registry.on_update().subscribe(recorder_ref);
+        actors.add(recorder);
+
         // A component can only be added for a plugin the registry knows, so the
         // plugins go on it first, as the core does at startup.
         for plugin in plugins().values() {
@@ -83,6 +93,7 @@ impl TestEnv {
             _lock: lock,
             actors,
             registry,
+            changes,
         }
     }
 
@@ -172,6 +183,7 @@ impl ComponentBuilder<'_> {
             id: self.id,
             handle,
             registry,
+            changes: self.env.changes.clone(),
         })
     }
 }
@@ -182,6 +194,7 @@ pub struct Component {
     id: String,
     handle: LocalComponentHandle,
     registry: RegistryHandle,
+    changes: ChangeLog,
 }
 
 impl Component {
@@ -227,13 +240,26 @@ impl Component {
 
     /// Wait for a state to reach a value, panicking with what it held instead.
     pub async fn wait_state(&self, name: &str, expected: Value) {
+        self.wait_state_where(name, &format!("{expected:?}"), |value| *value == expected)
+            .await;
+    }
+
+    /// Wait for a state to satisfy a predicate. `expected` only names what was
+    /// waited for in the panic. For the values `wait_state` cannot match, a
+    /// float state holding NaN above all.
+    pub async fn wait_state_where(
+        &self,
+        name: &str,
+        expected: &str,
+        predicate: impl Fn(&Value) -> bool,
+    ) {
         let deadline = tokio::time::Instant::now() + SETTLE_TIMEOUT;
         let mut last = None;
 
         while tokio::time::Instant::now() < deadline {
             let state = self.states().await.get(name).cloned().flatten();
 
-            if state.as_ref() == Some(&expected) {
+            if state.as_ref().is_some_and(&predicate) {
                 return;
             }
 
@@ -242,13 +268,95 @@ impl Component {
         }
 
         panic!(
-            "state '{name}' of '{}' never became {expected:?}, it holds {last:?}",
+            "state '{name}' of '{}' never became {expected}, it holds {last:?}",
             self.id
+        );
+    }
+
+    /// Every value a state has been published with, in order, starting with
+    /// the one it was published with when the component started.
+    pub fn changes(&self, name: &str) -> Vec<Value> {
+        self.changes
+            .lock()
+            .expect("the change log is poisoned")
+            .iter()
+            .filter(|change| change.component_id == self.id && change.state == name)
+            .map(|change| change.value.clone())
+            .collect()
+    }
+
+    /// Wait for a state to have been published with exactly this sequence of
+    /// values. The only way to assert on a state a component pulses through,
+    /// since by the time `state` is read the pulse is over.
+    pub async fn wait_changes(&self, name: &str, expected: &[Value]) {
+        let deadline = tokio::time::Instant::now() + SETTLE_TIMEOUT;
+
+        while tokio::time::Instant::now() < deadline {
+            if self.changes(name) == expected {
+                return;
+            }
+
+            tokio::time::sleep(POLL_INTERVAL).await;
+        }
+
+        panic!(
+            "state '{name}' of '{}' was never published with {expected:?}, it went {:?}",
+            self.id,
+            self.changes(name)
         );
     }
 
     pub async fn terminate(self) {
         self.handle.terminate().await;
+    }
+}
+
+type ChangeLog = Arc<StdMutex<Vec<StateChange>>>;
+
+#[derive(Debug)]
+struct StateChange {
+    component_id: String,
+    state: String,
+    value: Value,
+}
+
+/// Keeps every state change the registry publishes. Polling a state only ever
+/// shows where it settled, so a value a component passes through would
+/// otherwise be invisible.
+#[derive(Debug)]
+struct Recorder {
+    log: ChangeLog,
+}
+
+impl Actor for Recorder {
+    type Args = ChangeLog;
+    type Error = Infallible;
+
+    async fn on_start(log: Self::Args, _actor_ref: ActorRef<Self>) -> Result<Self, Self::Error> {
+        Ok(Self { log })
+    }
+}
+
+impl message::Message<RegistryUpdated> for Recorder {
+    type Reply = ();
+
+    async fn handle(
+        &mut self,
+        msg: RegistryUpdated,
+        _ctx: &mut Context<Self, Self::Reply>,
+    ) -> Self::Reply {
+        let RegistryUpdated::ComponentStateChanged(change) = msg else {
+            return;
+        };
+
+        self.log
+            .lock()
+            .expect("the change log is poisoned")
+            .push(StateChange {
+                component_id: change.component_id().to_owned(),
+                state: change.state().to_owned(),
+                value: change.value().clone(),
+            });
     }
 }
 

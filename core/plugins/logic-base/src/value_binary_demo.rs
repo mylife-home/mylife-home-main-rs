@@ -137,3 +137,54 @@ impl<ComponentType> UpdateSync<ComponentType> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.value-binary-demo";
+
+    #[tokio::test]
+    async fn it_starts_on_its_configured_value() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("config", true).start().await;
+
+        assert_eq!(component.state("state").await, Value::Bool(true));
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn on_reaches_the_state_through_the_waker() {
+        // 'on' does its work on a spawned task and wakes the component, so this
+        // covers the async path the other actions do not take.
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("config", false).start().await;
+
+        component.action("on", Value::Bool(true));
+        component.wait_state("state", Value::Bool(true)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn off_and_toggle_move_the_state() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("config", true).start().await;
+
+        component.action("off", Value::Bool(true));
+        component.wait_state("state", Value::Bool(false)).await;
+
+        component.action("toggle", Value::Bool(true));
+        component.wait_state("state", Value::Bool(true)).await;
+
+        component.action("toggle", Value::Bool(false));
+        component.wait_state("state", Value::Bool(true)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

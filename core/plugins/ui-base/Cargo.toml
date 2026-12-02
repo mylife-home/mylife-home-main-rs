@@ -13,3 +13,9 @@ inventory = { workspace = true }
 lazy_static = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }
+
+# The host that runs a component, so each plugin's tests drive it the way the
+# core does. Tests only, so the plugins stay free of it at runtime.
+[dev-dependencies]
+component_host = { path = "../../component-host", features = ["testing"] }
+tokio = { workspace = true, features = ["macros", "rt", "test-util"] }

@@ -21,7 +21,27 @@ impl MylifePluginHooks for UiStateFloat {
 #[mylife_actions]
 impl UiStateFloat {
     #[mylife_action]
-    fn action(&mut self, arg: f64) {
+    fn set_value(&mut self, arg: f64) {
         self.value.set(arg);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "ui-base.ui-state-float";
+
+    #[tokio::test]
+    async fn it_holds_what_it_is_set_to() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        component.action("setValue", Value::Float(-2.5));
+        component.wait_state("value", Value::Float(-2.5)).await;
+
+        component.terminate().await;
+        env.terminate().await;
     }
 }

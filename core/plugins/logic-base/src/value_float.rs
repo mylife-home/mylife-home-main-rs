@@ -30,3 +30,35 @@ impl ValueFloat {
         self.value.set(arg);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.value-float";
+
+    #[tokio::test]
+    async fn it_starts_nan() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        let value = component.state("value").await;
+        assert!(value.as_float().is_some_and(f64::is_nan), "got {value:?}");
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn it_holds_what_it_is_set_to() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        component.action("setValue", Value::Float(1.5));
+        component.wait_state("value", Value::Float(1.5)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

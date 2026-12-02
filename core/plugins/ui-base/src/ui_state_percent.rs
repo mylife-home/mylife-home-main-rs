@@ -21,7 +21,29 @@ impl MylifePluginHooks for UiStatePercent {
 #[mylife_actions]
 impl UiStatePercent {
     #[mylife_action(r#type = "range[0;100]")]
-    fn action(&mut self, arg: i64) {
+    fn set_value(&mut self, arg: i64) {
         self.value.set(arg);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "ui-base.ui-state-percent";
+
+    #[tokio::test]
+    async fn it_holds_what_it_is_set_to() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        assert_eq!(component.state("value").await, Value::Range(0));
+
+        component.action("setValue", Value::Range(75));
+        component.wait_state("value", Value::Range(75)).await;
+
+        component.terminate().await;
+        env.terminate().await;
     }
 }

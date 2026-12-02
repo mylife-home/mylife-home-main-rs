@@ -25,3 +25,27 @@ impl ValueNullablePercent {
         self.value.set(arg);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.value-nullable-percent";
+
+    #[tokio::test]
+    async fn it_holds_what_it_is_set_to() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        component.action("setValue", Value::Range(60));
+        component.wait_state("value", Value::Range(60)).await;
+
+        // -1 is the null of this range, and passes through like any other value.
+        component.action("setValue", Value::Range(-1));
+        component.wait_state("value", Value::Range(-1)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

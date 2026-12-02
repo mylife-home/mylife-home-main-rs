@@ -6,7 +6,7 @@ use plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 #[derive(MylifePlugin, Debug, Default)]
 #[mylife_plugin(usage = "logic")]
 pub struct ConstantPercent {
-    #[mylife_config]
+    #[mylife_config(name = "value")]
     config_value: i64,
 
     #[mylife_state(r#type = "range[0;100]")]
@@ -29,3 +29,37 @@ impl MylifePluginHooks for ConstantPercent {
 
 #[mylife_actions]
 impl ConstantPercent {}
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.constant-percent";
+
+    #[tokio::test]
+    async fn it_publishes_its_configured_value() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("value", 42).start().await;
+
+        assert_eq!(component.state("value").await, Value::Range(42));
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn a_value_outside_the_percent_range_is_clamped() {
+        let env = TestEnv::new().await;
+
+        let above = env.component(PLUGIN).config("value", 300).start().await;
+        assert_eq!(above.state("value").await, Value::Range(100));
+        above.terminate().await;
+
+        let below = env.component(PLUGIN).config("value", -5).start().await;
+        assert_eq!(below.state("value").await, Value::Range(0));
+        below.terminate().await;
+
+        env.terminate().await;
+    }
+}

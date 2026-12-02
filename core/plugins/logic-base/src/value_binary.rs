@@ -25,3 +25,28 @@ impl ValueBinary {
         self.value.set(arg);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.value-binary";
+
+    #[tokio::test]
+    async fn it_holds_what_it_is_set_to() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        assert_eq!(component.state("value").await, Value::Bool(false));
+
+        component.action("setValue", Value::Bool(true));
+        component.wait_state("value", Value::Bool(true)).await;
+
+        component.action("setValue", Value::Bool(false));
+        component.wait_state("value", Value::Bool(false)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

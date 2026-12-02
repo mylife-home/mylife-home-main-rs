@@ -28,7 +28,7 @@ impl MylifePluginHooks for FloatAverage {
     }
 
     fn init(&mut self) -> Result<(), Self::Error> {
-        self.state = vec![f64::NAN; self.used_count.max(0) as usize];
+        self.state = vec![f64::NAN; self.used_count.clamp(0, 8) as usize];
         self.recompute();
         Ok(())
     }
@@ -99,5 +99,74 @@ impl FloatAverage {
         };
 
         self.value.set(value);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.float-average";
+
+    fn is_nan(value: &Value) -> bool {
+        value.as_float().is_some_and(f64::is_nan)
+    }
+
+    #[tokio::test]
+    async fn it_averages_its_used_inputs() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("usedCount", 2).start().await;
+
+        component.action("set0", Value::Float(1.0));
+        component.action("set1", Value::Float(3.0));
+        component.wait_state("value", Value::Float(2.0)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn it_holds_nan_until_every_input_has_a_value() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("usedCount", 2).start().await;
+
+        assert!(is_nan(&component.state("value").await));
+
+        // The second input is still NaN, which carries through the sum.
+        component.action("set0", Value::Float(1.0));
+        component.wait_state_where("value", "NaN", is_nan).await;
+
+        component.action("set1", Value::Float(1.0));
+        component.wait_state("value", Value::Float(1.0)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn with_no_used_input_it_holds_nan() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("usedCount", 0).start().await;
+
+        assert!(is_nan(&component.state("value").await));
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn a_used_count_above_the_eight_inputs_is_capped() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("usedCount", 20).start().await;
+
+        for index in 0..8 {
+            component.action(&format!("set{index}"), Value::Float(4.0));
+        }
+
+        component.wait_state("value", Value::Float(4.0)).await;
+
+        component.terminate().await;
+        env.terminate().await;
     }
 }

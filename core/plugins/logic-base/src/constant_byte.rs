@@ -6,7 +6,7 @@ use plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 #[derive(MylifePlugin, Debug, Default)]
 #[mylife_plugin(usage = "logic")]
 pub struct ConstantByte {
-    #[mylife_config]
+    #[mylife_config(name = "value")]
     config_value: i64,
 
     #[mylife_state(r#type = "range[0;255]")]
@@ -29,3 +29,37 @@ impl MylifePluginHooks for ConstantByte {
 
 #[mylife_actions]
 impl ConstantByte {}
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.constant-byte";
+
+    #[tokio::test]
+    async fn it_publishes_its_configured_value() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("value", 200).start().await;
+
+        assert_eq!(component.state("value").await, Value::Range(200));
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn a_value_outside_the_byte_range_is_clamped() {
+        let env = TestEnv::new().await;
+
+        let above = env.component(PLUGIN).config("value", 300).start().await;
+        assert_eq!(above.state("value").await, Value::Range(255));
+        above.terminate().await;
+
+        let below = env.component(PLUGIN).config("value", -5).start().await;
+        assert_eq!(below.state("value").await, Value::Range(0));
+        below.terminate().await;
+
+        env.terminate().await;
+    }
+}

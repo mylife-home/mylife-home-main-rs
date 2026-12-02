@@ -34,3 +34,41 @@ impl BinaryToPulse {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.binary-to-pulse";
+
+    const PULSE: [Value; 3] = [Value::Bool(false), Value::Bool(true), Value::Bool(false)];
+
+    #[tokio::test]
+    async fn a_true_pulses_the_on_state() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        component.action("action", Value::Bool(true));
+
+        component.wait_changes("on", &PULSE).await;
+        assert_eq!(component.changes("off"), vec![Value::Bool(false)]);
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn a_false_pulses_the_off_state() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        component.action("action", Value::Bool(false));
+
+        component.wait_changes("off", &PULSE).await;
+        assert_eq!(component.changes("on"), vec![Value::Bool(false)]);
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

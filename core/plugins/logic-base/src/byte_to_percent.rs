@@ -25,3 +25,39 @@ impl ByteToPercent {
         self.value.set(arg * 100 / 255);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.byte-to-percent";
+
+    #[tokio::test]
+    async fn it_scales_a_byte_onto_the_percent_range() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        component.action("set", Value::Range(255));
+        component.wait_state("value", Value::Range(100)).await;
+
+        component.action("set", Value::Range(0));
+        component.wait_state("value", Value::Range(0)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn the_scale_truncates_rather_than_rounds() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        // 127 * 100 / 255 is 49.8, and integer division keeps 49.
+        component.action("set", Value::Range(127));
+        component.wait_state("value", Value::Range(49)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

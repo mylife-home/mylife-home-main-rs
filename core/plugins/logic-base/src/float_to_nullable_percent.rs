@@ -55,3 +55,90 @@ impl FloatToNullablePercent {
         ((arg - min) * 100.0 / (max - min)).round() as i64
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.float-to-nullable-percent";
+
+    async fn component(env: &TestEnv, min: f64, max: f64) -> component_host::testing::Component {
+        env.component(PLUGIN)
+            .config("min", min)
+            .config("max", max)
+            .start()
+            .await
+    }
+
+    #[tokio::test]
+    async fn it_starts_null() {
+        let env = TestEnv::new().await;
+        let component = component(&env, 0.0, 10.0).await;
+
+        assert_eq!(component.state("value").await, Value::Range(-1));
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn it_maps_its_range_onto_a_percent() {
+        let env = TestEnv::new().await;
+        let component = component(&env, 0.0, 10.0).await;
+
+        component.action("setValue", Value::Float(5.0));
+        component.wait_state("value", Value::Range(50)).await;
+
+        component.action("setValue", Value::Float(2.5));
+        component.wait_state("value", Value::Range(25)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn a_min_above_the_max_counts_down() {
+        let env = TestEnv::new().await;
+        let component = component(&env, 10.0, 0.0).await;
+
+        component.action("setValue", Value::Float(7.5));
+        component.wait_state("value", Value::Range(25)).await;
+
+        component.action("setValue", Value::Float(0.0));
+        component.wait_state("value", Value::Range(100)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn a_value_outside_the_range_is_clamped() {
+        let env = TestEnv::new().await;
+        let component = component(&env, 0.0, 10.0).await;
+
+        component.action("setValue", Value::Float(20.0));
+        component.wait_state("value", Value::Range(100)).await;
+
+        component.action("setValue", Value::Float(-20.0));
+        component.wait_state("value", Value::Range(0)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn nan_is_null() {
+        let env = TestEnv::new().await;
+        let component = component(&env, 0.0, 10.0).await;
+
+        component.action("setValue", Value::Float(5.0));
+        component.wait_state("value", Value::Range(50)).await;
+
+        component.action("setValue", Value::Float(f64::NAN));
+        component.wait_state("value", Value::Range(-1)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

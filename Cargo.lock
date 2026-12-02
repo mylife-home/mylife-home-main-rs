@@ -1422,6 +1422,7 @@ dependencies = [
 name = "plugin_ui_base"
 version = "1.0.0"
 dependencies = [
+ "component_host",
  "inventory",
  "lazy_static",
  "plugin_macros",

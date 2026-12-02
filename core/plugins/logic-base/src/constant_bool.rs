@@ -6,7 +6,7 @@ use plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 #[derive(MylifePlugin, Debug, Default)]
 #[mylife_plugin(usage = "logic")]
 pub struct ConstantBool {
-    #[mylife_config]
+    #[mylife_config(name = "value")]
     config_value: bool,
 
     #[mylife_state]
@@ -28,3 +28,22 @@ impl MylifePluginHooks for ConstantBool {
 
 #[mylife_actions]
 impl ConstantBool {}
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.constant-bool";
+
+    #[tokio::test]
+    async fn it_publishes_its_configured_value() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("value", true).start().await;
+
+        assert_eq!(component.state("value").await, Value::Bool(true));
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

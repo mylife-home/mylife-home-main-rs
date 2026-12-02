@@ -41,3 +41,53 @@ impl StepRelay {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.step-relay";
+
+    #[tokio::test]
+    async fn only_a_true_toggles_it() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        component.action("action", Value::Bool(true));
+        component.wait_state("value", Value::Bool(true)).await;
+
+        // The release of a push button, which must not toggle back.
+        component.action("action", Value::Bool(false));
+
+        component.action("action", Value::Bool(true));
+        component.wait_state("value", Value::Bool(false)).await;
+
+        assert_eq!(
+            component.changes("value"),
+            vec![Value::Bool(false), Value::Bool(true), Value::Bool(false)]
+        );
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn on_and_off_force_the_value() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        component.action("on", Value::Bool(true));
+        component.wait_state("value", Value::Bool(true)).await;
+
+        component.action("on", Value::Bool(false));
+        component.action("off", Value::Bool(false));
+        component.wait_state("value", Value::Bool(true)).await;
+
+        component.action("off", Value::Bool(true));
+        component.wait_state("value", Value::Bool(false)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

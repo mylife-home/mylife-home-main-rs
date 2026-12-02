@@ -25,3 +25,26 @@ impl BoolNot {
         self.value.set(!arg);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.bool-not";
+
+    #[tokio::test]
+    async fn it_inverts_its_input() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        component.action("set", Value::Bool(false));
+        component.wait_state("value", Value::Bool(true)).await;
+
+        component.action("set", Value::Bool(true));
+        component.wait_state("value", Value::Bool(false)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

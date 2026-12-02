@@ -141,6 +141,21 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_used_count_above_the_eight_inputs_is_capped() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("usedCount", 20).start().await;
+
+        for index in 0..8 {
+            component.action(&format!("set{index}"), Value::Bool(true));
+        }
+
+        component.wait_state("value", Value::Bool(true)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
     async fn with_no_used_input_it_holds() {
         // Nothing to be false, so the conjunction is vacuously true. Worth
         // pinning down, since it is the state a misconfigured component sits in.

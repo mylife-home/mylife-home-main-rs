@@ -28,7 +28,7 @@ impl MylifePluginHooks for BoolOr {
     }
 
     fn init(&mut self) -> Result<(), Self::Error> {
-        self.state = vec![false; self.used_count.max(0) as usize];
+        self.state = vec![false; self.used_count.clamp(0, 8) as usize];
         self.recompute();
         Ok(())
     }
@@ -94,5 +94,57 @@ impl BoolOr {
     fn recompute(&mut self) {
         let value = self.state.iter().any(|item| *item);
         self.value.set(value);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.bool-or";
+
+    #[tokio::test]
+    async fn it_holds_once_any_used_input_does() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("usedCount", 2).start().await;
+
+        assert_eq!(component.state("value").await, Value::Bool(false));
+
+        component.action("set1", Value::Bool(true));
+        component.wait_state("value", Value::Bool(true)).await;
+
+        component.action("set1", Value::Bool(false));
+        component.wait_state("value", Value::Bool(false)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn an_input_above_used_count_is_ignored() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("usedCount", 1).start().await;
+
+        // Out of range, so it must neither be stored nor stop the component
+        // answering the input that is in range.
+        component.action("set5", Value::Bool(true));
+
+        component.action("set0", Value::Bool(true));
+        component.wait_state("value", Value::Bool(true)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn with_no_used_input_it_stays_false() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).config("usedCount", 0).start().await;
+
+        assert_eq!(component.state("value").await, Value::Bool(false));
+
+        component.terminate().await;
+        env.terminate().await;
     }
 }

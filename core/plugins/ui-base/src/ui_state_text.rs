@@ -21,7 +21,31 @@ impl MylifePluginHooks for UiStateText {
 #[mylife_actions]
 impl UiStateText {
     #[mylife_action]
-    fn action(&mut self, arg: String) {
+    fn set_value(&mut self, arg: String) {
         self.value.set(arg);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "ui-base.ui-state-text";
+
+    #[tokio::test]
+    async fn it_holds_what_it_is_set_to() {
+        let env = TestEnv::new().await;
+        let component = env.component(PLUGIN).start().await;
+
+        assert_eq!(component.state("value").await, Value::Text(String::new()));
+
+        component.action("setValue", Value::Text(String::from("salon")));
+        component
+            .wait_state("value", Value::Text(String::from("salon")))
+            .await;
+
+        component.terminate().await;
+        env.terminate().await;
     }
 }
