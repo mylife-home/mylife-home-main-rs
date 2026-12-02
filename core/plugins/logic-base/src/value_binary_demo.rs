@@ -4,8 +4,8 @@ use std::{
     sync::{Arc, Mutex, MutexGuard},
 };
 
-use plugin_macros::{MylifePlugin, mylife_actions};
-use plugin_runtime::{MylifePluginHooks, State, WakeHandle};
+use core_plugin_macros::{MylifePlugin, mylife_actions};
+use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug)]
 #[mylife_plugin(description = "step relay", usage = "logic")] // name=
@@ -140,8 +140,8 @@ impl<ComponentType> UpdateSync<ComponentType> {
 
 #[cfg(test)]
 mod tests {
-    use component_host::testing::TestEnv;
-    use plugin_runtime::runtime::Value;
+    use core_component_host::testing::TestEnv;
+    use core_plugin_runtime::runtime::Value;
 
     const PLUGIN: &str = "logic-base.value-binary-demo";
 

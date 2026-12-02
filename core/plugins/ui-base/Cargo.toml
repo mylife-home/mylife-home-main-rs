@@ -1,17 +1,14 @@
 [package]
-name = "plugin_ui_base"
+name = "core-plugins-ui-base"
 version = "1.0.0"
 edition = "2024"
 
 [package.metadata.mylife-home]
 module = "ui-base"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-[lib]
-
 [dependencies]
-plugin_runtime = { path = "../../plugin-runtime" }
-plugin_macros = { path = "../../plugin-macros" }
+core-plugin-runtime = { path = "../../plugin-runtime" }
+core-plugin-macros = { path = "../../plugin-macros" }
 inventory = { workspace = true }
 lazy_static = { workspace = true }
 tokio = { workspace = true }
@@ -20,5 +17,5 @@ tracing = { workspace = true }
 # The host that runs a component, so each plugin's tests drive it the way the
 # core does. Tests only, so the plugins stay free of it at runtime.
 [dev-dependencies]
-component_host = { path = "../../component-host", features = ["testing"] }
+core-component-host = { path = "../../component-host", features = ["testing"] }
 tokio = { workspace = true, features = ["macros", "rt", "test-util"] }

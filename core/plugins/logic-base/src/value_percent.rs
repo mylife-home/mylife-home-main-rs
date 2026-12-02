@@ -1,7 +1,7 @@
 use std::convert::Infallible;
 
-use plugin_macros::{MylifePlugin, mylife_actions};
-use plugin_runtime::{MylifePluginHooks, State, WakeHandle};
+use core_plugin_macros::{MylifePlugin, mylife_actions};
+use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
 #[mylife_plugin(usage = "logic")]
@@ -127,12 +127,12 @@ impl ValuePercent {
 
 #[cfg(test)]
 mod tests {
-    use component_host::testing::TestEnv;
-    use plugin_runtime::runtime::Value;
+    use core_component_host::testing::TestEnv;
+    use core_plugin_runtime::runtime::Value;
 
     const PLUGIN: &str = "logic-base.value-percent";
 
-    async fn component(env: &TestEnv) -> component_host::testing::Component {
+    async fn component(env: &TestEnv) -> core_component_host::testing::Component {
         env.component(PLUGIN)
             .config("toggleThreshold", 1)
             .config("onValue", 100)

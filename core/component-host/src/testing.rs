@@ -30,11 +30,11 @@ use common::{
         config,
     },
 };
-use kameo::{Actor, message, prelude::*};
-use plugin_runtime::{
+use core_plugin_runtime::{
     PluginRegistration,
     runtime::{MylifePluginRuntime, Value},
 };
+use kameo::{Actor, message, prelude::*};
 use tokio::sync::{Mutex, MutexGuard};
 
 use crate::{ComponentStartError, LocalComponentConfig, LocalComponentHandle, RawConfig};

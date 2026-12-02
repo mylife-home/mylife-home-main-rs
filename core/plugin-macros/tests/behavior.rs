@@ -1,9 +1,9 @@
-// Note : this also test runtime, but is easier to implement here than in plugin_runtime
+// Note : this also test runtime, but is easier to implement here than in core_plugin_runtime
 
 use std::{convert::Infallible, sync::Mutex};
 
-use plugin_macros::{MylifePlugin, mylife_actions};
-use plugin_runtime::{
+use core_plugin_macros::{MylifePlugin, mylife_actions};
+use core_plugin_runtime::{
     MylifePlugin, MylifePluginHooks, State, WakeHandle,
     runtime::{Config, ConfigValue, MylifePluginRuntime, Value},
 };

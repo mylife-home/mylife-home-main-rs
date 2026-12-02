@@ -1,4 +1,4 @@
-use plugin_runtime::{PluginRegistration, runtime::MylifePluginRuntime};
+use core_plugin_runtime::{PluginRegistration, runtime::MylifePluginRuntime};
 use std::{collections::HashMap, sync::OnceLock};
 
 #[derive(Debug)]

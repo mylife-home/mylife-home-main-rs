@@ -8,11 +8,11 @@ use common::{
     components::registry::{self, ComponentExecuteAction, RegistryHandle},
     utils::actors::{CallError, SpawnExt},
 };
-use kameo::{Actor, error::HookError, message, prelude::*};
-use plugin_runtime::{
+use core_plugin_runtime::{
     metadata::{ConfigType, MemberType, PluginMetadata},
     runtime::{Config, ConfigError, ConfigValue, MylifeComponent, MylifePluginRuntime, Value},
 };
+use kameo::{Actor, error::HookError, message, prelude::*};
 use thiserror::Error;
 
 /// Untyped config.
@@ -134,7 +134,7 @@ pub enum LocalComponentActorError {
     InitError {
         id: String,
         #[source]
-        error: plugin_runtime::runtime::PluginError,
+        error: core_plugin_runtime::runtime::PluginError,
     },
 
     #[error("component remove error: {0}")]
@@ -169,7 +169,7 @@ impl LocalComponentActorError {
 
     pub fn init_error(
         id: impl Into<String>,
-        error: plugin_runtime::runtime::PluginError,
+        error: core_plugin_runtime::runtime::PluginError,
     ) -> Arc<Self> {
         Arc::new(LocalComponentActorError::InitError {
             id: id.into(),

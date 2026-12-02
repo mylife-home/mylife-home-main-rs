@@ -12,8 +12,8 @@ use common::{
         HandleLookupError, SpawnedActor, SpawnedActors,
     },
 };
+use core_plugin_runtime::runtime::Value;
 use kameo::{Actor, message, prelude::*};
-use plugin_runtime::runtime::Value;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 

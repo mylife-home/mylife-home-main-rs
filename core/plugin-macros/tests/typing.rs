@@ -1,7 +1,7 @@
 use std::convert::Infallible;
 
-use plugin_macros::MylifePlugin;
-use plugin_runtime::{
+use core_plugin_macros::MylifePlugin;
+use core_plugin_runtime::{
     MylifePlugin, MylifePluginHooks, State, WakeHandle,
     metadata::{ConfigType, PluginUsage, Type},
     runtime::MylifePluginRuntime,

@@ -1,5 +1,5 @@
 [package]
-name = "component_host"
+name = "core-component-host"
 version = "1.0.0"
 edition = "2024"
 
@@ -9,7 +9,7 @@ testing = []
 [dependencies]
 common = { path = "../../common" }
 kameo = { workspace = true }
-plugin_runtime = { path = "../plugin-runtime" }
+core-plugin-runtime = { path = "../plugin-runtime" }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }

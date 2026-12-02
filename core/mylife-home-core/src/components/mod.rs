@@ -11,7 +11,9 @@ use kameo::{Actor, message, prelude::*};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use component_host::{ComponentStartError, LocalComponentConfig, LocalComponentHandle, RawConfig};
+use core_component_host::{
+    ComponentStartError, LocalComponentConfig, LocalComponentHandle, RawConfig,
+};
 
 use crate::{modules, store::StoreHandle};
 

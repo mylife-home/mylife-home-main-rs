@@ -11,8 +11,8 @@ mod store;
 
 mod modules_include {
     #![allow(unused_imports)]
-    use plugin_logic_base::*;
-    use plugin_ui_base::*;
+    use core_plugins_logic_base::*;
+    use core_plugins_ui_base::*;
 }
 
 #[derive(Parser, Debug)]

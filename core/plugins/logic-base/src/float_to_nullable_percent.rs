@@ -1,7 +1,7 @@
 use std::{convert::Infallible, f64};
 
-use plugin_macros::{MylifePlugin, mylife_actions};
-use plugin_runtime::{MylifePluginHooks, State, WakeHandle};
+use core_plugin_macros::{MylifePlugin, mylife_actions};
+use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
 #[mylife_plugin(usage = "logic")]
@@ -58,12 +58,16 @@ impl FloatToNullablePercent {
 
 #[cfg(test)]
 mod tests {
-    use component_host::testing::TestEnv;
-    use plugin_runtime::runtime::Value;
+    use core_component_host::testing::TestEnv;
+    use core_plugin_runtime::runtime::Value;
 
     const PLUGIN: &str = "logic-base.float-to-nullable-percent";
 
-    async fn component(env: &TestEnv, min: f64, max: f64) -> component_host::testing::Component {
+    async fn component(
+        env: &TestEnv,
+        min: f64,
+        max: f64,
+    ) -> core_component_host::testing::Component {
         env.component(PLUGIN)
             .config("min", min)
             .config("max", max)

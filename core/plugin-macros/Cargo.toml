@@ -1,5 +1,5 @@
 [package]
-name = "plugin_macros"
+name = "core-plugin-macros"
 version = "1.0.0"
 edition = "2024"
 
@@ -11,7 +11,7 @@ module = "macro-tests"
 proc-macro = true
 
 [dependencies]
-plugin_runtime = { path = "../plugin-runtime" }
+core-plugin-runtime = { path = "../plugin-runtime" }
 syn = { workspace = true }
 quote = { workspace = true }
 darling = { workspace = true }
