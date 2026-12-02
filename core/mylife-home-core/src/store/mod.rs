@@ -8,7 +8,7 @@ use common::{
 use kameo::{message, prelude::*};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
-use tokio::fs;
+use tokio::{fs, process::Command};
 
 use crate::{
     bindings::{BindingConfig, BindingKey},
@@ -21,10 +21,16 @@ mod rpc_services;
 
 const STORE_NAME: &str = "store";
 
+/// Where the store file lives, and what has to happen for a write to outlive a
+/// reboot.
 #[derive(Debug, Clone, Deserialize)]
-struct StoreConfig {
-    pub path: String,
-    pub mount_point: Option<String>,
+#[serde(tag = "type", rename_all = "kebab-case")]
+enum StoreConfig {
+    /// A plain file on a writable filesystem.
+    Fs { path: String },
+    /// A file in the Alpine diskless overlay, which is a tmpfs rebuilt at every
+    /// boot, so each write is followed by an `lbu commit`.
+    Lbu { path: String },
 }
 
 /// Client access to the store actor
@@ -90,7 +96,7 @@ pub async fn init_actor(actors: &mut SpawnedActors) {
 #[derive(Debug)]
 struct Store {
     path: String,
-    mount_point: Option<String>,
+    lbu: bool,
     rpc: RpcHandle,
     components: HashMap<String, ComponentConfig>,
     bindings: HashMap<BindingKey, BindingConfig>,
@@ -115,9 +121,14 @@ impl Actor for Store {
     async fn on_start(config: Self::Args, actor_ref: ActorRef<Self>) -> Result<Self, Self::Error> {
         let instance_info = instance_info::InstanceInfoProviderHandle::new_safe();
 
+        let (path, lbu) = match config {
+            StoreConfig::Fs { path } => (path, false),
+            StoreConfig::Lbu { path } => (path, true),
+        };
+
         let mut _self = Self {
-            path: config.path,
-            mount_point: config.mount_point,
+            path,
+            lbu,
             rpc: RpcHandle::new()?,
             components: HashMap::new(),
             bindings: HashMap::new(),
@@ -283,6 +294,8 @@ pub enum SaveError {
     Io(#[from] io::Error),
     #[error("got serialization error while saving store: {0}")]
     Deserialization(#[from] serde_json::Error),
+    #[error("lbu commit failed: {0}")]
+    LbuCommit(String),
 }
 
 impl Store {
@@ -313,48 +326,35 @@ impl Store {
 
         let content = serde_json::to_string_pretty(&items)?;
 
-        if let Some(mount_point) = &self.mount_point {
-            Self::remount(mount_point, false)?;
-        }
-
         fs::write(&self.path, content).await?;
 
-        if let Some(mount_point) = &self.mount_point
-            && let Err(error) = Self::remount(mount_point, true)
-        {
-            tracing::error!(
-                %error,
-                mount_point,
-                "could not set mount point back to read-only"
-            );
+        if self.lbu {
+            Self::lbu_commit().await?;
         }
 
         Ok(())
     }
 
-    fn remount(path: &str, read_only: bool) -> io::Result<()> {
-        use std::{ffi::CString, ptr};
+    /// Packs the diskless overlay onto the boot media. The failure is returned
+    /// rather than logged: until it succeeds the save exists only in tmpfs, and
+    /// nothing else would report that it is about to be lost.
+    async fn lbu_commit() -> Result<(), SaveError> {
+        let output = Command::new("lbu")
+            .args(["commit", "-d"])
+            .output()
+            .await
+            .map_err(|error| SaveError::LbuCommit(error.to_string()))?;
 
-        let target = CString::new(path)?;
+        if !output.status.success() {
+            let message = if output.stderr.is_empty() {
+                &output.stdout
+            } else {
+                &output.stderr
+            };
 
-        // MS_REMOUNT is required to change flags on an already-mounted filesystem
-        let mut flags = libc::MS_REMOUNT;
-        if read_only {
-            flags |= libc::MS_RDONLY;
-        }
-
-        let ret = unsafe {
-            libc::mount(
-                ptr::null(), // source: ignored on remount
-                target.as_ptr(),
-                ptr::null(), // filesystemtype: ignored on remount
-                flags,
-                ptr::null(), // data: no extra mount options
-            )
-        };
-
-        if ret != 0 {
-            return Err(io::Error::last_os_error());
+            return Err(SaveError::LbuCommit(
+                String::from_utf8_lossy(message).trim().to_owned(),
+            ));
         }
 
         Ok(())
