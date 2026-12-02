@@ -1,0 +1,9 @@
+[observability]
+logger_level = "info"
+
+[bus]
+server_address = "localhost:1883"
+
+[store]
+type = "lbu"
+path = "/etc/mylife-home/store.json"

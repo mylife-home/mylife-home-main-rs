@@ -1,0 +1,27 @@
+# Maintainer: Vincent Trumpff <vincent.tr@gmail.com>
+
+pkgname=mylife-home-core
+
+# Passed in by the Makefile, from Cargo.toml.
+pkgver="${PKGVER:?PKGVER is set by the Makefile, run 'make apk-build' from core/}"
+pkgrel="${PKGREL:-0}"
+
+pkgdesc="MyLife Home Core"
+url="https://github.com/mylife-home/mylife-home-main-rs"
+arch="aarch64"
+license="GPL3"
+
+# Static musl binary, plain TCP to the broker.
+depends=""
+
+# The binary is cross-compiled and stripped before abuild runs.
+options="!check !strip !tracedeps"
+builddir="$srcdir"
+
+package() {
+	install -dm755 "$pkgdir"/var/log/mylife-home
+
+	install -Dm755 "$startdir"/mylife-home-core "$pkgdir"/usr/bin/mylife-home-core
+	install -Dm755 "$startdir"/mylife-home-core.initd "$pkgdir"/etc/init.d/mylife-home-core
+	install -Dm644 "$startdir"/config.toml "$pkgdir"/etc/mylife-home/config.toml
+}

@@ -1222,7 +1222,6 @@ dependencies = [
  "futures",
  "kameo",
  "kameo_actors",
- "libc",
  "plugin_logic_base",
  "plugin_runtime",
  "plugin_ui_base",

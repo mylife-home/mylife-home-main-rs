@@ -1,0 +1,4 @@
+# rust-lld ships with the toolchain, so the cross build needs no system
+# cross-toolchain.
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
