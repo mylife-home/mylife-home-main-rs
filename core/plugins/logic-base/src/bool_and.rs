@@ -96,3 +96,61 @@ impl BoolAnd {
         self.value.set(value);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use component_host::testing::TestEnv;
+    use plugin_runtime::runtime::Value;
+
+    const PLUGIN: &str = "logic-base.bool-and";
+
+    #[tokio::test]
+    async fn it_holds_once_every_used_input_does() {
+        let env = TestEnv::new().await;
+
+        let component = env.component(PLUGIN).config("usedCount", 2).start().await;
+
+        assert_eq!(component.state("value").await, Value::Bool(false));
+
+        component.action("set0", Value::Bool(true));
+        component.action("set1", Value::Bool(true));
+        component.wait_state("value", Value::Bool(true)).await;
+
+        component.action("set0", Value::Bool(false));
+        component.wait_state("value", Value::Bool(false)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn an_input_above_used_count_is_ignored() {
+        let env = TestEnv::new().await;
+
+        let component = env.component(PLUGIN).config("usedCount", 1).start().await;
+
+        // Out of range, so it must neither be stored nor stop the component
+        // answering the inputs that are in range.
+        component.action("set5", Value::Bool(true));
+
+        component.action("set0", Value::Bool(true));
+        component.wait_state("value", Value::Bool(true)).await;
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+
+    #[tokio::test]
+    async fn with_no_used_input_it_holds() {
+        // Nothing to be false, so the conjunction is vacuously true. Worth
+        // pinning down, since it is the state a misconfigured component sits in.
+        let env = TestEnv::new().await;
+
+        let component = env.component(PLUGIN).config("usedCount", 0).start().await;
+
+        assert_eq!(component.state("value").await, Value::Bool(true));
+
+        component.terminate().await;
+        env.terminate().await;
+    }
+}

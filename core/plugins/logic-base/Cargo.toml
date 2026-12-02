@@ -13,3 +13,7 @@ inventory = { workspace = true }
 lazy_static = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }
+
+[dev-dependencies]
+component_host = { path = "../../component-host", features = ["testing"] }
+tokio = { workspace = true, features = ["macros", "rt", "test-util"] }
