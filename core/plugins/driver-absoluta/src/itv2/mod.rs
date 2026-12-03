@@ -20,33 +20,20 @@ mod socket;
 mod transport;
 mod varbytes;
 
-pub use bitmask::{BitMask, ByteOrder};
-pub use client::{Client, ClientError, Status};
-pub use code::{Code, UnknownCode};
-pub use codec::{CodecError, Reader, Writer};
-pub use crc::checksum;
-pub use data::{DataError, decode, encode};
-pub use frame::{FrameError, Unframer, frame};
-pub use handshake::{HandshakeError, open_session};
-pub use messages::{
-    AccessLevel, EnterAccessLevel, ErrorCode, OpenSession, Refusal, RequestAccess, Response,
-    ResponseCode, SoftwareVersion,
-};
-pub use messages::{AccessLevelLeadInOut, Trouble, TroubleDetail};
-pub use messages::{Configuration, PartitionAssignment, ZoneAssignment};
-pub use messages::{Incoming as Command, Outgoing};
-pub use messages::{
-    PartitionFlag, PartitionStatus, StatusWord, SystemCapabilities, ZoneFlag, ZoneStatus,
-};
-pub use packets::{PacketsError, split};
-pub use socket::{Socket, SocketError};
-pub use transport::AppSequence;
-pub use transport::{Incoming as Transported, Sequence, TransportError};
-pub use varbytes::VarBytes;
+pub use client::{Client, Status};
+pub use messages::{Incoming as Command, PartitionFlag, StatusWord, ZoneFlag};
+
+/// Reached only by the engine's own tests, which build a status word by
+/// reading one the way the panel sends it.
+#[allow(unused_imports, reason = "the engine's tests read a status word")]
+pub use self::{codec::Reader, messages::PartitionStatus};
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::data::{decode, encode};
+    use super::frame::{Unframer, frame};
+    use super::packets::split;
+    use super::transport::{Incoming as Transported, Sequence};
 
     /// Sends a command down through every layer and reads it back up, which
     /// no single layer's tests can show.

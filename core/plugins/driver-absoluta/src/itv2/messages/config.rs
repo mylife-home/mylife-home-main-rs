@@ -1,7 +1,7 @@
 //! Reading what the panel is configured with: which partitions and zones
 //! exist, and what they are called.
 
-use super::super::bitmask::{BitMask, ByteOrder};
+use super::super::bitmask::BitMask;
 use super::super::code::Code;
 use super::super::codec::{CodecError, Reader, Writer};
 use super::super::varbytes::VarBytes;
@@ -32,8 +32,7 @@ impl PartitionAssignment {
         let mask = reader.var_bytes()?;
 
         Ok(Self {
-            partitions: BitMask::new(mask.bytes(), ASSIGNMENT_OFFSET, ByteOrder::LowestFirst)
-                .numbers(),
+            partitions: BitMask::new(mask.bytes(), ASSIGNMENT_OFFSET).numbers(),
         })
     }
 }
@@ -46,23 +45,13 @@ pub struct ZoneAssignment {
 }
 
 impl ZoneAssignment {
-    /// Asks which zones belong to a partition.
-    pub fn request(partition: u32) -> Result<Vec<u8>, CodecError> {
-        let mut writer = Writer::new();
-
-        writer.u16(Code::ZoneAssignmentConfiguration.number());
-        writer.var_bytes(&VarBytes::from_number(partition))?;
-
-        Ok(writer.finish())
-    }
-
     pub fn read(reader: &mut Reader<'_>) -> Result<Self, CodecError> {
         let partition = reader.var_bytes()?.number().unwrap_or(0);
         let mask = reader.rest();
 
         Ok(Self {
             partition,
-            zones: BitMask::new(mask, ASSIGNMENT_OFFSET, ByteOrder::LowestFirst).numbers(),
+            zones: BitMask::new(mask, ASSIGNMENT_OFFSET).numbers(),
         })
     }
 }

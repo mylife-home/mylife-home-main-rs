@@ -1,6 +1,6 @@
 //! Asking the panel what state its partitions and zones are in.
 
-use super::super::bitmask::{BitMask, ByteOrder};
+use super::super::bitmask::BitMask;
 use super::super::code::Code;
 use super::super::codec::{CodecError, Reader, Writer};
 use super::super::varbytes::VarBytes;
@@ -108,7 +108,7 @@ impl StatusWord {
     /// Whether that bit is set. A bit the word is too narrow to carry is not
     /// set.
     pub fn bit(&self, bit: usize) -> bool {
-        BitMask::new(&self.0, STATUS_OFFSET, ByteOrder::LowestFirst)
+        BitMask::new(&self.0, STATUS_OFFSET)
             .get(bit)
             .unwrap_or(false)
     }
@@ -146,7 +146,7 @@ impl PartitionStatus {
 
     /// Asks about a set of partitions.
     pub fn request(partitions: &[usize]) -> Result<Vec<u8>, CodecError> {
-        let mask = BitMask::encode(partitions, PARTITION_OFFSET, ByteOrder::LowestFirst);
+        let mask = BitMask::encode(partitions, PARTITION_OFFSET);
 
         let mut writer = Writer::new();
         writer.u16(Code::PartitionStatus.number());
@@ -159,8 +159,7 @@ impl PartitionStatus {
         // The answer repeats the request, and the mask in it says how many
         // words follow and which partition each belongs to.
         let asked = reader.var_bytes()?;
-        let partitions =
-            BitMask::new(asked.bytes(), PARTITION_OFFSET, ByteOrder::LowestFirst).numbers();
+        let partitions = BitMask::new(asked.bytes(), PARTITION_OFFSET).numbers();
 
         let width = usize::from(reader.u8()?);
         let statuses = read_words(reader, width, partitions.len())?;

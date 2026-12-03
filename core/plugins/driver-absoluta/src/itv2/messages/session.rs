@@ -191,23 +191,9 @@ impl SoftwareVersion {
     }
 }
 
-/// The access level a session runs at.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AccessLevel {
-    Installer,
-    EnhancedInstaller,
-    User,
-}
-
-impl AccessLevel {
-    pub fn number(self) -> u8 {
-        match self {
-            Self::Installer => 0,
-            Self::EnhancedInstaller => 1,
-            Self::User => 2,
-        }
-    }
-}
+/// The user access level, which is the one a reading client needs. The panel
+/// also has installer levels, which this driver never enters.
+const USER_LEVEL: u8 = 2;
 
 /// The access code field holds three bytes, so six packed digits.
 const ACCESS_CODE_DIGITS: usize = 6;
@@ -216,7 +202,7 @@ const ACCESS_CODE_DIGITS: usize = 6;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EnterAccessLevel {
     pub partition: VarBytes,
-    pub level: AccessLevel,
+    pub level: u8,
     /// Packed digits.
     pub access_code: VarBytes,
 }
@@ -232,14 +218,14 @@ impl EnterAccessLevel {
 
         Some(Self {
             partition: VarBytes::default(),
-            level: AccessLevel::User,
+            level: USER_LEVEL,
             access_code: VarBytes::new(bcd::encode(&padded)?),
         })
     }
 
     pub fn write(&self, writer: &mut Writer) -> Result<(), CodecError> {
         writer.var_bytes(&self.partition)?;
-        writer.u8(self.level.number());
+        writer.u8(self.level);
         writer.var_bytes(&self.access_code)?;
 
         Ok(())
@@ -339,7 +325,7 @@ mod tests {
         let level = EnterAccessLevel::user("1234").unwrap();
 
         assert_eq!(level.access_code.bytes(), &[0xAA, 0x12, 0x34]);
-        assert_eq!(level.level, AccessLevel::User);
+        assert_eq!(level.level, USER_LEVEL);
     }
 
     #[test]

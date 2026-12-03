@@ -15,8 +15,7 @@ use super::code::Code;
 use super::codec::CodecError;
 use super::handshake::{self, HandshakeError};
 use super::messages::{
-    Configuration, ErrorCode, Incoming, Outgoing, PartitionStatus, ResponseCode, ZoneAssignment,
-    ZoneStatus,
+    Configuration, ErrorCode, Incoming, Outgoing, PartitionStatus, ResponseCode, ZoneStatus,
 };
 use super::socket::{Socket, SocketError};
 use super::transport::AppSequence;
@@ -169,22 +168,6 @@ impl Client {
         }
     }
 
-    /// Which zones belong to a partition.
-    pub async fn zone_assignment(&self, partition: u32) -> Result<ZoneAssignment, ClientError> {
-        match self
-            .request(
-                ZoneAssignment::request(partition)?,
-                Code::ZoneAssignmentConfiguration,
-            )
-            .await?
-        {
-            Incoming::ZoneAssignment(assignment) => Ok(assignment),
-            _ => Err(ClientError::NoAnswer {
-                command: Code::ZoneAssignmentConfiguration,
-            }),
-        }
-    }
-
     /// What a partition is called.
     pub async fn partition_label(&self, partition: u32) -> Result<String, ClientError> {
         self.label(Configuration::partition_label(partition)?).await
@@ -322,6 +305,10 @@ impl Connection {
                 // The panel answers one command at a time, so a second waits.
                 call = self.calls.recv(), if pending.is_none() => {
                     let Some(call) = call else {
+                        // Telling the panel frees its one client slot now
+                        // rather than when it notices the socket went.
+                        let _ = socket.send(&Outgoing::EndSession, None).await;
+
                         return Ok(Shutdown);
                     };
 
@@ -556,10 +543,13 @@ mod tests {
         let (connection, _subscriber) = connection();
         let (call, mut answer) = pending(Code::Request, Some(Code::PartitionStatus));
 
-        let message = Incoming::Refusal(crate::itv2::messages::Refusal {
-            command: Code::Request.number(),
-            code: ErrorCode::UnknownCommand,
-        });
+        // Built the way the panel sends it: the command it refused, then
+        // why.
+        let mut data = Code::Error.number().to_be_bytes().to_vec();
+        data.extend_from_slice(&Code::Request.number().to_be_bytes());
+        data.push(2);
+
+        let (_, message) = Incoming::decode(&data).unwrap();
 
         connection.dispatch(message, Some(call));
 

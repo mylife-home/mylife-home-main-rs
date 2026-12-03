@@ -23,17 +23,6 @@ impl VarBytes {
         Self(bytes[first..].to_vec())
     }
 
-    /// A number in a fixed width, zero padded on the left.
-    pub fn from_number_padded(value: u32, width: usize) -> Self {
-        let mut bytes = vec![0; width];
-        let short = Self::from_number(value).0;
-
-        let start = width.saturating_sub(short.len());
-        bytes[start..].copy_from_slice(&short[short.len() - (width - start)..]);
-
-        Self(bytes)
-    }
-
     pub fn bytes(&self) -> &[u8] {
         &self.0
     }
@@ -42,12 +31,11 @@ impl VarBytes {
         self.0.len()
     }
 
-    pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
-    }
-
     /// Read as a big-endian unsigned number, or nothing if it is too wide to
     /// hold.
+    ///
+    /// Leading zeros are padding rather than value: the panel echoes a
+    /// request at whatever width suits it.
     pub fn number(&self) -> Option<u32> {
         let significant: &[u8] = match self.0.iter().position(|byte| *byte != 0) {
             Some(first) => &self.0[first..],
@@ -63,21 +51,6 @@ impl VarBytes {
                 .iter()
                 .fold(0, |value, byte| value << 8 | u32::from(*byte)),
         )
-    }
-
-    /// Whether two of these mean the same number.
-    ///
-    /// Widths vary between a request and the answer that echoes it, so
-    /// leading zeros are not part of the value. This is how an answer is
-    /// matched to what asked for it.
-    pub fn equivalent(&self, other: &Self) -> bool {
-        let shared = self.0.len().min(other.0.len());
-
-        let tails_match = self.0[self.0.len() - shared..] == other.0[other.0.len() - shared..];
-        let self_padding = self.0[..self.0.len() - shared].iter().all(|b| *b == 0);
-        let other_padding = other.0[..other.0.len() - shared].iter().all(|b| *b == 0);
-
-        tails_match && self_padding && other_padding
     }
 }
 
@@ -109,16 +82,6 @@ mod tests {
     }
 
     #[test]
-    fn pads_a_number_to_a_width() {
-        assert_eq!(VarBytes::from_number_padded(7, 1).bytes(), &[7]);
-        assert_eq!(VarBytes::from_number_padded(7, 3).bytes(), &[0, 0, 7]);
-        assert_eq!(
-            VarBytes::from_number_padded(0x0100, 4).bytes(),
-            &[0, 0, 0x01, 0x00]
-        );
-    }
-
-    #[test]
     fn reads_back_a_number() {
         for value in [0u32, 1, 255, 256, 65535, 0x01020304] {
             assert_eq!(VarBytes::from_number(value).number(), Some(value));
@@ -142,15 +105,10 @@ mod tests {
     }
 
     #[test]
-    fn two_widths_of_the_same_number_are_equivalent() {
-        assert!(VarBytes::new(vec![7]).equivalent(&VarBytes::new(vec![0, 7])));
-        assert!(VarBytes::new(vec![0, 0, 7]).equivalent(&VarBytes::new(vec![7])));
-        assert!(VarBytes::new(vec![]).equivalent(&VarBytes::new(vec![0, 0])));
-    }
-
-    #[test]
-    fn different_numbers_are_not_equivalent() {
-        assert!(!VarBytes::new(vec![7]).equivalent(&VarBytes::new(vec![8])));
-        assert!(!VarBytes::new(vec![1, 0]).equivalent(&VarBytes::new(vec![1])));
+    fn prints_as_the_bytes_it_holds() {
+        assert_eq!(
+            format!("{:?}", VarBytes::new(vec![0x0A, 0xFF])),
+            "VarBytes(0AFF)"
+        );
     }
 }
