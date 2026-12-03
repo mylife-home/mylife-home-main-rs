@@ -53,7 +53,7 @@ impl TestPlugin {
 
 #[test]
 fn test_basic() {
-    let runtime: Box<dyn MylifePluginRuntime> = TestPlugin::runtime();
+    let runtime: &dyn MylifePluginRuntime = TestPlugin::runtime();
     let meta = runtime.metadata();
 
     let mut expected = TestMetadata::new(

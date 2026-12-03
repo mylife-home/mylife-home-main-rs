@@ -1,0 +1,19 @@
+[package]
+name = "core-plugins-logic-selectors"
+version = "1.0.0"
+edition = "2024"
+
+[package.metadata.mylife-home]
+module = "logic-selectors"
+
+[dependencies]
+core-plugin-runtime = { path = "../../plugin-runtime" }
+core-plugin-macros = { path = "../../plugin-macros" }
+inventory = { workspace = true }
+lazy_static = { workspace = true }
+tokio = { workspace = true, features = ["rt", "time"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+core-component-host = { path = "../../component-host", features = ["testing"] }
+tokio = { workspace = true, features = ["macros", "rt", "test-util"] }

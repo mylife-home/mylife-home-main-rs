@@ -12,6 +12,9 @@ mod store;
 mod modules_include {
     #![allow(unused_imports)]
     use core_plugins_logic_base::*;
+    use core_plugins_logic_clim::*;
+    use core_plugins_logic_colors::*;
+    use core_plugins_logic_selectors::*;
     use core_plugins_ui_base::*;
 }
 

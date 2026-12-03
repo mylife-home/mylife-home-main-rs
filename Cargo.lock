@@ -402,6 +402,46 @@ dependencies = [
 ]
 
 [[package]]
+name = "core-plugins-logic-clim"
+version = "1.0.0"
+dependencies = [
+ "core-component-host",
+ "core-plugin-macros",
+ "core-plugin-runtime",
+ "inventory",
+ "lazy_static",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "core-plugins-logic-colors"
+version = "1.0.1"
+dependencies = [
+ "core-component-host",
+ "core-plugin-macros",
+ "core-plugin-runtime",
+ "inventory",
+ "lazy_static",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "core-plugins-logic-selectors"
+version = "1.0.0"
+dependencies = [
+ "core-component-host",
+ "core-plugin-macros",
+ "core-plugin-runtime",
+ "inventory",
+ "lazy_static",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "core-plugins-ui-base"
 version = "1.0.0"
 dependencies = [
@@ -1290,6 +1330,9 @@ dependencies = [
  "core-component-host",
  "core-plugin-runtime",
  "core-plugins-logic-base",
+ "core-plugins-logic-clim",
+ "core-plugins-logic-colors",
+ "core-plugins-logic-selectors",
  "core-plugins-ui-base",
  "futures",
  "kameo",

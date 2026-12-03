@@ -1,6 +1,6 @@
-use std::convert::Infallible;
+use std::{convert::Infallible, sync::Arc};
 
-use core_plugin_macros::MylifePlugin;
+use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{
     MylifePlugin, MylifePluginHooks, State, WakeHandle,
     metadata::{PluginUsage, Type},
@@ -59,9 +59,19 @@ impl MylifePluginHooks for TestPlugin {
     }
 }
 
+#[mylife_actions]
+impl TestPlugin {
+    #[mylife_action(
+        name = "actionEnum",
+        description = "action description",
+        r#type = "enum{one,two,three}"
+    )]
+    fn action_enum(&mut self, _arg: String) {}
+}
+
 #[test]
 fn test_typing() {
-    let runtime: Box<dyn MylifePluginRuntime> = TestPlugin::runtime();
+    let runtime: &dyn MylifePluginRuntime = TestPlugin::runtime();
     let meta = runtime.metadata();
 
     let mut expected = TestMetadata::new(
@@ -83,6 +93,58 @@ fn test_typing() {
             "three".to_string(),
         ]),
     );
+    expected.add_action(
+        "actionEnum",
+        Some("action description"),
+        Type::Enum(vec![
+            "one".to_string(),
+            "two".to_string(),
+            "three".to_string(),
+        ]),
+    );
 
     assert_eq!(TestMetadata::from_metadata(meta), expected);
+}
+
+/// A plugin reads the type a member is declared with without an instance,
+/// which is what lets a component check a config against it from `init`.
+#[test]
+fn test_declared_types() {
+    assert_eq!(TestPlugin::state_type("stateRange"), &Type::Range(0..=42));
+    assert_eq!(
+        TestPlugin::state_type("stateEnum"),
+        &Type::Enum(vec![
+            "one".to_string(),
+            "two".to_string(),
+            "three".to_string(),
+        ])
+    );
+    assert_eq!(
+        TestPlugin::action_type("actionEnum"),
+        TestPlugin::state_type("stateEnum")
+    );
+}
+
+/// The runtime is built on the first call and kept, so the dispatch table and
+/// the metadata are not rebuilt for every caller that asks.
+#[test]
+fn test_runtime_is_built_once() {
+    assert!(Arc::ptr_eq(
+        TestPlugin::runtime().metadata(),
+        TestPlugin::runtime().metadata()
+    ));
+}
+
+#[test]
+#[should_panic(expected = "declares no State 'stateMissing'")]
+fn test_unknown_state_type() {
+    TestPlugin::state_type("stateMissing");
+}
+
+/// The two accessors do not reach into each other, so asking for the wrong
+/// kind fails instead of handing back the other member's type.
+#[test]
+#[should_panic(expected = "declares no State 'actionEnum'")]
+fn test_wrong_member_kind() {
+    TestPlugin::state_type("actionEnum");
 }

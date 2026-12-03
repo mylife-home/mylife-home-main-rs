@@ -79,7 +79,7 @@ impl TestPlugin {
 
 #[test]
 fn test_behavior() {
-    let runtime: Box<dyn MylifePluginRuntime> = TestPlugin::runtime();
+    let runtime: &dyn MylifePluginRuntime = TestPlugin::runtime();
     let mut component = runtime.create("comp-id", Box::new(|| {}), Box::new(|_, _| {}));
 
     HISTORY.clear();

@@ -42,7 +42,7 @@ impl PluginName {
 
 #[test]
 fn test_naming() {
-    let runtime: Box<dyn MylifePluginRuntime> = PluginName::runtime();
+    let runtime: &dyn MylifePluginRuntime = PluginName::runtime();
     let meta = runtime.metadata();
 
     // The module is what the crate's manifest declares, not anything derived

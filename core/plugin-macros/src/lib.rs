@@ -68,15 +68,24 @@ pub fn derive_mylife_plugin(input: proc_macro::TokenStream) -> proc_macro::Token
 
     let generated = quote! {
         impl core_plugin_runtime::MylifePlugin for #name {
-            fn runtime() -> Box<dyn core_plugin_runtime::runtime::MylifePluginRuntime> {
-                let mut builder = core_plugin_runtime::macros_backend::PluginRuntimeBuilder::new();
+            fn runtime() -> &'static dyn core_plugin_runtime::runtime::MylifePluginRuntime {
+                static RUNTIME: std::sync::OnceLock<
+                    std::boxed::Box<dyn core_plugin_runtime::runtime::MylifePluginRuntime>,
+                > = std::sync::OnceLock::new();
 
-                for item in inventory::iter::<#inventory_name> {
-                    let callback = item.0;
-                    callback(&mut builder);
-                }
+                let runtime = RUNTIME.get_or_init(|| {
+                    let mut builder =
+                        core_plugin_runtime::macros_backend::PluginRuntimeBuilder::new();
 
-                builder.build()
+                    for item in inventory::iter::<#inventory_name> {
+                        let callback = item.0;
+                        callback(&mut builder);
+                    }
+
+                    builder.build()
+                });
+
+                &**runtime
             }
         }
 

@@ -90,7 +90,7 @@ impl ExamplePlugin {
 
 #[test]
 fn test_example() {
-    let runtime: Box<dyn MylifePluginRuntime> = ExamplePlugin::runtime();
+    let runtime: &dyn MylifePluginRuntime = ExamplePlugin::runtime();
     let meta = runtime.metadata();
 
     let mut expected = TestMetadata::new(

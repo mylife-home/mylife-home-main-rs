@@ -158,6 +158,20 @@ impl ComponentBuilder<'_> {
         self
     }
 
+    /// Set a run of numbered config values, `color0` through `color9` for a
+    /// `color` prefix, the way a selector plugin declares them.
+    pub fn indexed_config(
+        mut self,
+        prefix: &str,
+        values: &[impl Into<serde_json::Value> + Clone],
+    ) -> Self {
+        for (index, value) in values.iter().enumerate() {
+            self = self.config(&format!("{prefix}{index}"), value.clone());
+        }
+
+        self
+    }
+
     /// Start the component, panicking if it does not come up.
     pub async fn start(self) -> Component {
         let plugin = self.plugin.clone();
@@ -370,8 +384,8 @@ fn init_config() {
 /// Every plugin linked into this test binary, indexed by id the way the core
 /// indexes them at startup. `inventory` collects them at link time, so a
 /// plugin crate testing itself finds its own without naming them.
-fn plugins() -> &'static HashMap<String, Box<dyn MylifePluginRuntime>> {
-    static PLUGINS: OnceLock<HashMap<String, Box<dyn MylifePluginRuntime>>> = OnceLock::new();
+fn plugins() -> &'static HashMap<String, &'static dyn MylifePluginRuntime> {
+    static PLUGINS: OnceLock<HashMap<String, &'static dyn MylifePluginRuntime>> = OnceLock::new();
 
     PLUGINS.get_or_init(|| {
         PluginRegistration::runtimes()
@@ -385,7 +399,7 @@ fn plugins() -> &'static HashMap<String, Box<dyn MylifePluginRuntime>> {
 /// to assert on, so this panics with what is linked in.
 fn plugin(id: &str) -> &'static dyn MylifePluginRuntime {
     match plugins().get(id) {
-        Some(runtime) => &**runtime,
+        Some(runtime) => *runtime,
         None => {
             let known: Vec<&String> = plugins().keys().collect();
             panic!("no plugin '{id}' is linked into this test binary, only {known:?}");

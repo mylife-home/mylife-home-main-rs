@@ -3,7 +3,7 @@ use std::{collections::HashMap, sync::OnceLock};
 
 #[derive(Debug)]
 pub struct Registry {
-    plugins: HashMap<String, Box<dyn MylifePluginRuntime>>,
+    plugins: HashMap<String, &'static dyn MylifePluginRuntime>,
 }
 
 impl Registry {
@@ -13,12 +13,12 @@ impl Registry {
         }
     }
 
-    pub fn plugins(&self) -> Vec<&dyn MylifePluginRuntime> {
-        self.plugins.values().map(|v| &**v).collect()
+    pub fn plugins(&self) -> Vec<&'static dyn MylifePluginRuntime> {
+        self.plugins.values().copied().collect()
     }
 
-    pub fn plugin(&self, id: &str) -> Option<&dyn MylifePluginRuntime> {
-        self.plugins.get(id).map(|v| &**v)
+    pub fn plugin(&self, id: &str) -> Option<&'static dyn MylifePluginRuntime> {
+        self.plugins.get(id).copied()
     }
 }
 

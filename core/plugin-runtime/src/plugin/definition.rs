@@ -28,8 +28,55 @@ pub trait MylifePluginHooks: Sized {
 /// MylifePlugin is implemented by the plugin type itself, on top of the
 /// instance hooks, to expose the runtime used to register and instantiate it.
 pub trait MylifePlugin: MylifePluginHooks + fmt::Debug + Send + Sync {
-    /// Builds the runtime descriptor used to export this plugin.
-    fn runtime() -> Box<dyn runtime::MylifePluginRuntime>;
+    /// The runtime descriptor used to export this plugin.
+    fn runtime() -> &'static dyn runtime::MylifePluginRuntime;
+
+    /// The type a state is declared with.
+    fn state_type(name: &str) -> &'static metadata::Type {
+        member_type(
+            Self::runtime().metadata(),
+            name,
+            metadata::MemberType::State,
+        )
+    }
+
+    /// The type an action is declared with.
+    fn action_type(name: &str) -> &'static metadata::Type {
+        member_type(
+            Self::runtime().metadata(),
+            name,
+            metadata::MemberType::Action,
+        )
+    }
+}
+
+fn member_type(
+    plugin: &'static metadata::PluginMetadata,
+    name: &str,
+    expected: metadata::MemberType,
+) -> &'static metadata::Type {
+    let member = plugin
+        .members()
+        .get(name)
+        .filter(|member| member.member_type() == expected);
+
+    let Some(member) = member else {
+        let mut known: Vec<&str> = plugin
+            .members()
+            .iter()
+            .filter(|(_, member)| member.member_type() == expected)
+            .map(|(name, _)| name.as_str())
+            .collect();
+
+        known.sort_unstable();
+
+        panic!(
+            "plugin '{}' declares no {expected:?} '{name}', only {known:?}",
+            plugin.id()
+        );
+    };
+
+    member.value_type()
 }
 
 /// Binding between a state field and the actor: the listener forwards changes

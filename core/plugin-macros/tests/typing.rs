@@ -58,7 +58,7 @@ impl MylifePluginHooks for TestPlugin {
 
 #[test]
 fn test_typing() {
-    let runtime: Box<dyn MylifePluginRuntime> = TestPlugin::runtime();
+    let runtime: &dyn MylifePluginRuntime = TestPlugin::runtime();
     let meta = runtime.metadata();
 
     let mut expected = TestMetadata::new(
