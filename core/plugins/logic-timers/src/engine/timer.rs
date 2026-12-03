@@ -7,7 +7,7 @@ use std::{
 use core_plugin_runtime::WakeHandle;
 use tokio::{task::JoinHandle, time::Instant};
 
-use crate::program::{BROADCAST_OUTPUTS, ParseValue, Program, ProgramError, Step};
+use super::program::{BROADCAST_OUTPUTS, ParseValue, Program, ProgramError, Step};
 
 /// How often a running program reports its progress while it waits.
 const PROGRESS_TICK: Duration = Duration::from_secs(1);

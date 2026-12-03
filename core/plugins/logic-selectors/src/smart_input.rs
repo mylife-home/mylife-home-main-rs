@@ -3,7 +3,7 @@ use std::convert::Infallible;
 use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
-use crate::input_manager::InputManager;
+use crate::engine::InputManager;
 
 #[derive(MylifePlugin, Debug)]
 #[mylife_plugin(usage = "logic")]

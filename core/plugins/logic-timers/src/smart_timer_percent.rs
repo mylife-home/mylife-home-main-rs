@@ -1,10 +1,7 @@
 use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
-use crate::{
-    program::ProgramError,
-    timer::{Effect, SmartTimer},
-};
+use crate::engine::{Effect, ProgramError, SmartTimer};
 
 #[derive(MylifePlugin, Debug)]
 #[mylife_plugin(usage = "logic")]
