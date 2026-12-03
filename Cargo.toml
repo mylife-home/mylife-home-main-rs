@@ -5,6 +5,7 @@ members = [
   "core/mylife-home-core",
   "core/plugin-runtime",
   "core/plugin-macros",
+  "core/plugins/driver-notifications",
   "core/plugins/logic-base",
   "core/plugins/logic-clim",
   "core/plugins/logic-colors",
@@ -35,6 +36,7 @@ inventory = "0.3.20"
 kameo = "0.21.0"
 kameo_actors = "0.6.0"
 lazy_static = "1.5.0"
+lettre = { version = "0.11.25", default-features = false }
 libc = "0.2.186"
 maplit = "1.0.2"
 md5 = "0.8.0"

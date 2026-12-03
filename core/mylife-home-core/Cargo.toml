@@ -18,6 +18,7 @@ futures = { workspace = true }
 kameo = { workspace = true, features = ["console"] }
 kameo_actors = { workspace = true }
 core-plugin-runtime = { path = "../plugin-runtime" }
+core-plugins-driver-notifications = { path = "../plugins/driver-notifications" }
 core-plugins-logic-base = { path = "../plugins/logic-base" }
 core-plugins-logic-clim = { path = "../plugins/logic-clim" }
 core-plugins-logic-colors = { path = "../plugins/logic-colors" }
