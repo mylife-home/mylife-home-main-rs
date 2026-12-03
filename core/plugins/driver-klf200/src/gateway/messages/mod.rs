@@ -10,6 +10,7 @@ mod command_send;
 mod error;
 mod mode;
 mod node;
+mod parameter;
 mod password;
 mod reader;
 mod reboot;
@@ -29,6 +30,7 @@ pub use node::{
     Alias, GetAllNodesInformationCfm, GetAllNodesInformationFinishedNtf, GetAllNodesInformationNtf,
     GetAllNodesInformationReq,
 };
+pub use parameter::MainParameter;
 pub use password::{PasswordEnterCfm, PasswordEnterReq};
 pub use reboot::{RebootCfm, RebootReq};
 pub use shared::{

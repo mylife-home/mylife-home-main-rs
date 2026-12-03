@@ -398,6 +398,11 @@ dependencies = [
 name = "core-plugins-driver-klf200"
 version = "1.0.0"
 dependencies = [
+ "core-component-host",
+ "core-plugin-macros",
+ "core-plugin-runtime",
+ "inventory",
+ "lazy_static",
  "rustls",
  "thiserror",
  "tokio",
@@ -1495,6 +1500,7 @@ dependencies = [
  "common",
  "core-component-host",
  "core-plugin-runtime",
+ "core-plugins-driver-klf200",
  "core-plugins-driver-notifications",
  "core-plugins-logic-base",
  "core-plugins-logic-clim",

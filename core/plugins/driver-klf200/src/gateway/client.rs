@@ -15,7 +15,7 @@ use tokio::time::{self, MissedTickBehavior};
 use super::command::Command;
 use super::frame::{Frame, FrameError};
 use super::handshake::{self, HandshakeError};
-use super::messages::{CommandSendReq, ModeStatus};
+use super::messages::{CommandSendReq, MainParameter, ModeStatus};
 use super::messages::{
     Confirm, CsGetSystemtableDataReq, ErrorNtf, ErrorNumber, GetAllNodesInformationNtf,
     GetAllNodesInformationReq, GetStateCfm, GetStateReq, MessageError, ModeSendReq, RebootReq,
@@ -302,7 +302,11 @@ impl Client {
     }
 
     /// Moves a node's main parameter, section 10.1.1.
-    pub async fn set_position(&self, node: u8, position: u16) -> Result<Session, ClientError> {
+    pub async fn set_position(
+        &self,
+        node: u8,
+        position: MainParameter,
+    ) -> Result<Session, ClientError> {
         let session_id = self.next_session_id();
         let notifications = self.notifications();
 

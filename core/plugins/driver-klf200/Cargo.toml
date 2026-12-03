@@ -7,6 +7,10 @@ edition = "2024"
 module = "driver-klf200"
 
 [dependencies]
+core-plugin-macros = { path = "../../plugin-macros" }
+core-plugin-runtime = { path = "../../plugin-runtime" }
+inventory = { workspace = true }
+lazy_static = { workspace = true }
 rustls = { workspace = true, features = ["logging", "ring", "std", "tls12"] }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
@@ -14,4 +18,5 @@ tokio-rustls = { workspace = true, features = ["logging", "ring", "tls12"] }
 tracing = { workspace = true }
 
 [dev-dependencies]
-tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+core-component-host = { path = "../../component-host", features = ["testing"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util", "time"] }

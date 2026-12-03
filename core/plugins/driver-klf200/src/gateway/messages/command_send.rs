@@ -1,3 +1,4 @@
+use super::parameter::MainParameter;
 use super::reader::Reader;
 use super::shared::{
     CommandOriginator, NodeParameter, PriorityLevel, PriorityLock, RunStatus, StatusOwner,
@@ -36,9 +37,9 @@ pub struct CommandSendReq {
 impl CommandSendReq {
     /// An activation that drives one node's main parameter and takes no lock,
     /// which is every move this driver makes.
-    pub fn position(session_id: u16, node: u8, position: u16) -> Self {
+    pub fn position(session_id: u16, node: u8, position: MainParameter) -> Self {
         let mut parameter_values = [0; PARAMETER_COUNT];
-        parameter_values[0] = position;
+        parameter_values[0] = position.code();
 
         Self {
             session_id,
@@ -222,7 +223,9 @@ mod tests {
 
     #[test]
     fn writes_the_frame_the_table_describes() {
-        let data = CommandSendReq::position(0x1234, 5, 0xC000).write().unwrap();
+        let data = CommandSendReq::position(0x1234, 5, MainParameter::Percent(100))
+            .write()
+            .unwrap();
 
         assert_eq!(data.len(), 66);
         assert_eq!(&data[0..2], &0x1234u16.to_be_bytes());
@@ -230,7 +233,7 @@ mod tests {
         assert_eq!(data[3], 3); // priority: user level
         assert_eq!(data[4], 0); // parameter active: main
         assert_eq!(&data[5..7], &[0, 0]); // no functional parameters
-        assert_eq!(&data[7..9], &0xC000u16.to_be_bytes()); // main parameter
+        assert_eq!(&data[7..9], &0xC800u16.to_be_bytes()); // main parameter
         assert!(data[9..41].iter().all(|byte| *byte == 0)); // FP1 to FP16
         assert_eq!(data[41], 1); // index array count
         assert_eq!(data[42], 5); // the node
@@ -240,7 +243,7 @@ mod tests {
 
     #[test]
     fn refuses_an_activation_addressing_no_node() {
-        let mut request = CommandSendReq::position(1, 1, 0);
+        let mut request = CommandSendReq::position(1, 1, MainParameter::Percent(0));
         request.nodes.clear();
 
         assert!(matches!(

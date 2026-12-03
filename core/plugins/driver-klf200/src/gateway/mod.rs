@@ -22,11 +22,11 @@ pub use messages::{
     CsGetSystemtableDataReq, ErrorNtf, ErrorNumber, GatewayState, GetAllNodesInformationCfm,
     GetAllNodesInformationFinishedNtf, GetAllNodesInformationNtf, GetAllNodesInformationReq,
     GetProtocolVersionCfm, GetProtocolVersionReq, GetStateCfm, GetStateReq, IoManufacturer,
-    MessageError, ModeSendCfm, ModeSendReq, ModeStatus, NodeParameter, PARAMETER_COUNT,
-    ParameterStatus, PasswordEnterCfm, PasswordEnterReq, PowerSaveMode, PriorityLevel,
-    PriorityLock, RebootCfm, RebootReq, Request, RunStatus, SessionFinishedNtf, StatusDetail,
-    StatusOwner, StatusReply, StatusRequestCfm, StatusRequestNtf, StatusRequestReq, StatusType,
-    SubState, SystemTableObject,
+    MainParameter, MessageError, ModeSendCfm, ModeSendReq, ModeStatus, NodeParameter,
+    PARAMETER_COUNT, ParameterStatus, PasswordEnterCfm, PasswordEnterReq, PowerSaveMode,
+    PriorityLevel, PriorityLock, RebootCfm, RebootReq, Request, RunStatus, SessionFinishedNtf,
+    StatusDetail, StatusOwner, StatusReply, StatusRequestCfm, StatusRequestNtf, StatusRequestReq,
+    StatusType, SubState, SystemTableObject,
 };
 pub use notification::Notification;
 pub use session::{Session, SessionEvent};
