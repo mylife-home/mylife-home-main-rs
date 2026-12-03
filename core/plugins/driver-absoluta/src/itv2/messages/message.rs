@@ -1,0 +1,266 @@
+//! Turning bytes into commands and back.
+//!
+//! The two directions carry different things, so they are different types: a
+//! status is only ever read, and a request is only ever written.
+
+use super::super::code::Code;
+use super::super::codec::{CodecError, Reader, Writer};
+use super::config::{Configuration, PartitionAssignment, ZoneAssignment};
+use super::notifications::{AccessLevelLeadInOut, TroubleDetail};
+use super::session::{
+    EnterAccessLevel, OpenSession, Refusal, RequestAccess, Response, SoftwareVersion,
+};
+use super::status::{PartitionStatus, SystemCapabilities, ZoneStatus};
+
+/// A command from the panel.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Incoming {
+    OpenSession(OpenSession),
+    EndSession,
+    SoftwareVersion(SoftwareVersion),
+    RequestAccess(RequestAccess),
+    Response(Response),
+    Refusal(Refusal),
+    Poll,
+    SystemCapabilities(SystemCapabilities),
+    PartitionStatus(PartitionStatus),
+    ZoneStatus(ZoneStatus),
+    Configuration(Configuration),
+    PartitionAssignment(PartitionAssignment),
+    ZoneAssignment(ZoneAssignment),
+    TroubleDetail(TroubleDetail),
+    AccessLevelLeadInOut(AccessLevelLeadInOut),
+
+    /// A command this driver knows of but does not read.
+    Opaque {
+        code: Code,
+        data: Vec<u8>,
+    },
+
+    /// A command number this driver does not know. The panel sends several,
+    /// and none of them is a reason to drop the session.
+    Unknown {
+        code: u16,
+        data: Vec<u8>,
+    },
+}
+
+impl Incoming {
+    /// Reads a command, with the sequence number it carried if it had one.
+    pub fn decode(bytes: &[u8]) -> Result<(Option<u8>, Self), CodecError> {
+        let mut reader = Reader::new(bytes);
+        let number = reader.u16()?;
+
+        let Ok(code) = Code::try_from(number) else {
+            return Ok((
+                None,
+                Self::Unknown {
+                    code: number,
+                    data: reader.rest().to_vec(),
+                },
+            ));
+        };
+
+        let sequence = if code.is_sequenced() {
+            Some(reader.u8()?)
+        } else {
+            None
+        };
+
+        let message = match code {
+            Code::OpenSession => Self::OpenSession(OpenSession::read(&mut reader)?),
+            Code::EndSession => Self::EndSession,
+            Code::SoftwareVersion => Self::SoftwareVersion(SoftwareVersion::read(&mut reader)?),
+            Code::RequestAccess => Self::RequestAccess(RequestAccess::read(&mut reader)?),
+            Code::Response => Self::Response(Response::read(&mut reader)?),
+            Code::Error => Self::Refusal(Refusal::read(&mut reader)?),
+            Code::Poll => Self::Poll,
+            Code::SystemCapabilities => {
+                Self::SystemCapabilities(SystemCapabilities::read(&mut reader)?)
+            }
+            Code::PartitionStatus => Self::PartitionStatus(PartitionStatus::read(&mut reader)?),
+            Code::ZoneStatus => Self::ZoneStatus(ZoneStatus::read(&mut reader)?),
+            Code::Configuration => Self::Configuration(Configuration::read(&mut reader)?),
+            Code::PartitionAssignmentConfiguration => {
+                Self::PartitionAssignment(PartitionAssignment::read(&mut reader)?)
+            }
+            Code::ZoneAssignmentConfiguration => {
+                Self::ZoneAssignment(ZoneAssignment::read(&mut reader)?)
+            }
+            Code::TroubleDetailNotification => {
+                Self::TroubleDetail(TroubleDetail::read(&mut reader)?)
+            }
+            Code::AccessLevelLeadInOut => {
+                Self::AccessLevelLeadInOut(AccessLevelLeadInOut::read(&mut reader)?)
+            }
+
+            code => Self::Opaque {
+                code,
+                data: reader.rest().to_vec(),
+            },
+        };
+
+        reader.finish()?;
+
+        Ok((sequence, message))
+    }
+}
+
+/// A command to the panel.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Outgoing {
+    OpenSession(OpenSession),
+    EndSession,
+    SoftwareVersion(SoftwareVersion),
+    RequestAccess(RequestAccess),
+    EnterAccessLevel(EnterAccessLevel),
+    Response(Response),
+    Poll,
+
+    /// Asks the panel for something. The body is the command number asked
+    /// for followed by its arguments, which the command's own request
+    /// builder produces.
+    Request(Vec<u8>),
+}
+
+impl Outgoing {
+    pub fn code(&self) -> Code {
+        match self {
+            Self::OpenSession(_) => Code::OpenSession,
+            Self::EndSession => Code::EndSession,
+            Self::SoftwareVersion(_) => Code::SoftwareVersion,
+            Self::RequestAccess(_) => Code::RequestAccess,
+            Self::EnterAccessLevel(_) => Code::EnterAccessLevel,
+            Self::Response(_) => Code::Response,
+            Self::Poll => Code::Poll,
+            Self::Request(_) => Code::Request,
+        }
+    }
+
+    /// Writes the command, with a sequence number for those that carry one.
+    pub fn encode(&self, sequence: Option<u8>) -> Result<Vec<u8>, CodecError> {
+        let code = self.code();
+        let mut writer = Writer::new();
+
+        writer.u16(code.number());
+
+        if code.is_sequenced() {
+            writer.u8(sequence.unwrap_or_default());
+        }
+
+        match self {
+            Self::OpenSession(session) => session.write(&mut writer),
+            Self::EndSession | Self::Poll => {}
+            Self::SoftwareVersion(version) => version.write(&mut writer),
+            Self::RequestAccess(access) => access.write(&mut writer)?,
+            Self::EnterAccessLevel(level) => level.write(&mut writer)?,
+            Self::Response(response) => response.write(&mut writer),
+            Self::Request(body) => {
+                writer.bytes(body);
+            }
+        }
+
+        Ok(writer.finish())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::session::ResponseCode;
+    use super::*;
+
+    #[test]
+    fn writes_a_sequence_number_only_where_one_belongs() {
+        let sequenced = Outgoing::OpenSession(OpenSession::ours())
+            .encode(Some(7))
+            .unwrap();
+        assert_eq!(&sequenced[0..2], &1546u16.to_be_bytes());
+        assert_eq!(sequenced[2], 7);
+
+        let plain = Outgoing::EndSession.encode(Some(7)).unwrap();
+        assert_eq!(plain, 1547u16.to_be_bytes());
+    }
+
+    #[test]
+    fn reads_back_a_session_it_wrote() {
+        let session = OpenSession::ours();
+        let written = Outgoing::OpenSession(session.clone())
+            .encode(Some(3))
+            .unwrap();
+
+        assert_eq!(
+            Incoming::decode(&written).unwrap(),
+            (Some(3), Incoming::OpenSession(session))
+        );
+    }
+
+    #[test]
+    fn reads_back_a_response_it_wrote() {
+        let response = Response {
+            sequence: 9,
+            code: ResponseCode::Success,
+        };
+
+        let written = Outgoing::Response(response).encode(None).unwrap();
+
+        assert_eq!(
+            Incoming::decode(&written).unwrap(),
+            (None, Incoming::Response(response))
+        );
+    }
+
+    #[test]
+    fn wraps_a_request_around_what_it_asks_for() {
+        let body = PartitionStatus::request(&[1]).unwrap();
+        let written = Outgoing::Request(body.clone()).encode(Some(4)).unwrap();
+
+        assert_eq!(&written[0..2], &2048u16.to_be_bytes());
+        assert_eq!(written[2], 4);
+        assert_eq!(&written[3..], &body[..]);
+    }
+
+    #[test]
+    fn reads_a_command_it_knows_of_but_does_not_interpret() {
+        let mut data = 578u16.to_be_bytes().to_vec();
+        data.extend_from_slice(&[0x01, 0x02]);
+
+        assert_eq!(
+            Incoming::decode(&data).unwrap(),
+            (
+                None,
+                Incoming::Opaque {
+                    code: Code::ZoneStatusChangeNotification,
+                    data: vec![0x01, 0x02]
+                }
+            )
+        );
+    }
+
+    #[test]
+    fn reads_a_command_number_it_does_not_know() {
+        let data = [0x02, 0x20, 0xAA];
+
+        assert_eq!(
+            Incoming::decode(&data).unwrap(),
+            (
+                None,
+                Incoming::Unknown {
+                    code: 544,
+                    data: vec![0xAA]
+                }
+            )
+        );
+    }
+
+    #[test]
+    fn refuses_a_command_with_bytes_left_over() {
+        // A response is two bytes, so a third is not part of it.
+        let mut data = 1282u16.to_be_bytes().to_vec();
+        data.extend_from_slice(&[0x07, 0x00, 0xFF]);
+
+        assert!(matches!(
+            Incoming::decode(&data),
+            Err(CodecError::Trailing { .. })
+        ));
+    }
+}

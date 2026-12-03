@@ -395,6 +395,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "core-plugins-driver-absoluta"
+version = "1.0.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
 name = "core-plugins-driver-klf200"
 version = "1.0.0"
 dependencies = [

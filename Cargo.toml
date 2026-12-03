@@ -5,6 +5,7 @@ members = [
   "core/mylife-home-core",
   "core/plugin-runtime",
   "core/plugin-macros",
+  "core/plugins/driver-absoluta",
   "core/plugins/driver-klf200",
   "core/plugins/driver-notifications",
   "core/plugins/logic-base",
