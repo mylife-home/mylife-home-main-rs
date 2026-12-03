@@ -44,6 +44,9 @@ pub struct Sequence {
     local: u8,
     previous_local: u8,
     remote: u8,
+    /// The last number echoed back to the panel, so it knows what has been
+    /// taken.
+    acknowledged: Option<u8>,
     /// Nothing has been sent or received yet, so a zero is expected.
     first: bool,
 }
@@ -54,6 +57,7 @@ impl Sequence {
             local: RESET,
             previous_local: RESET,
             remote: RESET,
+            acknowledged: None,
             first: true,
         }
     }
@@ -76,7 +80,17 @@ impl Sequence {
         out.push(self.remote);
         out.extend_from_slice(message);
 
+        self.acknowledged = Some(self.remote);
+
         out
+    }
+
+    /// Whether the panel is owed an acknowledgement of something received.
+    ///
+    /// Anything sent carries one, so this only matters when there is nothing
+    /// else to say.
+    pub fn owes_acknowledgement(&self) -> bool {
+        !self.first && self.acknowledged != Some(self.remote)
     }
 
     /// Checks the sequence bytes and hands back what is behind them.
@@ -138,6 +152,21 @@ impl Sequence {
         } else {
             Ok(Incoming::Message(message))
         }
+    }
+}
+
+/// Numbers the commands that expect an answer, so an answer can be paired
+/// with what asked for it.
+///
+/// Counted apart from the transport's own numbering: that one counts
+/// messages on the wire, this one counts commands that are waiting.
+#[derive(Debug, Default)]
+pub struct AppSequence(u8);
+
+impl AppSequence {
+    pub fn next_number(&mut self) -> u8 {
+        self.0 = next(self.0);
+        self.0
     }
 }
 
@@ -291,6 +320,32 @@ mod tests {
 
         // Still acknowledging the first while the second is in flight.
         assert!(sequence.decode(&[1, 0, 0xAA, 0xBB]).is_ok());
+    }
+
+    #[test]
+    fn numbers_commands_from_one_and_wraps_past_the_top() {
+        let mut sequence = AppSequence::default();
+
+        assert_eq!(sequence.next_number(), 1);
+        assert_eq!(sequence.next_number(), 2);
+
+        sequence.0 = 255;
+        assert_eq!(sequence.next_number(), 1);
+    }
+
+    #[test]
+    fn owes_an_acknowledgement_until_something_carries_one() {
+        let mut sequence = Sequence::new();
+        sequence.encode(&[1, 2]);
+
+        assert!(!sequence.owes_acknowledgement());
+
+        sequence.decode(&[1, 0, 9, 9]).unwrap();
+        assert!(sequence.owes_acknowledgement());
+
+        // Anything sent carries the acknowledgement with it.
+        sequence.encode(&[]);
+        assert!(!sequence.owes_acknowledgement());
     }
 
     #[test]

@@ -7,22 +7,27 @@
 
 mod bcd;
 mod bitmask;
+mod client;
 mod code;
 mod codec;
 mod crc;
 mod data;
 mod frame;
+mod handshake;
 mod messages;
 mod packets;
+mod socket;
 mod transport;
 mod varbytes;
 
 pub use bitmask::{BitMask, ByteOrder};
+pub use client::{Client, ClientError, Status};
 pub use code::{Code, UnknownCode};
 pub use codec::{CodecError, Reader, Writer};
 pub use crc::checksum;
 pub use data::{DataError, decode, encode};
 pub use frame::{FrameError, Unframer, frame};
+pub use handshake::{HandshakeError, open_session};
 pub use messages::{
     AccessLevel, EnterAccessLevel, ErrorCode, OpenSession, Refusal, RequestAccess, Response,
     ResponseCode, SoftwareVersion,
@@ -34,7 +39,9 @@ pub use messages::{
     PartitionFlag, PartitionStatus, StatusWord, SystemCapabilities, ZoneFlag, ZoneStatus,
 };
 pub use packets::{PacketsError, split};
-pub use transport::{Incoming, Sequence, TransportError};
+pub use socket::{Socket, SocketError};
+pub use transport::AppSequence;
+pub use transport::{Incoming as Transported, Sequence, TransportError};
 pub use varbytes::VarBytes;
 
 #[cfg(test)]
@@ -58,7 +65,7 @@ mod tests {
         let unframed = unframer.next_frame().expect("a whole frame");
         let message = decode(&unframed).expect("the checksum holds");
 
-        let Ok(Incoming::Message(body)) = incoming.decode(message) else {
+        let Ok(Transported::Message(body)) = incoming.decode(message) else {
             panic!("expected a message");
         };
 
@@ -89,7 +96,7 @@ mod tests {
         let message = decode(&unframed).expect("the checksum holds");
 
         let mut incoming = Sequence::new();
-        let Ok(Incoming::Message(body)) = incoming.decode(message) else {
+        let Ok(Transported::Message(body)) = incoming.decode(message) else {
             panic!("expected a message");
         };
 

@@ -46,6 +46,30 @@ pub enum Incoming {
 }
 
 impl Incoming {
+    /// The command number this arrived as, or nothing if the number is one
+    /// this driver does not know.
+    pub fn code(&self) -> Option<Code> {
+        Some(match self {
+            Self::OpenSession(_) => Code::OpenSession,
+            Self::EndSession => Code::EndSession,
+            Self::SoftwareVersion(_) => Code::SoftwareVersion,
+            Self::RequestAccess(_) => Code::RequestAccess,
+            Self::Response(_) => Code::Response,
+            Self::Refusal(_) => Code::Error,
+            Self::Poll => Code::Poll,
+            Self::SystemCapabilities(_) => Code::SystemCapabilities,
+            Self::PartitionStatus(_) => Code::PartitionStatus,
+            Self::ZoneStatus(_) => Code::ZoneStatus,
+            Self::Configuration(_) => Code::Configuration,
+            Self::PartitionAssignment(_) => Code::PartitionAssignmentConfiguration,
+            Self::ZoneAssignment(_) => Code::ZoneAssignmentConfiguration,
+            Self::TroubleDetail(_) => Code::TroubleDetailNotification,
+            Self::AccessLevelLeadInOut(_) => Code::AccessLevelLeadInOut,
+            Self::Opaque { code, .. } => *code,
+            Self::Unknown { .. } => return None,
+        })
+    }
+
     /// Reads a command, with the sequence number it carried if it had one.
     pub fn decode(bytes: &[u8]) -> Result<(Option<u8>, Self), CodecError> {
         let mut reader = Reader::new(bytes);
@@ -233,6 +257,19 @@ mod tests {
                     data: vec![0x01, 0x02]
                 }
             )
+        );
+    }
+
+    #[test]
+    fn names_the_command_it_arrived_as() {
+        assert_eq!(Incoming::Poll.code(), Some(Code::Poll));
+        assert_eq!(
+            Incoming::Unknown {
+                code: 544,
+                data: Vec::new()
+            }
+            .code(),
+            None
         );
     }
 

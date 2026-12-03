@@ -399,6 +399,8 @@ name = "core-plugins-driver-absoluta"
 version = "1.0.0"
 dependencies = [
  "thiserror",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

@@ -1,5 +1,7 @@
 //! The command numbers this driver speaks.
 
+use std::fmt;
+
 use thiserror::Error;
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -23,6 +25,13 @@ macro_rules! codes {
                 self as u16
             }
 
+            /// The name this command goes by in the reference client.
+            pub fn name(self) -> &'static str {
+                match self {
+                    $(Self::$variant => stringify!($variant),)*
+                }
+            }
+
             /// Whether an application sequence number follows the command
             /// number, which is how an answer is paired with what asked for
             /// it.
@@ -30,6 +39,12 @@ macro_rules! codes {
                 match self {
                     $(Self::$variant => $sequenced,)*
                 }
+            }
+        }
+
+        impl fmt::Display for Code {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str(self.name())
             }
         }
 
@@ -102,6 +117,12 @@ mod tests {
         assert_eq!(Code::try_from(1546), Ok(Code::OpenSession));
         assert_eq!(Code::try_from(2066), Ok(Code::PartitionStatus));
         assert_eq!(Code::OpenSession.number(), 1546);
+    }
+
+    #[test]
+    fn is_printed_by_name() {
+        assert_eq!(Code::OpenSession.to_string(), "OpenSession");
+        assert_eq!(Code::PartitionStatus.to_string(), "PartitionStatus");
     }
 
     #[test]
