@@ -15,7 +15,9 @@ pub use command::{Command, UnknownCommand};
 pub use frame::{Frame, FrameError};
 pub use handshake::{HandshakeError, authenticate};
 pub use messages::{
-    Confirm, ErrorNtf, ErrorNumber, MessageError, PasswordEnterCfm, PasswordEnterReq, Request,
+    Alias, Confirm, ErrorNtf, ErrorNumber, GatewayState, GetAllNodesInformationCfm,
+    GetAllNodesInformationFinishedNtf, GetAllNodesInformationNtf, GetAllNodesInformationReq,
+    GetStateCfm, GetStateReq, MessageError, PasswordEnterCfm, PasswordEnterReq, Request, SubState,
 };
 pub use slip::{Decoder, SlipError, encode};
 pub use socket::{Socket, SocketError};

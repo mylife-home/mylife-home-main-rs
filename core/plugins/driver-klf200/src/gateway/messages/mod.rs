@@ -7,10 +7,18 @@ use thiserror::Error;
 use super::command::Command;
 
 mod error;
+mod node;
 mod password;
+mod reader;
+mod state;
 
 pub use error::{ErrorNtf, ErrorNumber};
+pub use node::{
+    Alias, GetAllNodesInformationCfm, GetAllNodesInformationFinishedNtf, GetAllNodesInformationNtf,
+    GetAllNodesInformationReq,
+};
 pub use password::{PasswordEnterCfm, PasswordEnterReq};
+pub use state::{GatewayState, GetStateCfm, GetStateReq, SubState};
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum MessageError {
@@ -34,6 +42,21 @@ pub enum MessageError {
         field: &'static str,
         limit: usize,
         actual: usize,
+    },
+
+    #[error("{command} ends {position} bytes in, with {needed} wanted and {available} left")]
+    Truncated {
+        command: Command,
+        position: usize,
+        needed: usize,
+        available: usize,
+    },
+
+    #[error("{command} carries {remaining} bytes past its {layout} byte layout")]
+    Trailing {
+        command: Command,
+        layout: usize,
+        remaining: usize,
     },
 }
 
