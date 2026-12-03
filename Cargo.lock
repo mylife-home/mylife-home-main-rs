@@ -395,6 +395,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "core-plugins-driver-klf200"
+version = "1.0.0"
+dependencies = [
+ "rustls",
+ "thiserror",
+ "tokio",
+ "tokio-rustls",
+ "tracing",
+]
+
+[[package]]
 name = "core-plugins-driver-notifications"
 version = "1.0.0"
 dependencies = [

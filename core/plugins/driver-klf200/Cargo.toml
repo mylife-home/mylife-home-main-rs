@@ -1,0 +1,17 @@
+[package]
+name = "core-plugins-driver-klf200"
+version = "1.0.0"
+edition = "2024"
+
+[package.metadata.mylife-home]
+module = "driver-klf200"
+
+[dependencies]
+rustls = { workspace = true, features = ["logging", "ring", "std", "tls12"] }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+tokio-rustls = { workspace = true, features = ["logging", "ring", "tls12"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
