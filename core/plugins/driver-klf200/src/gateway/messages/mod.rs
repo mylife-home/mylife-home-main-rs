@@ -6,19 +6,44 @@ use thiserror::Error;
 
 use super::command::Command;
 
+mod command_send;
 mod error;
+mod mode;
 mod node;
 mod password;
 mod reader;
+mod reboot;
+mod shared;
 mod state;
+mod status_request;
+mod system_table;
+mod version;
 
+pub use command_send::{
+    CommandRemainingTimeNtf, CommandRunStatusNtf, CommandSendCfm, CommandSendReq, PARAMETER_COUNT,
+    SessionFinishedNtf,
+};
 pub use error::{ErrorNtf, ErrorNumber};
+pub use mode::{ModeSendCfm, ModeSendReq, ModeStatus};
 pub use node::{
     Alias, GetAllNodesInformationCfm, GetAllNodesInformationFinishedNtf, GetAllNodesInformationNtf,
     GetAllNodesInformationReq,
 };
 pub use password::{PasswordEnterCfm, PasswordEnterReq};
+pub use reboot::{RebootCfm, RebootReq};
+pub use shared::{
+    CommandOriginator, NodeParameter, PriorityLevel, PriorityLock, RunStatus, StatusOwner,
+    StatusReply,
+};
 pub use state::{GatewayState, GetStateCfm, GetStateReq, SubState};
+pub use status_request::{
+    ParameterStatus, StatusDetail, StatusRequestCfm, StatusRequestNtf, StatusRequestReq, StatusType,
+};
+pub use system_table::{
+    ActuatorType, CsGetSystemtableDataCfm, CsGetSystemtableDataNtf, CsGetSystemtableDataReq,
+    IoManufacturer, PowerSaveMode, SystemTableObject,
+};
+pub use version::{GetProtocolVersionCfm, GetProtocolVersionReq};
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum MessageError {

@@ -30,6 +30,12 @@ impl<'a> Reader<'a> {
         Ok(u16::from_be_bytes([bytes[0], bytes[1]]))
     }
 
+    /// A three byte field, as addresses and backbone references are, table 48.
+    pub fn u24(&mut self) -> Result<u32, MessageError> {
+        let bytes = self.take(3)?;
+        Ok(u32::from_be_bytes([0, bytes[0], bytes[1], bytes[2]]))
+    }
+
     pub fn u32(&mut self) -> Result<u32, MessageError> {
         let bytes = self.take(4)?;
         Ok(u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]))

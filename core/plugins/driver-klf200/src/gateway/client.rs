@@ -4,17 +4,25 @@
 //! none of it is shared and none of it needs locking. Callers hold a handle
 //! that talks to the task over channels.
 
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::time::Duration;
 
 use thiserror::Error;
-use tokio::sync::{broadcast, mpsc, oneshot, watch};
+use tokio::sync::{Mutex, broadcast, mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 use tokio::time::{self, MissedTickBehavior};
 
 use super::command::Command;
 use super::frame::{Frame, FrameError};
 use super::handshake::{self, HandshakeError};
-use super::messages::{Confirm, ErrorNtf, ErrorNumber, MessageError, Request};
+use super::messages::{CommandSendReq, ModeStatus};
+use super::messages::{
+    Confirm, CsGetSystemtableDataReq, ErrorNtf, ErrorNumber, GetAllNodesInformationNtf,
+    GetAllNodesInformationReq, GetStateCfm, GetStateReq, MessageError, ModeSendReq, RebootReq,
+    Request, StatusRequestNtf, StatusRequestReq, StatusType, SystemTableObject,
+};
+use super::notification::Notification;
+use super::session::{Session, next_notification};
 use super::socket::{Socket, SocketError};
 
 /// The gateway closes a socket after 15 minutes without traffic, section 4.1.
@@ -46,6 +54,15 @@ pub enum ClientError {
 
     #[error("the gateway did not answer {0} in time")]
     Timeout(Command),
+
+    #[error("the gateway stopped partway through answering")]
+    Quiet,
+
+    #[error("fell {0} frames behind the gateway")]
+    Lagged(u64),
+
+    #[error("the gateway refused {0}")]
+    Refused(Command),
 
     #[error("the gateway reported {error} instead of {command}")]
     Gateway {
@@ -91,6 +108,10 @@ pub struct Client {
     notifications: broadcast::Sender<Frame>,
     status: watch::Receiver<Status>,
     task: JoinHandle<()>,
+    sessions: AtomicU16,
+    /// Held across a run of notifications that carries no session id, so two
+    /// runs of the same kind cannot read each other's frames.
+    collectors: Mutex<()>,
 }
 
 impl Client {
@@ -114,6 +135,8 @@ impl Client {
             notifications,
             status,
             task: tokio::spawn(connection.run()),
+            sessions: AtomicU16::new(1),
+            collectors: Mutex::new(()),
         }
     }
 
@@ -162,6 +185,165 @@ impl Client {
     /// Where the connection has got to right now.
     pub fn connected(&self) -> Status {
         *self.status.borrow()
+    }
+
+    /// The gateway's own state, section 6.2.
+    pub async fn state(&self) -> Result<GetStateCfm, ClientError> {
+        self.execute(GetStateReq).await
+    }
+
+    /// Restarts the gateway, section 6.5.1. The confirm arrives first, so the
+    /// connection drops shortly afterwards and the task redials.
+    pub async fn reboot(&self) -> Result<(), ClientError> {
+        self.execute(RebootReq).await?;
+
+        Ok(())
+    }
+
+    /// Every node the gateway knows, section 8.3.10.
+    ///
+    /// An empty system table is not a failure: the confirm says so and the
+    /// answer is simply empty, table 119.
+    pub async fn nodes(&self) -> Result<Vec<GetAllNodesInformationNtf>, ClientError> {
+        let _collecting = self.collectors.lock().await;
+
+        // Subscribed before the request, so nothing that answers it is missed.
+        let mut notifications = self.notifications();
+        let confirm = self.execute(GetAllNodesInformationReq).await?;
+
+        if !confirm.accepted {
+            return Ok(Vec::new());
+        }
+
+        let mut nodes = Vec::with_capacity(confirm.total_nodes as usize);
+
+        loop {
+            match next_notification(&mut notifications).await? {
+                Notification::NodeInformation(node) => nodes.push(node),
+                Notification::NodeInformationFinished(_) => break,
+                _ => continue,
+            }
+        }
+
+        if nodes.len() != confirm.total_nodes as usize {
+            tracing::warn!(
+                reported = confirm.total_nodes,
+                received = nodes.len(),
+                "the gateway sent a different number of nodes than it announced"
+            );
+        }
+
+        Ok(nodes)
+    }
+
+    /// The system table, section 7.2.
+    ///
+    /// The run ends on a notification that reports none remaining, since no
+    /// separate command marks the end of this one.
+    pub async fn system_table(&self) -> Result<Vec<SystemTableObject>, ClientError> {
+        let _collecting = self.collectors.lock().await;
+
+        let mut notifications = self.notifications();
+        self.execute(CsGetSystemtableDataReq).await?;
+
+        let mut objects = Vec::new();
+
+        loop {
+            if let Notification::SystemTableData(data) =
+                next_notification(&mut notifications).await?
+            {
+                let remaining = data.remaining;
+                objects.extend(data.objects);
+
+                if remaining == 0 {
+                    break;
+                }
+            }
+        }
+
+        Ok(objects)
+    }
+
+    /// Asks nodes where they are, section 10.3.
+    pub async fn node_status(&self, nodes: Vec<u8>) -> Result<Vec<StatusRequestNtf>, ClientError> {
+        let session_id = self.next_session_id();
+        let mut notifications = self.notifications();
+
+        let confirm = self
+            .execute(StatusRequestReq {
+                session_id,
+                nodes,
+                status_type: StatusType::MainInfo,
+                functional_parameters: [0, 0],
+            })
+            .await?;
+
+        if !confirm.accepted {
+            return Err(ClientError::Refused(Command::StatusRequestReq));
+        }
+
+        let mut statuses = Vec::new();
+
+        loop {
+            let notification = next_notification(&mut notifications).await?;
+
+            if notification.session_id() != Some(session_id) {
+                continue;
+            }
+
+            match notification {
+                Notification::StatusRequest(status) => statuses.push(status),
+                Notification::SessionFinished(_) => break,
+                _ => continue,
+            }
+        }
+
+        Ok(statuses)
+    }
+
+    /// Moves a node's main parameter, section 10.1.1.
+    pub async fn set_position(&self, node: u8, position: u16) -> Result<Session, ClientError> {
+        let session_id = self.next_session_id();
+        let notifications = self.notifications();
+
+        let confirm = self
+            .execute(CommandSendReq::position(session_id, node, position))
+            .await?;
+
+        if !confirm.accepted {
+            return Err(ClientError::Refused(Command::CommandSendReq));
+        }
+
+        Ok(Session::new(session_id, notifications))
+    }
+
+    /// Runs the mode every actuator supports, section 10.6.1.
+    pub async fn run_default_mode(&self, node: u8) -> Result<Session, ClientError> {
+        let session_id = self.next_session_id();
+        let notifications = self.notifications();
+
+        let confirm = self
+            .execute(ModeSendReq::default_mode(session_id, node))
+            .await?;
+
+        if confirm.status != ModeStatus::Accepted {
+            return Err(ClientError::Refused(Command::ModeSendReq));
+        }
+
+        Ok(Session::new(session_id, notifications))
+    }
+
+    /// A session identifier no other session of this client is using.
+    ///
+    /// Zero is skipped so an identifier is never mistaken for an unset field.
+    fn next_session_id(&self) -> u16 {
+        loop {
+            let id = self.sessions.fetch_add(1, Ordering::Relaxed);
+
+            if id != 0 {
+                return id;
+            }
+        }
     }
 
     /// Closes the connection and waits for the task to finish.
@@ -249,7 +431,7 @@ impl Connection {
         let mut socket = Socket::connect(&self.address).await?;
         self.announce(Status::Handshaking);
 
-        handshake::authenticate(&mut socket, &self.password).await?;
+        handshake::open_session(&mut socket, &self.password).await?;
         self.announce(Status::Open);
 
         let mut pending: Option<Call> = None;
