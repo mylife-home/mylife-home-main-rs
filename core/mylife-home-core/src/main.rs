@@ -15,6 +15,7 @@ mod modules_include {
     use core_plugins_logic_clim::*;
     use core_plugins_logic_colors::*;
     use core_plugins_logic_selectors::*;
+    use core_plugins_logic_timers::*;
     use core_plugins_ui_base::*;
 }
 

@@ -22,6 +22,7 @@ core-plugins-logic-base = { path = "../plugins/logic-base" }
 core-plugins-logic-clim = { path = "../plugins/logic-clim" }
 core-plugins-logic-colors = { path = "../plugins/logic-colors" }
 core-plugins-logic-selectors = { path = "../plugins/logic-selectors" }
+core-plugins-logic-timers = { path = "../plugins/logic-timers" }
 core-plugins-ui-base = { path = "../plugins/ui-base" }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
