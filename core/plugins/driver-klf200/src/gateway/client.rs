@@ -18,8 +18,8 @@ use super::handshake::{self, HandshakeError};
 use super::messages::{CommandSendReq, MainParameter, ModeStatus};
 use super::messages::{
     Confirm, CsGetSystemtableDataReq, ErrorNtf, ErrorNumber, GetAllNodesInformationNtf,
-    GetAllNodesInformationReq, GetStateCfm, GetStateReq, MessageError, ModeSendReq, RebootReq,
-    Request, StatusRequestNtf, StatusRequestReq, StatusType, SystemTableObject,
+    GetAllNodesInformationReq, GetStateReq, MessageError, ModeSendReq, RebootReq, Request,
+    StatusRequestNtf, StatusRequestReq, StatusType, SystemTableObject,
 };
 use super::notification::Notification;
 use super::session::{Session, next_notification};
@@ -81,6 +81,9 @@ pub enum ClientError {
 enum ConnectionError {
     #[error(transparent)]
     Socket(#[from] SocketError),
+
+    #[error(transparent)]
+    Message(#[from] MessageError),
 
     #[error(transparent)]
     Handshake(#[from] HandshakeError),
@@ -180,16 +183,6 @@ impl Client {
     /// Follows the connection state, latest value first.
     pub fn status(&self) -> watch::Receiver<Status> {
         self.status.clone()
-    }
-
-    /// Where the connection has got to right now.
-    pub fn connected(&self) -> Status {
-        *self.status.borrow()
-    }
-
-    /// The gateway's own state, section 6.2.
-    pub async fn state(&self) -> Result<GetStateCfm, ClientError> {
-        self.execute(GetStateReq).await
     }
 
     /// Restarts the gateway, section 6.5.1. The confirm arrives first, so the
@@ -469,7 +462,12 @@ impl Connection {
                 }
 
                 _ = keepalive.tick() => {
-                    socket.send(&Frame::new(Command::GetStateReq.code(), Vec::new())?).await?;
+                    // Nothing waits for the confirm, so it reaches the
+                    // subscribers like any other unasked-for frame.
+                    let request = GetStateReq;
+                    let frame = Frame::new(GetStateReq::COMMAND.code(), request.write()?)?;
+
+                    socket.send(&frame).await?;
                 }
             }
         }

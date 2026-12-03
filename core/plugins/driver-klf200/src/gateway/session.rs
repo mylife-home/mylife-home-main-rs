@@ -46,10 +46,6 @@ impl Session {
         }
     }
 
-    pub fn id(&self) -> u16 {
-        self.id
-    }
-
     /// The next event, or nothing once the gateway has finished the session.
     pub async fn next(&mut self) -> Option<Result<SessionEvent, ClientError>> {
         if self.finished {

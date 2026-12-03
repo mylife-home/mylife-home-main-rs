@@ -21,31 +21,22 @@ mod system_table;
 mod version;
 
 pub use command_send::{
-    CommandRemainingTimeNtf, CommandRunStatusNtf, CommandSendCfm, CommandSendReq, PARAMETER_COUNT,
-    SessionFinishedNtf,
+    CommandRemainingTimeNtf, CommandRunStatusNtf, CommandSendReq, SessionFinishedNtf,
 };
 pub use error::{ErrorNtf, ErrorNumber};
-pub use mode::{ModeSendCfm, ModeSendReq, ModeStatus};
+pub use mode::{ModeSendReq, ModeStatus};
 pub use node::{
-    Alias, GetAllNodesInformationCfm, GetAllNodesInformationFinishedNtf, GetAllNodesInformationNtf,
-    GetAllNodesInformationReq,
+    GetAllNodesInformationFinishedNtf, GetAllNodesInformationNtf, GetAllNodesInformationReq,
 };
 pub use parameter::MainParameter;
-pub use password::{PasswordEnterCfm, PasswordEnterReq};
-pub use reboot::{RebootCfm, RebootReq};
-pub use shared::{
-    CommandOriginator, NodeParameter, PriorityLevel, PriorityLock, RunStatus, StatusOwner,
-    StatusReply,
-};
-pub use state::{GatewayState, GetStateCfm, GetStateReq, SubState};
-pub use status_request::{
-    ParameterStatus, StatusDetail, StatusRequestCfm, StatusRequestNtf, StatusRequestReq, StatusType,
-};
+pub use password::PasswordEnterReq;
+pub use reboot::RebootReq;
+pub use state::GetStateReq;
+pub use status_request::{StatusDetail, StatusRequestNtf, StatusRequestReq, StatusType};
 pub use system_table::{
-    ActuatorType, CsGetSystemtableDataCfm, CsGetSystemtableDataNtf, CsGetSystemtableDataReq,
-    IoManufacturer, PowerSaveMode, SystemTableObject,
+    ActuatorType, CsGetSystemtableDataNtf, CsGetSystemtableDataReq, SystemTableObject,
 };
-pub use version::{GetProtocolVersionCfm, GetProtocolVersionReq};
+pub use version::GetProtocolVersionReq;
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum MessageError {

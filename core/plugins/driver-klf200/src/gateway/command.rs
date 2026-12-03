@@ -11,6 +11,10 @@ pub struct UnknownCommand(pub u16);
 macro_rules! commands {
     ($($variant:ident = $code:literal, $spec:literal;)*) => {
         /// A gateway command code.
+        ///
+        /// Variants are named after the specification's own commands, so
+        /// several repeat the word the enum is called.
+        #[allow(clippy::enum_variant_names, reason = "the names are the specification's")]
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
         #[repr(u16)]
         pub enum Command {

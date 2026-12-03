@@ -29,6 +29,10 @@ macro_rules! table_enum {
 
         impl $name {
             /// The value this carries on the wire.
+            ///
+            /// Every table can be written as well as read, though the driver
+            /// only writes some of them.
+            #[allow(dead_code, reason = "the read-only tables are never written")]
             pub fn code(self) -> $repr {
                 match self {
                     $(Self::$variant => $value,)*
@@ -174,9 +178,6 @@ impl PriorityLevel {
     /// The level a remote control uses, and the one an ordinary activation
     /// from this driver should use.
     pub const USER: Self = Self(3);
-
-    /// The level Stand Alone Automatic Controls use.
-    pub const SAAC: Self = Self(5);
 
     pub fn code(self) -> u8 {
         self.0
