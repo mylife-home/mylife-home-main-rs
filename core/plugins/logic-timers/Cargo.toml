@@ -1,6 +1,6 @@
 [package]
 name = "core-plugins-logic-timers"
-version = "1.0.1"
+version = "1.0.0"
 edition = "2024"
 
 [package.metadata.mylife-home]

@@ -438,7 +438,7 @@ dependencies = [
 
 [[package]]
 name = "core-plugins-logic-colors"
-version = "1.0.1"
+version = "1.0.0"
 dependencies = [
  "core-component-host",
  "core-plugin-macros",
@@ -464,7 +464,7 @@ dependencies = [
 
 [[package]]
 name = "core-plugins-logic-timers"
-version = "1.0.1"
+version = "1.0.0"
 dependencies = [
  "chrono",
  "core-component-host",
