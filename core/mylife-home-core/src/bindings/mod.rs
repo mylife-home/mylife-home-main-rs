@@ -122,6 +122,8 @@ impl Actor for Bindings {
             bindings: HashMap::new(),
         };
 
+        _self.registry.on_update().subscribe(actor_ref.clone());
+
         for config in _self
             .store
             .binding_list()
