@@ -130,21 +130,42 @@ fn changed_plugins(
             continue;
         };
 
-        let found = plugin.differences(running);
+        let found = plugin.deployment_differences(running);
 
-        if found.is_empty() {
+        if !found.is_empty() {
+            items.push(Item::PluginChanged(PluginChanged {
+                severity,
+                instance_name: plugin.instance_name.to_string(),
+                module: plugin.module.clone(),
+                name: plugin.name.clone(),
+                change_type: ChangeType::Update,
+                config: change_types(&found.config),
+                members: change_types(&found.members),
+                impacts,
+            }));
+
+            continue;
+        }
+
+        // The descriptions have moved and nothing else has. No component is
+        // affected and the deploy would carry none of it, so this is said
+        // only so that the text the project still shows is known to be out of
+        // date.
+        let documented = plugin.differences(running);
+
+        if documented.is_empty() {
             continue;
         }
 
         items.push(Item::PluginChanged(PluginChanged {
-            severity,
+            severity: Severity::Info,
             instance_name: plugin.instance_name.to_string(),
             module: plugin.module.clone(),
             name: plugin.name.clone(),
             change_type: ChangeType::Update,
-            config: change_types(&found.config),
-            members: change_types(&found.members),
-            impacts,
+            config: change_types(&documented.config),
+            members: change_types(&documented.members),
+            impacts: Vec::new(),
         }));
     }
 

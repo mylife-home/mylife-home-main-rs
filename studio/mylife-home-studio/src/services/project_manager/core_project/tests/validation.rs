@@ -161,6 +161,88 @@ fn a_member_that_changed_type_is_named() {
     assert!(item.config.is_empty(), "the config is unchanged");
 }
 
+/// The descriptions are what the designer reads, so the project holding an
+/// older one changes nothing that runs.
+#[test]
+fn a_description_that_changed_impacts_nothing() {
+    let described = HashMap::from([
+        (
+            String::from("label"),
+            ConfigItem {
+                description: Some(String::from("what it is called, said better")),
+                value_type: ConfigType::String,
+            },
+        ),
+        (String::from("count"), config_item(ConfigType::Integer)),
+    ]);
+
+    let online = Online::new(
+        [(
+            plugin_id(),
+            running_plugin_with(standard_members(), described, "1.0.0"),
+        )],
+        Vec::new(),
+        vec![String::from("binder")],
+    );
+
+    let items = checked(&project_with_binding(), &online);
+
+    let Some(Item::PluginChanged(item)) = items
+        .iter()
+        .find(|item| matches!(item, Item::PluginChanged(_)))
+    else {
+        panic!("expected a plugin change, got {:?}", kinds(&items));
+    };
+
+    assert!(matches!(item.severity, Severity::Info), "nothing is wrong");
+    assert!(
+        item.impacts.is_empty(),
+        "no component is affected by a description"
+    );
+    assert!(
+        matches!(item.config.get("label"), Some(ChangeType::Update)),
+        "it still says which one moved"
+    );
+}
+
+/// A description moving alongside a real change does not soften it.
+#[test]
+fn a_description_does_not_hide_a_change_that_matters() {
+    let described = HashMap::from([
+        (
+            String::from("label"),
+            ConfigItem {
+                description: Some(String::from("what it is called, said better")),
+                // was a string
+                value_type: ConfigType::Integer,
+            },
+        ),
+        (String::from("count"), config_item(ConfigType::Integer)),
+    ]);
+
+    let online = Online::new(
+        [(
+            plugin_id(),
+            running_plugin_with(standard_members(), described, "1.0.0"),
+        )],
+        Vec::new(),
+        vec![String::from("binder")],
+    );
+
+    let items = checked(&project_with_binding(), &online);
+
+    let Some(Item::PluginChanged(item)) = items
+        .iter()
+        .find(|item| matches!(item, Item::PluginChanged(_)))
+    else {
+        panic!("expected a plugin change, got {:?}", kinds(&items));
+    };
+
+    assert!(matches!(item.severity, Severity::Error));
+    assert_eq!(item.impacts, ["source", "target"]);
+    assert!(matches!(item.config.get("label"), Some(ChangeType::Update)));
+}
+
 #[test]
 fn a_config_item_the_running_plugin_gained_is_an_addition() {
     let online = Online::new(

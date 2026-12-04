@@ -242,18 +242,31 @@ impl Plugin {
 
     /// What differs between this plugin and another carrying the same id.
     ///
-    /// Both the import and the validation pass ask this; they differ only in
-    /// what they call the answer.
+    /// The import asks this. It takes the other plugin whole, so a
+    /// description it does not hold yet counts like anything else.
     pub fn differences(&self, other: &Plugin) -> PluginDifferences {
         PluginDifferences {
             config: differences(&self.config, &other.config, |mine, theirs| {
-                mine.value_type == theirs.value_type && mine.description == theirs.description
+                same_config_item(mine, theirs) && mine.description == theirs.description
             }),
             members: differences(&self.members, &other.members, |mine, theirs| {
-                mine.member_type == theirs.member_type
-                    && mine.value_type == theirs.value_type
-                    && mine.description == theirs.description
+                same_member(mine, theirs) && mine.description == theirs.description
             }),
+        }
+    }
+
+    /// What differs between this plugin and another in a way a deploy would
+    /// carry.
+    ///
+    /// A description is what the designer reads, never what the instance
+    /// runs: a component's configuration keeps the same keys of the same
+    /// types, and its bindings join the same members. So a plugin whose
+    /// descriptions alone have moved deploys exactly as it did before, and
+    /// nothing that uses it is affected.
+    pub fn deployment_differences(&self, other: &Plugin) -> PluginDifferences {
+        PluginDifferences {
+            config: differences(&self.config, &other.config, same_config_item),
+            members: differences(&self.members, &other.members, same_member),
         }
     }
 
@@ -293,6 +306,16 @@ impl PluginDifferences {
     pub fn is_empty(&self) -> bool {
         self.config.is_empty() && self.members.is_empty()
     }
+}
+
+/// Everything about a config item that a deploy carries.
+fn same_config_item(mine: &ConfigItem, theirs: &ConfigItem) -> bool {
+    mine.value_type == theirs.value_type
+}
+
+/// Everything about a member that a deploy carries.
+fn same_member(mine: &Member, theirs: &Member) -> bool {
+    mine.member_type == theirs.member_type && mine.value_type == theirs.value_type
 }
 
 fn differences<T>(
