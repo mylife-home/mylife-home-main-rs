@@ -225,6 +225,20 @@ impl message::Message<registry::RegistryUpdated> for Remote {
 
                     self.local_components
                         .insert(id.to_owned(), LocalComponent::new(plugin.clone()));
+
+                    // An action meant for this component, sent by the UI or by
+                    // another instance, arrives on its own topic. Only the
+                    // actions: a state under this instance is this instance's
+                    // own publication, and subscribing to it would only hand
+                    // every state change straight back.
+                    for (name, member) in plugin.members() {
+                        if member.member_type() != MemberType::Action {
+                            continue;
+                        }
+
+                        let topic = self.component_topic(None, id, name);
+                        self.client.subscribe(topic.into());
+                    }
                 }
             }
 
@@ -236,14 +250,20 @@ impl message::Message<registry::RegistryUpdated> for Remote {
 
                     self.local_components.remove(id);
 
-                    // remove all state
                     for (name, member) in component_data.plugin().members() {
-                        if member.member_type() != MemberType::State {
-                            continue;
-                        }
+                        match member.member_type() {
+                            MemberType::Action => {
+                                let topic = self.component_topic(None, id, name);
+                                self.client.unsubscribe(topic.into());
+                            }
 
-                        let topic = self.component_topic(None, component_data.component_id(), name);
-                        self.client.clear_retain(topic);
+                            // Nothing should be left saying where a component
+                            // that is gone stood.
+                            MemberType::State => {
+                                let topic = self.component_topic(None, id, name);
+                                self.client.clear_retain(topic);
+                            }
+                        }
                     }
                 }
             }
