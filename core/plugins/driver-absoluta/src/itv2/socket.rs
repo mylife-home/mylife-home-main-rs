@@ -105,6 +105,15 @@ impl Socket {
 
             if let Some(unframed) = self.unframer.next_frame() {
                 self.unpack(&unframed)?;
+
+                // The panel repeats a message it has not been told about,
+                // about once a second, and gives up on the connection if
+                // that goes on. So this cannot wait until there is
+                // something to say.
+                if self.owes_acknowledgement() {
+                    self.acknowledge().await?;
+                }
+
                 continue;
             }
 
