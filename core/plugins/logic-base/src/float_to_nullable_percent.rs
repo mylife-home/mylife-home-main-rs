@@ -6,10 +6,12 @@ use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 #[derive(MylifePlugin, Debug, Default)]
 #[mylife_plugin(usage = "logic")]
 pub struct FloatToNullablePercent {
-    #[mylife_config]
+    #[mylife_config(description = "Valeur d'entrée pour laquelle la sortie sera à 0%")]
     min: f64,
 
-    #[mylife_config]
+    #[mylife_config(
+        description = "Valeur d'entrée pour laquelle la sortie sera à 100%. Note: si min > max, alors la conversion est dégressive.\nPar exemple si min = 10 et max = 0, alors 10 => 0%, 7.5 => 25%, 5 => 50%, 2.5 => 75%, 0 => 100%."
+    )]
     max: f64,
 
     #[mylife_state(r#type = "range[-1;100]")]

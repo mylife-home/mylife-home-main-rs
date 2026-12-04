@@ -8,7 +8,7 @@ use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 pub struct BoolOr {
     id: String,
 
-    #[mylife_config]
+    #[mylife_config(description = "Nombre d'entrées qui sont utilisées (entre 0 et 8)")]
     used_count: i64,
 
     state: Vec<bool>,
