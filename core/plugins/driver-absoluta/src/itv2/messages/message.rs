@@ -8,7 +8,7 @@ use super::super::codec::{CodecError, Reader, Writer};
 use super::config::{Configuration, PartitionAssignment, ZoneAssignment};
 use super::notifications::{AccessLevelLeadInOut, TroubleDetail};
 use super::session::{
-    EnterAccessLevel, OpenSession, Refusal, RequestAccess, Response, SoftwareVersion,
+    EnterAccessLevel, OpenSession, Refusal, RequestAccess, Response, SoftwareVersion, UserActivity,
 };
 use super::status::{PartitionStatus, SystemCapabilities, ZoneStatus};
 
@@ -139,7 +139,7 @@ pub enum Outgoing {
     RequestAccess(RequestAccess),
     EnterAccessLevel(EnterAccessLevel),
     Response(Response),
-    Poll,
+    UserActivity(UserActivity),
 
     /// Asks the panel for something. The body is the command number asked
     /// for followed by its arguments, which the command's own request
@@ -156,7 +156,7 @@ impl Outgoing {
             Self::RequestAccess(_) => Code::RequestAccess,
             Self::EnterAccessLevel(_) => Code::EnterAccessLevel,
             Self::Response(_) => Code::Response,
-            Self::Poll => Code::Poll,
+            Self::UserActivity(_) => Code::UserActivity,
             Self::Request(_) => Code::Request,
         }
     }
@@ -174,11 +174,12 @@ impl Outgoing {
 
         match self {
             Self::OpenSession(session) => session.write(&mut writer),
-            Self::EndSession | Self::Poll => {}
+            Self::EndSession => {}
             Self::SoftwareVersion(version) => version.write(&mut writer),
             Self::RequestAccess(access) => access.write(&mut writer)?,
             Self::EnterAccessLevel(level) => level.write(&mut writer)?,
             Self::Response(response) => response.write(&mut writer),
+            Self::UserActivity(activity) => activity.write(&mut writer)?,
             Self::Request(body) => {
                 writer.bytes(body);
             }
@@ -203,6 +204,18 @@ mod tests {
 
         let plain = Outgoing::EndSession.encode(Some(7)).unwrap();
         assert_eq!(plain, 1547u16.to_be_bytes());
+    }
+
+    /// The panel takes this, and not the protocol's own poll, as a sign of
+    /// life. The bytes are the ones the reference client sends: no
+    /// partition, kind 4, and no access code field at all.
+    #[test]
+    fn writes_the_keepalive_the_panel_expects() {
+        let written = Outgoing::UserActivity(UserActivity::keep_alive())
+            .encode(Some(9))
+            .unwrap();
+
+        assert_eq!(written, [0x09, 0x12, 9, 0x00, 4]);
     }
 
     #[test]

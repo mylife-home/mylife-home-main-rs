@@ -90,6 +90,11 @@ impl Socket {
         self.sequence.owes_acknowledgement()
     }
 
+    /// Whether the panel has caught up with the last command sent.
+    pub fn ready_for_command(&self) -> bool {
+        self.sequence.ready_for_command()
+    }
+
     /// Acknowledges without saying anything, for when there is nothing to
     /// send but the panel is still owed one.
     pub async fn acknowledge(&mut self) -> Result<(), SocketError> {

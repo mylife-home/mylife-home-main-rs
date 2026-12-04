@@ -18,14 +18,24 @@ use super::code::Code;
 use super::codec::CodecError;
 use super::handshake::{self, HandshakeError};
 use super::messages::{
-    Configuration, ErrorCode, Incoming, Outgoing, PartitionStatus, ResponseCode, ZoneStatus,
+    Configuration, ErrorCode, Incoming, Outgoing, PartitionStatus, ResponseCode, UserActivity,
+    ZoneStatus,
 };
 use super::socket::{Socket, SocketError};
 use super::transport::AppSequence;
 
 /// The panel expects to hear something every few seconds, so a connection
-/// with nothing to say polls instead.
-const POLL_IDLE: Duration = Duration::from_secs(5);
+/// with nothing to say says it is still there instead.
+const KEEP_ALIVE_IDLE: Duration = Duration::from_secs(5);
+
+/// How long the panel is left alone once the session is open.
+///
+/// It pushes its capabilities, its assignments and a first status of its own
+/// accord, and a command sent before it has finished is dropped without a
+/// word: no acknowledgement, no answer, and the session ends a few seconds
+/// later. Measured at about 1.7 seconds here; the reference client waits
+/// three.
+const SETTLE: Duration = Duration::from_secs(3);
 
 /// A panel that says nothing at all for this long is taken to be gone.
 const SILENCE: Duration = Duration::from_secs(45);
@@ -306,14 +316,24 @@ impl Connection {
         let mut pending: Option<Pending> = None;
         let mut last_write = Instant::now();
 
+        let mut settled = false;
+        let settle = time::sleep(SETTLE);
+        tokio::pin!(settle);
+
         let silence = time::sleep(SILENCE);
         tokio::pin!(silence);
 
-        let mut idle = time::interval(POLL_IDLE);
+        let mut idle = time::interval(KEEP_ALIVE_IDLE);
         idle.set_missed_tick_behavior(time::MissedTickBehavior::Delay);
         idle.tick().await;
 
         loop {
+            // Whether the panel is in a state to be given a command: done
+            // settling, nothing already in flight, and caught up with the
+            // last one. It carries one at a time, and numbering a second
+            // before the first comes back makes it restart the session.
+            let ready = settled && pending.is_none() && socket.ready_for_command();
+
             tokio::select! {
                 received = socket.receive() => {
                     let (_, message) = received?;
@@ -322,8 +342,7 @@ impl Connection {
                     pending = self.dispatch(message, pending);
                 }
 
-                // The panel answers one command at a time, so a second waits.
-                call = self.calls.recv(), if pending.is_none() => {
+                call = self.calls.recv(), if ready => {
                     let Some(call) = call else {
                         // Telling the panel frees its one client slot now
                         // rather than when it notices the socket went.
@@ -348,18 +367,35 @@ impl Connection {
                     pending = None;
                 }
 
+                () = &mut settle, if !settled => settled = true,
+
                 _ = idle.tick() => {
-                    if last_write.elapsed() < POLL_IDLE {
+                    if last_write.elapsed() < KEEP_ALIVE_IDLE {
                         continue;
                     }
 
-                    // An acknowledgement the panel is owed is worth more than
-                    // a poll, and carries the same liveness.
+                    // An acknowledgement the panel is owed says the same
+                    // thing and is owed anyway.
                     if socket.owes_acknowledgement() {
                         socket.acknowledge().await?;
-                    } else {
-                        socket.send(&Outgoing::Poll, None).await?;
+                        last_write = Instant::now();
+                        continue;
                     }
+
+                    // There is no room for this one: either the panel is
+                    // still settling, or it has yet to come back on the
+                    // command it already has, which is sign of life enough.
+                    if !ready {
+                        continue;
+                    }
+
+                    // Nothing waits on the answer: it arrives as an ordinary
+                    // response and goes to the subscribers, who have no use
+                    // for it.
+                    let number = sequence.next_number();
+                    let keep_alive = Outgoing::UserActivity(UserActivity::keep_alive());
+
+                    socket.send(&keep_alive, Some(number)).await?;
 
                     last_write = Instant::now();
                 }
@@ -502,7 +538,7 @@ mod tests {
 
         let pending = Pending {
             call: Call {
-                message: Outgoing::Poll,
+                message: Outgoing::EndSession,
                 command,
                 expect,
                 reply,

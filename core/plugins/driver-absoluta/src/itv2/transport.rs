@@ -47,6 +47,8 @@ pub struct Sequence {
     /// The last number echoed back to the panel, so it knows what has been
     /// taken.
     acknowledged: Option<u8>,
+    /// The last number of ours the panel echoed back.
+    acknowledged_by_panel: Option<u8>,
     /// Nothing has been sent or received yet, so a zero is expected.
     first: bool,
 }
@@ -58,6 +60,7 @@ impl Sequence {
             previous_local: RESET,
             remote: RESET,
             acknowledged: None,
+            acknowledged_by_panel: None,
             first: true,
         }
     }
@@ -93,6 +96,15 @@ impl Sequence {
         !self.first && self.acknowledged != Some(self.remote)
     }
 
+    /// Whether the panel has caught up with the last command sent.
+    ///
+    /// It carries one command at a time: numbering a second before the
+    /// first comes back makes it restart the session. The reference keeps a
+    /// queue for this; here the caller simply waits.
+    pub fn ready_for_command(&self) -> bool {
+        self.first || self.acknowledged_by_panel == Some(self.local)
+    }
+
     /// Checks the sequence bytes and hands back what is behind them.
     pub fn decode<'a>(&mut self, bytes: &'a [u8]) -> Result<Incoming<'a>, TransportError> {
         if bytes.len() != ACK_LENGTH && bytes.len() < 4 {
@@ -112,6 +124,7 @@ impl Sequence {
             self.remote = theirs;
         }
 
+        self.acknowledged_by_panel = Some(mine);
         self.first = false;
 
         outcome
@@ -178,6 +191,26 @@ fn next(number: u8) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The panel restarts the session if a second command is numbered
+    /// before it has acknowledged the first, so the caller has to wait.
+    #[test]
+    fn holds_a_command_back_until_the_panel_has_acknowledged_the_last() {
+        let mut sequence = Sequence::new();
+
+        assert!(sequence.ready_for_command());
+
+        sequence.encode(&[1, 2]);
+        sequence.decode(&[1, 0, 9, 9]).unwrap();
+        sequence.encode(&[1, 2]);
+
+        // Numbered 1, and the panel is still acknowledging 0.
+        assert!(!sequence.ready_for_command());
+
+        sequence.decode(&[2, 1, 9, 9]).unwrap();
+
+        assert!(sequence.ready_for_command());
+    }
 
     #[test]
     fn counts_from_one_after_the_first_message() {

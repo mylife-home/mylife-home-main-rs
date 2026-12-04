@@ -232,6 +232,37 @@ impl EnterAccessLevel {
     }
 }
 
+/// Tells the panel that someone is still there.
+///
+/// This panel does not take the protocol's own poll as a sign of life: the
+/// reference client sends a user activity instead, every five seconds that
+/// it has had nothing else to say, and the session is dropped without it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UserActivity {
+    pub kind: u8,
+}
+
+impl UserActivity {
+    /// The kind of activity that means "still here".
+    const KEEP_ALIVE: u8 = 4;
+
+    pub fn keep_alive() -> Self {
+        Self {
+            kind: Self::KEEP_ALIVE,
+        }
+    }
+
+    pub fn write(&self, writer: &mut Writer) -> Result<(), CodecError> {
+        // No partition, this being about the session rather than any one of
+        // them, and no access code at all: the reference leaves the field
+        // off the wire rather than sending it empty.
+        writer.var_bytes(&VarBytes::default())?;
+        writer.u8(self.kind);
+
+        Ok(())
+    }
+}
+
 /// The answer to a command that carried a sequence number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Response {
