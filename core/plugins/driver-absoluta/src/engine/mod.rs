@@ -3,6 +3,7 @@
 
 pub mod stores;
 
+mod availability;
 mod runner;
 mod store;
 

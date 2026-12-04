@@ -4,6 +4,9 @@
 //! so none of it is shared and none of it needs locking. Callers hold a
 //! handle that talks to the task over channels.
 
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::Arc;
 use std::time::Duration;
 
 use thiserror::Error;
@@ -35,6 +38,13 @@ const RECONNECT_DELAY: Duration = Duration::from_secs(5);
 
 /// Commands a subscriber may fall behind by before it is told it lost some.
 const NOTIFICATION_BACKLOG: usize = 256;
+
+/// Asked before each connection attempt, with false skipping it.
+///
+/// A panel takes one client at a time, so there is sometimes a reason not to
+/// dial at all. What that reason is belongs to whoever starts the client,
+/// not here.
+pub type Gate = Arc<dyn Fn() -> Pin<Box<dyn Future<Output = bool> + Send>> + Send + Sync>;
 
 /// Where the connection has got to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -108,7 +118,7 @@ pub struct Client {
 impl Client {
     /// Starts the connection. The task behind it dials, opens a session and
     /// redials on its own.
-    pub fn start(address: String, access_code: String) -> Self {
+    pub fn start(address: String, access_code: String, gate: Option<Gate>) -> Self {
         let (calls_sender, calls) = mpsc::channel(16);
         let (notifications, _) = broadcast::channel(NOTIFICATION_BACKLOG);
         let (status_sender, status) = watch::channel(Status::Closed);
@@ -116,6 +126,7 @@ impl Client {
         let connection = Connection {
             address,
             access_code,
+            gate,
             calls,
             notifications: notifications.clone(),
             status: status_sender,
@@ -240,6 +251,7 @@ impl Client {
 struct Connection {
     address: String,
     access_code: String,
+    gate: Option<Gate>,
     calls: mpsc::Receiver<Call>,
     notifications: broadcast::Sender<Incoming>,
     status: watch::Sender<Status>,
@@ -258,6 +270,14 @@ impl Connection {
     async fn run(mut self) {
         // Dialling a panel nobody is left to talk to serves no one.
         while !self.calls.is_closed() {
+            if !self.may_dial().await {
+                if let Pause::Shutdown = self.pause().await {
+                    break;
+                }
+
+                continue;
+            }
+
             match self.serve().await {
                 Ok(Shutdown) => break,
                 Err(error) => tracing::warn!(%error, "panel connection ended"),
@@ -346,6 +366,14 @@ impl Connection {
 
                 () = &mut silence => return Err(ConnectionError::Silent),
             }
+        }
+    }
+
+    /// Whether anything is holding this attempt back.
+    async fn may_dial(&self) -> bool {
+        match &self.gate {
+            Some(gate) => gate().await,
+            None => true,
         }
     }
 
@@ -454,6 +482,7 @@ mod tests {
         let connection = Connection {
             address: String::new(),
             access_code: String::new(),
+            gate: None,
             calls,
             notifications,
             status,

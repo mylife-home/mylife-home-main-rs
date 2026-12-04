@@ -7,7 +7,7 @@ use std::time::Duration;
 use tokio::sync::{broadcast, oneshot};
 use tokio::time::{self, MissedTickBehavior};
 
-use crate::itv2::{Client, Command, Status};
+use crate::itv2::{Client, Command, Gate, Status};
 
 use super::store::Store;
 
@@ -25,16 +25,31 @@ pub struct Runner {
 }
 
 /// Starts the task.
-pub fn start(store: Arc<Store>, address: String, access_code: String) -> Runner {
+///
+/// `uid` identifies the panel to the vendor's cloud, which is asked before
+/// each attempt whether anyone else already holds it.
+pub fn start(store: Arc<Store>, address: String, access_code: String, uid: String) -> Runner {
     let (stop, stopped) = oneshot::channel();
 
-    tokio::spawn(run(store, address, access_code, stopped));
+    let gate: Gate = Arc::new(move || {
+        let uid = uid.clone();
+
+        Box::pin(async move { super::availability::is_free(&uid).await })
+    });
+
+    tokio::spawn(run(store, address, access_code, gate, stopped));
 
     Runner { _stop: stop }
 }
 
-async fn run(store: Arc<Store>, address: String, access_code: String, stop: oneshot::Receiver<()>) {
-    let client = Arc::new(Client::start(address, access_code));
+async fn run(
+    store: Arc<Store>,
+    address: String,
+    access_code: String,
+    gate: Gate,
+    stop: oneshot::Receiver<()>,
+) {
+    let client = Arc::new(Client::start(address, access_code, Some(gate)));
     let mut status = client.status();
     let mut notifications = client.notifications();
 

@@ -59,15 +59,11 @@ impl MylifePluginHooks for Connection {
             move || waker.wake()
         })));
 
-        tracing::debug!(
-            uid = self.uid,
-            "the panel identifier is configured but not yet used"
-        );
-
         self.runner = Some(engine::start(
             store.clone(),
             self.server_address.clone(),
             self.pin.clone(),
+            self.uid.clone(),
         ));
 
         self.store = Some(store);
