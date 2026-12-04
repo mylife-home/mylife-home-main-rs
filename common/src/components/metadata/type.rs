@@ -323,7 +323,10 @@ mod tests {
 
     #[test]
     fn test_enum_equality_still_compares_values() {
-        assert_ne!(Type::enum_of(["a", "b", "c"]), Type::enum_of(["a", "b", "d"]));
+        assert_ne!(
+            Type::enum_of(["a", "b", "c"]),
+            Type::enum_of(["a", "b", "d"])
+        );
         assert_ne!(Type::enum_of(["a", "b", "c"]), Type::enum_of(["a", "b"]));
     }
 
