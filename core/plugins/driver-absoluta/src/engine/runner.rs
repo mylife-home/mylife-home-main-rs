@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::sync::{broadcast, oneshot};
+use tokio::task::JoinHandle;
 use tokio::time::{self, MissedTickBehavior};
 
 use crate::itv2::{Client, Command, Gate, Status};
@@ -60,6 +61,9 @@ async fn run(
     // How many zones the panel says it has, which is what to ask about.
     let mut zones = None;
 
+    // The label reader, while one is running.
+    let mut labels: Option<JoinHandle<()>> = None;
+
     tokio::pin!(stop);
 
     loop {
@@ -76,13 +80,21 @@ async fn run(
                     // Everything known came from the session that just went.
                     Status::Closed | Status::Opening => {
                         zones = None;
+
+                        // The label reader belonged to that session too: its
+                        // requests would only fail now, and what it has not
+                        // read is about to be forgotten anyway.
+                        if let Some(reader) = labels.take() {
+                            reader.abort();
+                        }
+
                         store.clear();
                     }
                 }
             }
 
             received = notifications.recv() => match received {
-                Ok(message) => observe(&store, &client, message, &mut zones),
+                Ok(message) => observe(&store, &client, message, &mut zones, &mut labels),
 
                 Err(broadcast::error::RecvError::Lagged(count)) => {
                     tracing::warn!(count, "fell behind the panel");
@@ -91,7 +103,17 @@ async fn run(
                 Err(broadcast::error::RecvError::Closed) => break,
             },
 
-            _ = refresh.tick() => refresh_statuses(&client, &store, zones).await,
+            _ = refresh.tick() => {
+                // A status cannot be attributed to anything until its label
+                // has been read, and the reader and this share the panel's
+                // one command slot. Waiting gets the sensors their first
+                // real value sooner.
+                if labels.as_ref().is_some_and(|reader| !reader.is_finished()) {
+                    continue;
+                }
+
+                refresh_statuses(&client, &store, zones).await;
+            }
         }
     }
 
@@ -105,7 +127,13 @@ async fn run(
 }
 
 /// Takes in what the panel said without being asked.
-fn observe(store: &Arc<Store>, client: &Arc<Client>, message: Command, zones: &mut Option<usize>) {
+fn observe(
+    store: &Arc<Store>,
+    client: &Arc<Client>,
+    message: Command,
+    zones: &mut Option<usize>,
+    labels: &mut Option<JoinHandle<()>>,
+) {
     match message {
         Command::SystemCapabilities(capabilities) => {
             tracing::debug!(
@@ -119,12 +147,12 @@ fn observe(store: &Arc<Store>, client: &Arc<Client>, message: Command, zones: &m
 
         Command::PartitionAssignment(assignment) => {
             store.set_partitions(&assignment.partitions);
-            fetch_labels(store.clone(), client.clone());
+            fetch_labels(store.clone(), client.clone(), labels);
         }
 
         Command::ZoneAssignment(assignment) => {
             store.set_zones(&assignment.zones);
-            fetch_labels(store.clone(), client.clone());
+            fetch_labels(store.clone(), client.clone(), labels);
         }
 
         _ => {}
@@ -135,24 +163,51 @@ fn observe(store: &Arc<Store>, client: &Arc<Client>, message: Command, zones: &m
 ///
 /// Away from the loop because it is one request per label and the panel
 /// answers one at a time, which would otherwise hold up everything else.
-fn fetch_labels(store: Arc<Store>, client: Arc<Client>) {
-    tokio::spawn(async move {
-        for partition in store.partitions_without_label() {
-            match client.partition_label(partition as u32).await {
-                Ok(label) => store.set_partition_label(partition, label),
-                Err(error) => {
-                    tracing::warn!(%error, partition, "could not read a partition label");
-                }
-            }
-        }
+///
+/// The partitions and the zones are assigned in two messages a few
+/// milliseconds apart, so a reader started on the first would miss the
+/// second. It goes round again instead of a second one being started
+/// alongside it, which would ask the panel for every label twice.
+fn fetch_labels(store: Arc<Store>, client: Arc<Client>, running: &mut Option<JoinHandle<()>>) {
+    if running.as_ref().is_some_and(|reader| !reader.is_finished()) {
+        return;
+    }
 
-        for zone in store.zones_without_label() {
-            match client.zone_label(zone as u32).await {
-                Ok(label) => store.set_zone_label(zone, label),
-                Err(error) => tracing::warn!(%error, zone, "could not read a zone label"),
+    *running = Some(tokio::spawn(async move {
+        // A pass that reads nothing has either finished the work or cannot
+        // make progress; either way there is no point going round again.
+        while read_labels(&store, &client).await {}
+    }));
+}
+
+/// One pass over everything still missing a label, reporting whether it read
+/// any.
+async fn read_labels(store: &Store, client: &Client) -> bool {
+    let mut read = false;
+
+    for partition in store.partitions_without_label() {
+        match client.partition_label(partition as u32).await {
+            Ok(label) => {
+                store.set_partition_label(partition, label);
+                read = true;
+            }
+            Err(error) => {
+                tracing::warn!(%error, partition, "could not read a partition label");
             }
         }
-    });
+    }
+
+    for zone in store.zones_without_label() {
+        match client.zone_label(zone as u32).await {
+            Ok(label) => {
+                store.set_zone_label(zone, label);
+                read = true;
+            }
+            Err(error) => tracing::warn!(%error, zone, "could not read a zone label"),
+        }
+    }
+
+    read
 }
 
 /// Asks where every partition and zone stands.
