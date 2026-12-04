@@ -87,20 +87,12 @@ fn test_typing() {
     expected.add_state(
         "stateEnum",
         Some("state description"),
-        Type::Enum(vec![
-            "one".to_string(),
-            "two".to_string(),
-            "three".to_string(),
-        ]),
+        Type::enum_of(["one", "two", "three"]),
     );
     expected.add_action(
         "actionEnum",
         Some("action description"),
-        Type::Enum(vec![
-            "one".to_string(),
-            "two".to_string(),
-            "three".to_string(),
-        ]),
+        Type::enum_of(["one", "two", "three"]),
     );
 
     assert_eq!(TestMetadata::from_metadata(meta), expected);
@@ -113,15 +105,22 @@ fn test_declared_types() {
     assert_eq!(TestPlugin::state_type("stateRange"), &Type::Range(0..=42));
     assert_eq!(
         TestPlugin::state_type("stateEnum"),
-        &Type::Enum(vec![
-            "one".to_string(),
-            "two".to_string(),
-            "three".to_string(),
-        ])
+        &Type::enum_of(["one", "two", "three"])
     );
     assert_eq!(
         TestPlugin::action_type("actionEnum"),
         TestPlugin::state_type("stateEnum")
+    );
+}
+
+/// The declaration spells its values in whatever order reads best; what the
+/// plugin publishes is the sorted one, so a project holding the same type
+/// compares equal to it whichever side wrote it.
+#[test]
+fn test_declared_enum_is_published_sorted() {
+    assert_eq!(
+        TestPlugin::state_type("stateEnum").to_string(),
+        "enum{one,three,two}"
     );
 }
 

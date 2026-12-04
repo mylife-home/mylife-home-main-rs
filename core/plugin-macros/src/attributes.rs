@@ -70,8 +70,9 @@ impl ToTokens for Type {
             metadata::Type::Text => quote! { core_plugin_runtime::metadata::Type::Text },
             metadata::Type::Float => quote! { core_plugin_runtime::metadata::Type::Float },
             metadata::Type::Bool => quote! { core_plugin_runtime::metadata::Type::Bool },
-            metadata::Type::Enum(vec) => {
-                quote! { core_plugin_runtime::metadata::Type::Enum(vec![#(#vec.to_string()),*]) }
+            metadata::Type::Enum(values) => {
+                let values = values.iter();
+                quote! { core_plugin_runtime::metadata::Type::enum_of([#(#values),*]) }
             }
             metadata::Type::Complex => quote! { core_plugin_runtime::metadata::Type::Complex },
         };

@@ -1,6 +1,6 @@
 use regex::Regex;
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
-use std::{fmt, num::ParseIntError, ops::RangeInclusive, str};
+use std::{fmt, num::ParseIntError, ops, ops::RangeInclusive, str};
 
 /// Type represents the type of a member, which can be Range, Text, Float, Bool, Enum or Complex.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,10 +18,51 @@ pub enum Type {
     Bool,
 
     /// Enum represents a type that accepts a string value from a predefined list of options, which can be used for categorical data such as modes, colors or levels.
-    Enum(Vec<String>),
+    Enum(EnumValues),
 
     /// Complex represents a type that accepts a complex value, which can be used for structured data such as JSON objects.
     Complex,
+}
+
+impl Type {
+    /// Builds an enum type from the values it accepts.
+    pub fn enum_of(values: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        Type::Enum(EnumValues::new(values))
+    }
+}
+
+/// The values an enum accepts, in order.
+///
+/// The order a value is declared in is not part of the type: the bus carries an
+/// enum value as a string, never as a position. Sorting the values here is what
+/// lets two enums offering the same values be spelled the same way everywhere,
+/// so that plain equality answers whether a type changed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EnumValues(Vec<String>);
+
+impl EnumValues {
+    pub fn new(values: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        let mut values: Vec<String> = values.into_iter().map(Into::into).collect();
+        values.sort();
+        EnumValues(values)
+    }
+}
+
+impl ops::Deref for EnumValues {
+    type Target = [String];
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl<'a> IntoIterator for &'a EnumValues {
+    type Item = &'a String;
+    type IntoIter = std::slice::Iter<'a, String>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
 }
 
 impl str::FromStr for Type {
@@ -121,7 +162,7 @@ impl str::FromStr for Type {
                     return Err(TypeParseError::new(input, TypeParseErrorReason::BadArgs));
                 }
 
-                Ok(Type::Enum(values))
+                Ok(Type::enum_of(values))
             }
             "complex" => {
                 if !args.is_empty() {
@@ -261,7 +302,29 @@ mod tests {
 
     #[test]
     fn test_parse_enum() {
-        test_parse_type("enum{one,two,three}");
+        test_parse_type("enum{one,three,two}");
+    }
+
+    /// The same values declared in any order are the same type, spelled the
+    /// same way. A device publishes its own order; a project file holds
+    /// whatever was stored; neither should read as a change.
+    #[test]
+    fn test_enum_values_are_sorted_whatever_the_order_they_arrive_in() {
+        let declared = Type::from_str("enum{off,heat-cool,cool,heat,dry,fan-only}").unwrap();
+        let stored = Type::from_str("enum{cool,dry,fan-only,heat,heat-cool,off}").unwrap();
+
+        assert_eq!(declared, stored);
+        assert_eq!(
+            declared.to_string(),
+            "enum{cool,dry,fan-only,heat,heat-cool,off}"
+        );
+        assert_eq!(Type::enum_of(["two", "one"]), Type::enum_of(["one", "two"]));
+    }
+
+    #[test]
+    fn test_enum_equality_still_compares_values() {
+        assert_ne!(Type::enum_of(["a", "b", "c"]), Type::enum_of(["a", "b", "d"]));
+        assert_ne!(Type::enum_of(["a", "b", "c"]), Type::enum_of(["a", "b"]));
     }
 
     #[test]
