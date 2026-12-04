@@ -573,6 +573,17 @@ impl<T: DeserializeOwned + Serialize + Send + Sync + 'static> message::Message<G
     }
 }
 
+/// Encodes a value as the document stored on disk: indented, so the designer
+/// can review a save as a `git diff`.
+///
+/// `to_value` is what orders the keys. The model's maps are `HashMap`s, whose
+/// iteration order is randomized per instance, so without it an indented file
+/// would reshuffle nearly every line on each save.
+fn encode<T: Serialize>(value: &T) -> Result<Vec<u8>, serde_json::Error> {
+    let document = serde_json::to_value(value)?;
+    serde_json::to_vec_pretty(&document)
+}
+
 #[derive(Debug)]
 struct Item<T: DeserializeOwned + Serialize + Send + Sync + 'static> {
     path: PathBuf,
@@ -585,7 +596,7 @@ struct Item<T: DeserializeOwned + Serialize + Send + Sync + 'static> {
 impl<T: DeserializeOwned + Serialize + Send + Sync + 'static> Item<T> {
     /// Creates a new `Item` from the given value, writing it to the specified path.
     pub async fn new(path: PathBuf, value: Arc<T>) -> Result<Self, FsCollectionError> {
-        let raw = Bytes::from_owner(serde_json::to_vec(value.as_ref())?);
+        let raw = Bytes::from_owner(encode(value.as_ref())?);
 
         fs::write(&path, &raw).await?;
 
@@ -604,7 +615,7 @@ impl<T: DeserializeOwned + Serialize + Send + Sync + 'static> Item<T> {
 
     /// Updates the item with the new value, writing it to the file and updating its metadata.
     pub async fn update(&mut self, value: Arc<T>) -> Result<(), FsCollectionError> {
-        let raw = Bytes::from_owner(serde_json::to_vec(value.as_ref())?);
+        let raw = Bytes::from_owner(encode(value.as_ref())?);
         fs::write(&self.path, &raw).await?;
 
         let metadata = fs::metadata(&self.path).await?;
@@ -681,5 +692,49 @@ impl<T: DeserializeOwned + Serialize + Send + Sync + 'static> Item<T> {
     /// Returns a reference to the value contained in the item.
     pub fn value(&self) -> &Arc<T> {
         &self.value
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::encode;
+    use std::collections::HashMap;
+
+    /// Stands in for a project: a map big enough that `HashMap` iteration
+    /// order varies between instances.
+    fn sample() -> HashMap<String, HashMap<String, u32>> {
+        (0..64)
+            .map(|i| {
+                let inner = (0..8).map(|j| (format!("k{j}"), i * 8 + j)).collect();
+                (format!("item-{i:03}"), inner)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn stored_form_is_indented() {
+        let encoded = String::from_utf8(encode(&sample()).unwrap()).unwrap();
+
+        assert!(encoded.contains("\n  \""), "expected two-space indentation");
+        assert!(encoded.lines().count() > 64, "expected one key per line");
+    }
+
+    #[test]
+    fn two_saves_of_the_same_value_are_the_same_bytes() {
+        // Separately built maps: same content, independent iteration orders.
+        assert_eq!(encode(&sample()).unwrap(), encode(&sample()).unwrap());
+    }
+
+    #[test]
+    fn a_save_round_trips_to_an_equal_value() {
+        let value = sample();
+        let encoded = encode(&value).unwrap();
+
+        let reloaded: HashMap<String, HashMap<String, u32>> =
+            serde_json::from_slice(&encoded).unwrap();
+        assert_eq!(reloaded, value);
+
+        // and saving what was loaded reproduces the file
+        assert_eq!(encode(&reloaded).unwrap(), encoded);
     }
 }
