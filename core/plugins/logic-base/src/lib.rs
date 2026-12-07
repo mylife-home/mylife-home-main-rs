@@ -14,7 +14,6 @@ mod percent_to_byte;
 mod step_relay;
 mod switch_to_button;
 mod value_binary;
-mod value_binary_demo;
 mod value_float;
 mod value_nullable_percent;
 mod value_percent;
