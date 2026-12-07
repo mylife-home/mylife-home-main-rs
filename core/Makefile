@@ -12,7 +12,7 @@ APK_KEY_DIR ?= $(abspath $(CURDIR)/../../lan-scripts/secrets/abuild)
 APK_KEY_NAME ?= mylife-home-builder.rsa
 APK_REPOSITORY ?= http://rpi-alpine-packages.apps.mti-team2.dyndns.org
 
-.PHONY: run build cross-build apk-build apk-publish
+.PHONY: run build cross-build apk-build apk-publish rpi-update
 
 run:
 	cargo run --manifest-path mylife-home-core/Cargo.toml
@@ -56,5 +56,23 @@ apk-build: cross-build
 
 apk-publish: apk-build
 	curl --fail --silent --show-error --upload-file alpine/out/$(APK_ARCH)/$(APK_PACKAGE_NAME)-*.apk $(APK_REPOSITORY)/publish
+
+# Installs the published package on one Pi, named by RPI rather than given as
+# an argument, which make would take for a second target to build.
+rpi-update:
+	@test -n "$(RPI)" || { echo "set RPI, e.g. make rpi-update RPI=rpi-dev-home-main"; exit 1; }
+	@if ssh root@$(RPI) "sh -ec ' \
+	  apk update || true; \
+	  apk version -l \< $(APK_PACKAGE_NAME) | tail -n +2 | grep -q . || exit 0; \
+	  rc-service $(APK_PACKAGE_NAME) stop; \
+	  apk upgrade $(APK_PACKAGE_NAME); \
+	  rc-service $(APK_PACKAGE_NAME) start; \
+	  rc-service $(APK_PACKAGE_NAME) status; \
+	  lbu commit -d'"; then \
+	  printf '\033[0;32m%s is up to date\033[0m\n' '$(RPI)'; \
+	else \
+	  printf '\033[0;31m%s was not updated\033[0m\n' '$(RPI)'; \
+	  exit 1; \
+	fi
 
 include $(dir $(lastword $(MAKEFILE_LIST)))../rust.mk
