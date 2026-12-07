@@ -156,6 +156,19 @@ impl message::Message<client::Message> for Remote {
         let component_id = parts[0];
         let member_name = parts[1];
 
+        // A component's states are cleared by publishing nothing to them,
+        // which is what a component going away looks like on the wire. There
+        // is no value to read and nothing to pass on: the metadata that
+        // follows is what takes the component out of the registry.
+        if msg.payload().is_empty() {
+            tracing::debug!(
+                topic = msg.topic(),
+                "a component member was cleared, ignored"
+            );
+
+            return;
+        }
+
         if topic.instance == *self.instance_name {
             if let Err(error) = self.execute_local_action(component_id, member_name, msg.payload())
             {
