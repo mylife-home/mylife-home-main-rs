@@ -66,18 +66,23 @@ async fn run(
                 store.set_online(now == Status::Open);
 
                 if now == Status::Open {
-                    // A gateway that cannot take a second connection is
-                    // holding a dead one, section 4.1, and only a restart
-                    // frees it. Checked away from this loop because it waits
-                    // half a minute to decide.
-                    tokio::spawn(free_leaked_connection(
+                    // Before anything is asked of the gateway, and not
+                    // alongside it: the gateway has two sockets and little
+                    // else, and opening the second while the first is waiting
+                    // on a system table is enough for it to answer neither.
+                    let kept = free_leaked_connection(
                         client.clone(),
                         address.clone(),
                         password.clone(),
-                    ));
+                    )
+                    .await;
 
-                    refresh_devices(&client, &store).await;
-                    refresh_states(&client, &store).await;
+                    // A gateway that is restarting has nothing to tell us;
+                    // the connection will come back and this will run again.
+                    if kept {
+                        refresh_devices(&client, &store).await;
+                        refresh_states(&client, &store).await;
+                    }
                 }
             }
 
@@ -241,7 +246,8 @@ async fn follow(store: Arc<Store>, node: u8, mut session: Session) {
     store.set_executing(node, false);
 }
 
-/// Restarts the gateway when it will not take a second connection.
+/// Restarts the gateway when it will not take a second connection, reporting
+/// whether the connection in hand is still worth using.
 ///
 /// This is one of two ways the gateway gets restarted, and they cover
 /// different failures. This one runs over a connection that works, and frees
@@ -249,9 +255,9 @@ async fn follow(store: Arc<Store>, node: u8, mut session: Session) {
 /// automation outside this driver, which cuts power at the plug when a box
 /// component reports itself offline for long enough, and is the only thing
 /// that reaches a gateway no connection can be made to at all.
-async fn free_leaked_connection(client: Arc<Client>, address: String, password: String) {
+async fn free_leaked_connection(client: Arc<Client>, address: String, password: String) -> bool {
     if second_connection_opens(address, password).await {
-        return;
+        return true;
     }
 
     tracing::warn!("the gateway will not take a second connection, restarting it");
@@ -259,6 +265,8 @@ async fn free_leaked_connection(client: Arc<Client>, address: String, password: 
     if let Err(error) = client.reboot().await {
         tracing::error!(%error, "could not restart the gateway");
     }
+
+    false
 }
 
 async fn second_connection_opens(address: String, password: String) -> bool {

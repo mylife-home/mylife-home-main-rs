@@ -31,7 +31,21 @@ use super::socket::{Socket, SocketError};
 const KEEPALIVE: Duration = Duration::from_secs(10 * 60);
 
 /// How long a call waits for its confirm.
-const CONFIRM_TIMEOUT: Duration = Duration::from_secs(5);
+///
+/// The gateway is a small box that answers some calls, the system table above
+/// all, only after talking to the actuators. Ten seconds is what the
+/// reference client allows, and less than that times out a call the gateway
+/// would still have answered.
+const CONFIRM_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// How long dialling may take, and how long authenticating may take after
+/// it.
+///
+/// The gateway sometimes accepts the socket and then answers nothing at all.
+/// Unbounded, that leaves this task waiting for ever: no error, no second
+/// attempt, and a box that reports itself offline with nothing in the log to
+/// say why.
+const OPEN_TIMEOUT: Duration = Duration::from_secs(15);
 
 /// Pause before dialling again.
 const RECONNECT_DELAY: Duration = Duration::from_secs(5);
@@ -79,6 +93,9 @@ pub enum ClientError {
 
 #[derive(Debug, Error)]
 enum ConnectionError {
+    #[error("the gateway did not finish opening a session in {} seconds", OPEN_TIMEOUT.as_secs())]
+    OpenTimeout,
+
     #[error(transparent)]
     Socket(#[from] SocketError),
 
@@ -425,10 +442,19 @@ impl Connection {
 
     /// One connection, from dial until it is lost.
     async fn serve(&mut self) -> Result<Shutdown, ConnectionError> {
-        let mut socket = Socket::connect(&self.address).await?;
+        let mut socket = time::timeout(OPEN_TIMEOUT, Socket::connect(&self.address))
+            .await
+            .map_err(|_| ConnectionError::OpenTimeout)??;
+
         self.announce(Status::Handshaking);
 
-        handshake::open_session(&mut socket, &self.password).await?;
+        time::timeout(
+            OPEN_TIMEOUT,
+            handshake::open_session(&mut socket, &self.password),
+        )
+        .await
+        .map_err(|_| ConnectionError::OpenTimeout)??;
+
         self.announce(Status::Open);
 
         let mut pending: Option<Call> = None;
