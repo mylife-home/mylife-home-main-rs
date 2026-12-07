@@ -22,4 +22,5 @@ pub async fn init(actors: &mut SpawnedActors, instance_name: Arc<String>, r#type
     let instance_info_handle = instance_info::InstanceInfoProviderHandle::new_safe();
     instance_info_handle.set_type(r#type);
     instance_info_handle.add_component("common", env!("CARGO_PKG_VERSION"));
+    instance_info_handle.add_component("rust", env!("RUSTC_VERSION"));
 }
