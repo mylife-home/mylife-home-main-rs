@@ -87,21 +87,12 @@ pub async fn start() {
 pub async fn init_plugins() {
     // plugin are here forever, we can just register them
     let registry = registry::RegistryHandle::new().expect("Cannot get registry access");
-    let mut modules = HashMap::new();
 
     for plugin in modules::registry().plugins() {
         registry
             .plugin_add(None, plugin.metadata().clone())
             .await
             .expect("Could not registry plugin");
-
-        let meta = plugin.metadata();
-        modules.insert(meta.module(), meta.version());
-    }
-
-    let instance_info_handle = instance_info::InstanceInfoProviderHandle::new_safe();
-    for (name, version) in modules {
-        instance_info_handle.add_component(&format!("core-plugin.{}", name), version);
     }
 }
 
