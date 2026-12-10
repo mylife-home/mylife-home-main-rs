@@ -91,31 +91,52 @@ impl Incoming {
             None
         };
 
-        let message = match code {
-            Code::OpenSession => Self::OpenSession(OpenSession::read(&mut reader)?),
-            Code::EndSession => Self::EndSession,
-            Code::SoftwareVersion => Self::SoftwareVersion(SoftwareVersion::read(&mut reader)?),
-            Code::RequestAccess => Self::RequestAccess(RequestAccess::read(&mut reader)?),
-            Code::Response => Self::Response(Response::read(&mut reader)?),
-            Code::Error => Self::Refusal(Refusal::read(&mut reader)?),
-            Code::Poll => Self::Poll,
-            Code::SystemCapabilities => {
-                Self::SystemCapabilities(SystemCapabilities::read(&mut reader)?)
+        let start = reader.position();
+
+        // Everything under a command is intact by the time it gets here, so
+        // one the driver cannot make sense of costs that command and not the
+        // connection. The bytes go to the log to be read later.
+        let message = match Self::body(code, &mut reader) {
+            Ok(message) => message,
+            Err(error) => {
+                tracing::warn!(
+                    "could not read {code:?} from the panel: {error} in {}",
+                    hex(bytes)
+                );
+
+                Self::Opaque {
+                    code,
+                    data: bytes[start..].to_vec(),
+                }
             }
-            Code::PartitionStatus => Self::PartitionStatus(PartitionStatus::read(&mut reader)?),
-            Code::ZoneStatus => Self::ZoneStatus(ZoneStatus::read(&mut reader)?),
-            Code::Configuration => Self::Configuration(Configuration::read(&mut reader)?),
+        };
+
+        Ok((sequence, message))
+    }
+
+    /// Reads what follows the command number.
+    fn body(code: Code, reader: &mut Reader<'_>) -> Result<Self, CodecError> {
+        let message = match code {
+            Code::OpenSession => Self::OpenSession(OpenSession::read(reader)?),
+            Code::EndSession => Self::EndSession,
+            Code::SoftwareVersion => Self::SoftwareVersion(SoftwareVersion::read(reader)?),
+            Code::RequestAccess => Self::RequestAccess(RequestAccess::read(reader)?),
+            Code::Response => Self::Response(Response::read(reader)?),
+            Code::Error => Self::Refusal(Refusal::read(reader)?),
+            Code::Poll => Self::Poll,
+            Code::SystemCapabilities => Self::SystemCapabilities(SystemCapabilities::read(reader)?),
+            Code::PartitionStatus => Self::PartitionStatus(PartitionStatus::read(reader)?),
+            Code::ZoneStatus => Self::ZoneStatus(ZoneStatus::read(reader)?),
+            Code::Configuration => Self::Configuration(Configuration::read(reader)?),
             Code::PartitionAssignmentConfiguration => {
-                Self::PartitionAssignment(PartitionAssignment::read(&mut reader)?)
+                Self::PartitionAssignment(PartitionAssignment::read(reader)?)
             }
             Code::ZoneAssignmentConfiguration => {
-                Self::ZoneAssignment(ZoneAssignment::read(&mut reader)?)
+                Self::ZoneAssignment(ZoneAssignment::read(reader)?)
             }
-            Code::TroubleDetailNotification => {
-                Self::TroubleDetail(TroubleDetail::read(&mut reader)?)
-            }
+            Code::TroubleDetailNotification => Self::TroubleDetail(TroubleDetail::read(reader)?),
             Code::AccessLevelLeadInOut => {
-                Self::AccessLevelLeadInOut(AccessLevelLeadInOut::read(&mut reader)?)
+                Self::AccessLevelLeadInOut(AccessLevelLeadInOut::read(reader)?)
             }
 
             code => Self::Opaque {
@@ -126,8 +147,13 @@ impl Incoming {
 
         reader.finish()?;
 
-        Ok((sequence, message))
+        Ok(message)
     }
+}
+
+/// Bytes as hex, for a command the driver could not read.
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02X}")).collect()
 }
 
 /// A command to the panel.
@@ -303,14 +329,22 @@ mod tests {
     }
 
     #[test]
-    fn refuses_a_command_with_bytes_left_over() {
-        // A response is two bytes, so a third is not part of it.
+    fn keeps_a_command_it_cannot_read_as_it_came() {
+        // A response is two bytes, so a third is not part of it. The
+        // connection is no worse for it, so the command comes back whole
+        // rather than as an error.
         let mut data = 1282u16.to_be_bytes().to_vec();
         data.extend_from_slice(&[0x07, 0x00, 0xFF]);
 
-        assert!(matches!(
-            Incoming::decode(&data),
-            Err(CodecError::Trailing { .. })
-        ));
+        assert_eq!(
+            Incoming::decode(&data).unwrap(),
+            (
+                None,
+                Incoming::Opaque {
+                    code: Code::Response,
+                    data: vec![0x07, 0x00, 0xFF]
+                }
+            )
+        );
     }
 }

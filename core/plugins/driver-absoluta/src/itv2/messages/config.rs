@@ -56,70 +56,158 @@ impl ZoneAssignment {
     }
 }
 
-/// A block of configuration, which is how a label is read.
+/// A block of configuration, which is how labels are read.
+///
+/// One request covers a run of items rather than a single one. The panel
+/// hangs up on a client that asks it a question at a time for long enough,
+/// and a run is one question.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Configuration {
+    /// What the first item is numbered, which the answer repeats back.
+    first: u32,
     /// The items the panel sent, each as wide as it said.
-    pub items: Vec<Vec<u8>>,
+    items: Vec<Vec<u8>>,
 }
 
 impl Configuration {
-    /// Asks for one zone's label.
-    pub fn zone_label(zone: u32) -> Result<Vec<u8>, CodecError> {
-        Self::option(ZONE_LABEL, zone)
+    /// Asks what a run of zones is called, ends included.
+    pub fn zone_labels(from: u32, to: u32) -> Result<Vec<u8>, CodecError> {
+        Self::option(ZONE_LABEL, from, to)
     }
 
-    /// Asks for one partition's label.
-    pub fn partition_label(partition: u32) -> Result<Vec<u8>, CodecError> {
-        Self::option(PARTITION_LABEL, partition + PARTITION_LABEL_SHIFT)
+    /// Asks what a run of partitions is called, ends included.
+    pub fn partition_labels(from: u32, to: u32) -> Result<Vec<u8>, CodecError> {
+        Self::option(
+            PARTITION_LABEL,
+            from + PARTITION_LABEL_SHIFT,
+            to + PARTITION_LABEL_SHIFT,
+        )
     }
 
-    /// Asks for one numbered item of one option.
-    fn option(option: u32, number: u32) -> Result<Vec<u8>, CodecError> {
+    /// Asks for a run of one option's items.
+    fn option(option: u32, from: u32, to: u32) -> Result<Vec<u8>, CodecError> {
         let mut writer = Writer::new();
 
         writer.u16(Code::Configuration.number());
         writer.var_bytes(&VarBytes::from_number(option))?;
-        writer.var_bytes(&VarBytes::from_number(number))?;
-        writer.var_bytes(&VarBytes::from_number(number))?;
+        writer.var_bytes(&VarBytes::from_number(from))?;
+        writer.var_bytes(&VarBytes::from_number(to))?;
 
         Ok(writer.finish())
     }
 
-    /// The first item read as text, which is what a label request asks for.
-    pub fn label(&self) -> Option<String> {
-        let text = decode_text(self.items.first()?);
+    /// The labels in the block, by the zone each belongs to.
+    pub fn by_zone(&self) -> Vec<(usize, String)> {
+        self.numbered(0)
+    }
 
-        Some(String::from(text.trim()))
+    /// The labels in the block, by the partition each belongs to.
+    pub fn by_partition(&self) -> Vec<(usize, String)> {
+        self.numbered(PARTITION_LABEL_SHIFT)
+    }
+
+    /// The labels against what they are numbered, the panel's own numbering
+    /// undone.
+    fn numbered(&self, shift: u32) -> Vec<(usize, String)> {
+        self.items
+            .iter()
+            .enumerate()
+            .filter_map(|(offset, item)| {
+                let number = self.first.checked_add(offset as u32)?.checked_sub(shift)?;
+
+                Some((number as usize, String::from(decode_text(item).trim())))
+            })
+            .collect()
     }
 
     pub fn read(reader: &mut Reader<'_>) -> Result<Self, CodecError> {
-        // The answer repeats the request, and the range in it says how many
-        // items follow.
+        // The answer repeats the request, and the range in it says which
+        // items follow and how many.
         let _option = reader.var_bytes()?;
         let from = reader.var_bytes()?;
-        let to = reader.var_bytes()?;
 
-        let count = match (from.number(), to.number()) {
-            (Some(from), Some(to)) if to >= from => (to - from + 1) as usize,
-            _ => 1,
+        // Where a run ends is only written when it has a start.
+        let to = if from.bytes().is_empty() {
+            None
+        } else {
+            Some(reader.var_bytes()?)
         };
 
-        let width = reader.var_bytes()?.number().unwrap_or(0) as usize;
+        let length = reader.var_bytes()?.number().unwrap_or(0) as usize;
+        let data = reader.rest();
 
-        if width == 0 {
+        // Without the first number there is no saying what the items are
+        // numbered, and a label against the wrong zone is worse than none.
+        let Some(first) = from.number() else {
             return Err(CodecError::BadValue {
-                field: "DataLength",
+                field: "DataOffsetFrom",
                 value: 0,
             });
-        }
+        };
 
-        let items = (0..count)
-            .map(|_| Ok(reader.bytes(width)?.to_vec()))
-            .collect::<Result<_, CodecError>>()?;
+        // A run says how many items it holds. An answer that gives no end,
+        // or one before its start, is a block whose items are only as many
+        // as the bytes allow.
+        let run = match to.and_then(|to| to.number()) {
+            Some(last) if last >= first => Some((last - first + 1) as usize),
+            _ => None,
+        };
 
-        Ok(Self { items })
+        let (width, count) = shape(length, run, data.len())?;
+
+        Ok(Self {
+            first,
+            items: data
+                .chunks_exact(width)
+                .take(count)
+                .map(<[u8]>::to_vec)
+                .collect(),
+        })
     }
+}
+
+/// How wide one item in a block is, and how many of them there are.
+///
+/// The panel's length is the whole block when it answers a run of items, and
+/// one item when it answers a single one. The two say the same thing on a run
+/// of one, and how many bytes followed settles a longer run.
+fn shape(
+    length: usize,
+    run: Option<usize>,
+    available: usize,
+) -> Result<(usize, usize), CodecError> {
+    let refuse = CodecError::BadValue {
+        field: "DataLength",
+        value: length as u32,
+    };
+
+    if length == 0 {
+        return Err(refuse);
+    }
+
+    let Some(count) = run else {
+        // Nothing says where the run ends, so the items are as wide as the
+        // panel said and run to the end of the block.
+        return if available.is_multiple_of(length) {
+            Ok((length, available / length))
+        } else {
+            Err(refuse)
+        };
+    };
+
+    if count == 0 {
+        return Err(refuse);
+    }
+
+    if length.checked_mul(count) == Some(available) {
+        return Ok((length, count));
+    }
+
+    if length == available && available.is_multiple_of(count) {
+        return Ok((length / count, count));
+    }
+
+    Err(refuse)
 }
 
 /// Reads panel text, which is Windows-1252.
@@ -170,21 +258,22 @@ mod tests {
     }
 
     #[test]
-    fn numbers_a_zone_label_by_the_zone() {
-        let written = Configuration::zone_label(7).unwrap();
+    fn numbers_a_run_of_zones_by_the_zones() {
+        let written = Configuration::zone_labels(7, 9).unwrap();
 
         assert_eq!(&written[0..2], &1905u16.to_be_bytes());
         assert_eq!(&written[2..4], &[1, ZONE_LABEL as u8]);
         assert_eq!(&written[4..6], &[1, 7]);
-        assert_eq!(&written[6..8], &[1, 7]);
+        assert_eq!(&written[6..8], &[1, 9]);
     }
 
     #[test]
-    fn numbers_a_partition_label_one_past_the_partition() {
-        let written = Configuration::partition_label(1).unwrap();
+    fn numbers_a_run_of_partitions_one_past_the_partitions() {
+        let written = Configuration::partition_labels(1, 3).unwrap();
 
         assert_eq!(&written[2..4], &[1, PARTITION_LABEL as u8]);
         assert_eq!(&written[4..6], &[1, 2]);
+        assert_eq!(&written[6..8], &[1, 4]);
     }
 
     #[test]
@@ -197,11 +286,15 @@ mod tests {
         let configuration = Configuration::read(&mut reader).unwrap();
 
         assert!(reader.finish().is_ok());
-        assert_eq!(configuration.label().unwrap(), "Maison");
+        assert_eq!(
+            configuration.by_partition(),
+            vec![(1, String::from("Maison"))]
+        );
     }
 
     #[test]
-    fn reads_a_run_of_items() {
+    fn reads_a_run_of_items_against_their_numbers() {
+        // Option 1, items 1 to 3, two bytes wide.
         let mut data = vec![0x01, 0x01, 0x01, 0x01, 0x01, 0x03, 0x01, 0x02];
         data.extend_from_slice(b"ab" as &[u8]);
         data.extend_from_slice(b"cd");
@@ -211,8 +304,81 @@ mod tests {
         let configuration = Configuration::read(&mut reader).unwrap();
 
         assert!(reader.finish().is_ok());
-        assert_eq!(configuration.items.len(), 3);
-        assert_eq!(configuration.label().unwrap(), "ab");
+        assert_eq!(
+            configuration.by_zone(),
+            vec![
+                (1, String::from("ab")),
+                (2, String::from("cd")),
+                (3, String::from("ef")),
+            ]
+        );
+    }
+
+    #[test]
+    fn reads_a_run_the_panel_sized_as_one_block() {
+        // Option 1, items 1 to 3, and a length that is the three of them
+        // together rather than one: what the panel answers a run with.
+        let mut data = vec![0x01, 0x01, 0x01, 0x01, 0x01, 0x03, 0x01, 0x06];
+        data.extend_from_slice(b"abcdef");
+
+        let mut reader = Reader::new(&data);
+        let configuration = Configuration::read(&mut reader).unwrap();
+
+        assert!(reader.finish().is_ok());
+        assert_eq!(
+            configuration.by_zone(),
+            vec![
+                (1, String::from("ab")),
+                (2, String::from("cd")),
+                (3, String::from("ef")),
+            ]
+        );
+    }
+
+    #[test]
+    fn reads_a_block_whose_end_the_panel_left_out() {
+        // Option 1, from item 4, no end: the items are as wide as the panel
+        // said and run to the end of the block.
+        let mut data = vec![0x01, 0x01, 0x01, 0x04, 0x00, 0x01, 0x02];
+        data.extend_from_slice(b"abcd");
+
+        let mut reader = Reader::new(&data);
+        let configuration = Configuration::read(&mut reader).unwrap();
+
+        assert!(reader.finish().is_ok());
+        assert_eq!(
+            configuration.by_zone(),
+            vec![(4, String::from("ab")), (5, String::from("cd"))]
+        );
+    }
+
+    #[test]
+    fn refuses_a_block_that_divides_into_neither_shape() {
+        // Option 1, items 1 to 3, seven bytes that are neither three items
+        // of seven nor three of anything.
+        let mut data = vec![0x01, 0x01, 0x01, 0x01, 0x01, 0x03, 0x01, 0x07];
+        data.extend_from_slice(b"abcdefg");
+
+        let mut reader = Reader::new(&data);
+
+        assert!(matches!(
+            Configuration::read(&mut reader),
+            Err(CodecError::BadValue { .. })
+        ));
+    }
+
+    #[test]
+    fn reads_a_blank_label_as_no_name_at_all() {
+        // Option 1, item 5 to 5, four bytes wide, all spaces: a zone the
+        // panel has but nobody named.
+        let mut data = vec![0x01, 0x01, 0x01, 0x05, 0x01, 0x05, 0x01, 0x04];
+        data.extend_from_slice(b"    ");
+
+        let mut reader = Reader::new(&data);
+        let configuration = Configuration::read(&mut reader).unwrap();
+
+        assert!(reader.finish().is_ok());
+        assert_eq!(configuration.by_zone(), vec![(5, String::new())]);
     }
 
     #[test]

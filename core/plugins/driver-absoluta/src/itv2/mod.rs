@@ -20,7 +20,7 @@ mod socket;
 mod transport;
 mod varbytes;
 
-pub use client::{Client, Gate, Status};
+pub use client::{Client, ClientError, Gate, Status};
 pub use messages::{Incoming as Command, PartitionFlag, StatusWord, ZoneFlag};
 
 /// Reached only by the engine's own tests, which build a status word by

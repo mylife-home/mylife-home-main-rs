@@ -38,6 +38,11 @@ impl<'a> Reader<'a> {
         Self { data, position: 0 }
     }
 
+    /// How far in reading has got.
+    pub fn position(&self) -> usize {
+        self.position
+    }
+
     pub fn u8(&mut self) -> Result<u8, CodecError> {
         Ok(self.take(1)?[0])
     }
@@ -78,7 +83,7 @@ impl<'a> Reader<'a> {
     }
 
     /// Checks the layout accounted for every byte.
-    pub fn finish(self) -> Result<(), CodecError> {
+    pub fn finish(&self) -> Result<(), CodecError> {
         let remaining = self.data.len() - self.position;
 
         if remaining > 0 {

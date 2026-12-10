@@ -46,6 +46,25 @@ const ANSWER_TIMEOUT: Duration = Duration::from_secs(10);
 /// Pause before dialling again.
 const RECONNECT_DELAY: Duration = Duration::from_secs(5);
 
+/// How long the panel is given to come back on a command nobody is waiting
+/// for any more.
+///
+/// The slot cannot be handed to the next command before it does, so a panel
+/// that stays quiet leaves the connection with nothing to do. A late answer
+/// inside this frees it and the session carries on; past it the session is
+/// past saving, and a fresh one costs five seconds.
+const ABANDONED_GRACE: Duration = Duration::from_secs(5);
+
+/// How long to wait for the panel to take a command before sending it again.
+///
+/// It acknowledges within about 50ms, so a second is well clear of a slow
+/// answer and well inside the ten seconds it allows before ending a session
+/// it has heard no command on.
+const COMMAND_RETRY: Duration = Duration::from_secs(1);
+
+/// How many times one command is sent before the connection is given up on.
+const COMMAND_ATTEMPTS: usize = 4;
+
 /// Commands a subscriber may fall behind by before it is told it lost some.
 const NOTIFICATION_BACKLOG: usize = 256;
 
@@ -95,13 +114,38 @@ enum ConnectionError {
 
     #[error("the panel said nothing for {} seconds", SILENCE.as_secs())]
     Silent,
+
+    #[error("the panel never came back on {0}")]
+    Abandoned(Code),
+
+    #[error("the panel would not take {command}, after {attempts} tries")]
+    Untaken { command: Code, attempts: usize },
 }
 
 /// A command the task has sent and is waiting on.
 struct Pending {
-    call: Call,
+    /// The command this was, for reporting what went wrong.
+    command: Code,
+    /// The command the answer arrives as, when the panel answers with data.
+    expect: Option<Code>,
     /// The number the task gave it, which the answer echoes.
     sequence: Option<u8>,
+    /// Who is waiting for the answer, while anyone is.
+    ///
+    /// A caller that gives up leaves the slot held rather than freeing it.
+    /// The panel has not given up: it still owes an answer, and numbering
+    /// another command before that arrives makes it restart the session.
+    reply: Option<oneshot::Sender<Result<Option<Incoming>, ClientError>>>,
+}
+
+impl Pending {
+    /// Hands the answer to whoever is waiting. Nobody waiting is fine: the
+    /// slot was held only until the panel came back.
+    fn answer(self, answered: Result<Option<Incoming>, ClientError>) {
+        if let Some(reply) = self.reply {
+            let _ = reply.send(answered);
+        }
+    }
 }
 
 /// A command waiting to be sent.
@@ -189,17 +233,29 @@ impl Client {
         }
     }
 
-    /// What a partition is called.
-    pub async fn partition_label(&self, partition: u32) -> Result<String, ClientError> {
-        self.label(Configuration::partition_label(partition)?).await
+    /// What a run of partitions is called, by partition, ends included.
+    pub async fn partition_labels(
+        &self,
+        from: usize,
+        to: usize,
+    ) -> Result<Vec<(usize, String)>, ClientError> {
+        let block = Configuration::partition_labels(from as u32, to as u32)?;
+
+        Ok(self.configuration(block).await?.by_partition())
     }
 
-    /// What a zone is called.
-    pub async fn zone_label(&self, zone: u32) -> Result<String, ClientError> {
-        self.label(Configuration::zone_label(zone)?).await
+    /// What a run of zones is called, by zone, ends included.
+    pub async fn zone_labels(
+        &self,
+        from: usize,
+        to: usize,
+    ) -> Result<Vec<(usize, String)>, ClientError> {
+        let block = Configuration::zone_labels(from as u32, to as u32)?;
+
+        Ok(self.configuration(block).await?.by_zone())
     }
 
-    async fn label(&self, body: Vec<u8>) -> Result<String, ClientError> {
+    async fn configuration(&self, body: Vec<u8>) -> Result<Configuration, ClientError> {
         let answer = self.request(body, Code::Configuration).await?;
 
         let Incoming::Configuration(configuration) = answer else {
@@ -208,9 +264,7 @@ impl Client {
             });
         };
 
-        configuration.label().ok_or(ClientError::NoAnswer {
-            command: Code::Configuration,
-        })
+        Ok(configuration)
     }
 
     /// Asks the panel for something and waits for the answer.
@@ -290,7 +344,10 @@ impl Connection {
 
             match self.serve().await {
                 Ok(Shutdown) => break,
-                Err(error) => tracing::warn!(%error, "panel connection ended"),
+                // In the message rather than a field of its own: the bus
+                // logger lifts an `error` field out of the line, and what
+                // ended a session is the whole of what the line is for.
+                Err(error) => tracing::warn!("panel connection ended: {error}"),
             }
 
             self.announce(Status::Closed);
@@ -323,6 +380,16 @@ impl Connection {
         let silence = time::sleep(SILENCE);
         tokio::pin!(silence);
 
+        // Armed only once a command has been abandoned, and reset each time
+        // one is.
+        let grace = time::sleep(ABANDONED_GRACE);
+        tokio::pin!(grace);
+
+        // Armed while the panel has yet to acknowledge the last command.
+        let retry = time::sleep(COMMAND_RETRY);
+        tokio::pin!(retry);
+        let mut attempts = 0;
+
         let mut idle = time::interval(KEEP_ALIVE_IDLE);
         idle.set_missed_tick_behavior(time::MissedTickBehavior::Delay);
         idle.tick().await;
@@ -351,20 +418,78 @@ impl Connection {
                         return Ok(Shutdown);
                     };
 
-                    let number = call.command.is_sequenced().then(|| sequence.next_number());
+                    let Call { message, command, expect, reply } = call;
 
-                    socket.send(&call.message, number).await?;
+                    let number = command.is_sequenced().then(|| sequence.next_number());
+
+                    socket.send(&message, number).await?;
                     last_write = Instant::now();
 
+                    retry.as_mut().reset(Instant::now() + COMMAND_RETRY);
+                    attempts = 1;
+
                     pending = Some(Pending {
-                        call,
+                        command,
+                        expect,
                         sequence: number,
+                        reply: Some(reply),
                     });
                 }
 
-                // The caller stopped waiting, so the slot is free again.
+                // The caller stopped waiting. The panel has not been told
+                // anything, so it still owes an answer and the slot stays
+                // held until it comes.
                 () = abandoned(&mut pending) => {
-                    pending = None;
+                    if let Some(pending) = pending.as_mut() {
+                        pending.reply = None;
+                    }
+
+                    grace.as_mut().reset(Instant::now() + ABANDONED_GRACE);
+                }
+
+                () = &mut grace, if held_by_nobody(&pending).is_some() => {
+                    let Some(command) = held_by_nobody(&pending) else {
+                        continue;
+                    };
+
+                    // Saying so frees the panel's one client slot now
+                    // rather than when it notices the socket went, which is
+                    // the difference between redialling into a panel that
+                    // is ready and one that still thinks it is busy.
+                    let _ = socket.send(&Outgoing::EndSession, None).await;
+
+                    return Err(ConnectionError::Abandoned(command));
+                }
+
+                // The panel drops a command that crossed one of its own
+                // without a word, and ends the session ten seconds later.
+                // Nothing marks that apart from a command still being
+                // worked on, so one it has not acknowledged is simply sent
+                // again.
+                () = &mut retry, if pending.is_some() => {
+                    let command = pending.as_ref().map_or(Code::Request, |pending| pending.command);
+
+                    retry.as_mut().reset(Instant::now() + COMMAND_RETRY);
+
+                    // Asked afresh here rather than in the condition above:
+                    // an acknowledgement is handled inside the socket and
+                    // never wakes this loop, so what the condition saw when
+                    // the branch was armed is a second out of date. Sending
+                    // a command twice the panel already has would act on it
+                    // twice.
+                    if socket.ready_for_command() {
+                        continue;
+                    }
+
+                    if attempts >= COMMAND_ATTEMPTS {
+                        return Err(ConnectionError::Untaken { command, attempts });
+                    }
+
+                    attempts += 1;
+                    tracing::debug!(%command, attempts, "the panel has not taken a command");
+
+                    socket.resend().await?;
+                    last_write = Instant::now();
                 }
 
                 () = &mut settle, if !settled => settled = true,
@@ -375,17 +500,15 @@ impl Connection {
                     }
 
                     // An acknowledgement the panel is owed says the same
-                    // thing and is owed anyway.
-                    if socket.owes_acknowledgement() {
+                    // thing and is owed anyway. It consumes no sequence
+                    // number, so it also serves when there is no room for a
+                    // command of our own: the panel is still settling, or
+                    // it has yet to come back on the one it already has.
+                    // Saying nothing at all for as long as that takes is
+                    // what the panel hangs up over.
+                    if socket.owes_acknowledgement() || !ready {
                         socket.acknowledge().await?;
                         last_write = Instant::now();
-                        continue;
-                    }
-
-                    // There is no room for this one: either the panel is
-                    // still settling, or it has yet to come back on the
-                    // command it already has, which is sign of life enough.
-                    if !ready {
                         continue;
                     }
 
@@ -434,19 +557,21 @@ impl Connection {
 
     /// Hands a command to whatever was waiting for it, or to the subscribers.
     fn dispatch(&self, message: Incoming, pending: Option<Pending>) -> Option<Pending> {
-        let Some(Pending { call, sequence }) = pending else {
+        let Some(pending) = pending else {
             self.publish(message);
             return None;
         };
 
         // The panel refuses a command outright by naming it back.
         if let Incoming::Refusal(refusal) = &message
-            && refusal.command == call.command.number()
+            && refusal.command == pending.command.number()
         {
-            let _ = call.reply.send(Err(ClientError::Rejected {
-                command: call.command,
+            let rejected = ClientError::Rejected {
+                command: pending.command,
                 code: refusal.code,
-            }));
+            };
+
+            pending.answer(Err(rejected));
 
             return None;
         }
@@ -455,34 +580,34 @@ impl Connection {
         // reply and for one carrying an answer means the answer failed. The
         // sequence says which command is being answered.
         if let Incoming::Response(response) = &message
-            && Some(response.sequence) == sequence
+            && Some(response.sequence) == pending.sequence
         {
             let answered = match response.code {
-                ResponseCode::Success if call.expect.is_none() => Ok(None),
+                ResponseCode::Success if pending.expect.is_none() => Ok(None),
                 ResponseCode::Success => Err(ClientError::NoAnswer {
-                    command: call.command,
+                    command: pending.command,
                 }),
                 code => Err(ClientError::Refused {
-                    command: call.command,
+                    command: pending.command,
                     code,
                 }),
             };
 
-            let _ = call.reply.send(answered);
+            pending.answer(answered);
 
             return None;
         }
 
         // Or the answer arrives as the command that was asked for.
-        if message.code().is_some() && message.code() == call.expect {
-            let _ = call.reply.send(Ok(Some(message)));
+        if message.code().is_some() && message.code() == pending.expect {
+            pending.answer(Ok(Some(message)));
 
             return None;
         }
 
         self.publish(message);
 
-        Some(Pending { call, sequence })
+        Some(pending)
     }
 
     /// Offers a command to every subscriber. Nobody listening is fine.
@@ -496,13 +621,21 @@ impl Connection {
     }
 }
 
-/// Resolves when the caller of the pending call has given up, and never when
-/// there is no pending call.
+/// Resolves when the caller of the pending call gives up, and never when
+/// there is no pending call or its caller has already gone.
 async fn abandoned(pending: &mut Option<Pending>) {
-    match pending {
-        Some(pending) => pending.call.reply.closed().await,
+    match pending.as_mut().and_then(|pending| pending.reply.as_mut()) {
+        Some(reply) => reply.closed().await,
         None => std::future::pending().await,
     }
+}
+
+/// The command the panel still owes an answer for with nobody left waiting.
+fn held_by_nobody(pending: &Option<Pending>) -> Option<Code> {
+    pending
+        .as_ref()
+        .filter(|pending| pending.reply.is_none())
+        .map(|pending| pending.command)
 }
 
 #[cfg(test)]
@@ -537,13 +670,10 @@ mod tests {
         let (reply, answer) = oneshot::channel();
 
         let pending = Pending {
-            call: Call {
-                message: Outgoing::EndSession,
-                command,
-                expect,
-                reply,
-            },
+            command,
+            expect,
             sequence: Some(1),
+            reply: Some(reply),
         };
 
         (pending, answer)
@@ -625,6 +755,26 @@ mod tests {
                 ..
             }
         ));
+    }
+
+    #[test]
+    fn takes_the_answer_to_a_command_nobody_waits_for_any_more() {
+        let (connection, _subscriber) = connection();
+        let (mut call, answer) = pending(Code::Request, Some(Code::PartitionStatus));
+
+        // The caller gave up, which held the slot rather than freeing it.
+        // The late answer is what frees it.
+        drop(answer);
+        call.reply = None;
+
+        let status = PartitionStatus {
+            partitions: vec![1],
+            statuses: Vec::new(),
+        };
+
+        let pending = connection.dispatch(Incoming::PartitionStatus(status), Some(call));
+
+        assert!(pending.is_none());
     }
 
     #[test]

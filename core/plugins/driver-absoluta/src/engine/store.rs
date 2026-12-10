@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::fmt;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::itv2::{PartitionFlag, StatusWord, ZoneFlag};
 
@@ -11,10 +12,24 @@ pub type Notify = Box<dyn Fn() + Send + Sync>;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Subscription(u64);
 
+/// What the panel calls a partition or a zone.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+enum Label {
+    /// Not read yet, or the last read failed. To be asked for.
+    #[default]
+    Unread,
+
+    /// The panel answered, and there is no name to have. Zones a panel is
+    /// configured with but nobody uses come back like this.
+    Unnamed,
+
+    Named(String),
+}
+
 /// One partition or zone: what the panel calls it, and where it stands.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 struct Entry {
-    label: Option<String>,
+    label: Label,
     status: Option<StatusWord>,
 }
 
@@ -35,7 +50,7 @@ impl Contents {
     fn by_label<'a>(entries: &'a HashMap<usize, Entry>, label: &str) -> Option<&'a Entry> {
         entries
             .values()
-            .find(|entry| entry.label.as_deref() == Some(label))
+            .find(|entry| matches!(&entry.label, Label::Named(name) if name == label))
     }
 }
 
@@ -48,7 +63,7 @@ impl Contents {
 pub struct Store {
     contents: Mutex<Contents>,
     subscribers: Mutex<Vec<(Subscription, Notify)>>,
-    next_subscription: Mutex<u64>,
+    next_subscription: AtomicU64,
 }
 
 impl fmt::Debug for Store {
@@ -69,14 +84,9 @@ impl fmt::Debug for Store {
 impl Store {
     /// Asks to be told whenever the contents change.
     pub fn subscribe(&self, notify: Notify) -> Subscription {
-        let subscription = {
-            let mut next = self
-                .next_subscription
-                .lock()
-                .expect("the store is poisoned");
-            *next += 1;
-            Subscription(*next)
-        };
+        // Only has to be unique: what it guards is the subscriber list, and
+        // that has a lock of its own.
+        let subscription = Subscription(self.next_subscription.fetch_add(1, Ordering::Relaxed));
 
         self.subscribers
             .lock()
@@ -166,12 +176,16 @@ impl Store {
         self.set_numbers(numbers, |contents| &mut contents.zones);
     }
 
-    pub fn set_partition_label(&self, number: usize, label: String) {
-        self.set_label(number, label, |contents| &mut contents.partitions);
+    /// Records what the panel calls a partition, and says whether that told
+    /// the store anything it did not have.
+    pub fn set_partition_label(&self, number: usize, label: String) -> bool {
+        self.set_label(number, label, |contents| &mut contents.partitions)
     }
 
-    pub fn set_zone_label(&self, number: usize, label: String) {
-        self.set_label(number, label, |contents| &mut contents.zones);
+    /// Records what the panel calls a zone, and says whether that told the
+    /// store anything it did not have.
+    pub fn set_zone_label(&self, number: usize, label: String) -> bool {
+        self.set_label(number, label, |contents| &mut contents.zones)
     }
 
     pub fn set_partition_status(&self, number: usize, status: StatusWord) {
@@ -182,18 +196,37 @@ impl Store {
         self.set_status(number, status, |contents| &mut contents.zones);
     }
 
-    /// Forgets everything, which is what losing the panel means.
-    pub fn clear(&self) {
+    /// Forgets where everything stands, which is what losing the panel
+    /// means.
+    ///
+    /// What the panel calls things stays. That is configuration rather than
+    /// state, and it changes about once a decade, so a reconnect has only
+    /// what was never read to ask about.
+    pub fn disconnect(&self) {
         {
             let mut contents = self.contents.lock().expect("the store is poisoned");
+            let contents = &mut *contents;
 
-            if !contents.connected && contents.partitions.is_empty() && contents.zones.is_empty() {
+            let settled = !contents.connected
+                && contents
+                    .partitions
+                    .values()
+                    .chain(contents.zones.values())
+                    .all(|entry| entry.status.is_none());
+
+            if settled {
                 return;
             }
 
             contents.connected = false;
-            contents.partitions.clear();
-            contents.zones.clear();
+
+            for entry in contents
+                .partitions
+                .values_mut()
+                .chain(contents.zones.values_mut())
+            {
+                entry.status = None;
+            }
         }
 
         self.wake();
@@ -204,7 +237,7 @@ impl Store {
 
         let mut numbers: Vec<usize> = pick(&contents)
             .iter()
-            .filter(|(_, entry)| entry.label.is_none())
+            .filter(|(_, entry)| entry.label == Label::Unread)
             .map(|(number, _)| *number)
             .collect();
 
@@ -242,22 +275,32 @@ impl Store {
         number: usize,
         label: String,
         pick: impl Fn(&mut Contents) -> &mut HashMap<usize, Entry>,
-    ) {
+    ) -> bool {
+        // Blank is an answer rather than a failure: the entry has no name,
+        // and asking again will not give it one.
+        let label = if label.is_empty() {
+            Label::Unnamed
+        } else {
+            Label::Named(label)
+        };
+
         {
             let mut contents = self.contents.lock().expect("the store is poisoned");
 
             let Some(entry) = pick(&mut contents).get_mut(&number) else {
-                return;
+                return false;
             };
 
-            if entry.label.as_deref() == Some(label.as_str()) {
-                return;
+            if entry.label == label {
+                return false;
             }
 
-            entry.label = Some(label);
+            entry.label = label;
         }
 
         self.wake();
+
+        true
     }
 
     fn set_status(
@@ -394,9 +437,18 @@ mod tests {
     fn ignores_a_label_for_something_it_does_not_have() {
         let store = Store::default();
 
-        store.set_partition_label(9, String::from("Nowhere"));
-
+        assert!(!store.set_partition_label(9, String::from("Nowhere")));
         assert!(store.partition_numbers().is_empty());
+    }
+
+    #[test]
+    fn says_whether_a_label_told_it_anything() {
+        let store = Store::default();
+
+        store.set_zones(&[1]);
+
+        assert!(store.set_zone_label(1, String::from("Cuisine")));
+        assert!(!store.set_zone_label(1, String::from("Cuisine")));
     }
 
     #[test]
@@ -446,17 +498,52 @@ mod tests {
     }
 
     #[test]
-    fn forgets_everything_once_the_panel_goes() {
+    fn forgets_where_things_stand_once_the_panel_goes() {
         let store = Store::default();
 
         store.set_connected(true);
         store.set_partitions(&[1]);
         store.set_partition_label(1, String::from("Maison"));
+        store.set_partition_status(1, armed());
 
-        store.clear();
+        store.disconnect();
 
         assert!(!store.connected());
-        assert!(store.partition_numbers().is_empty());
         assert!(!store.partition_flag("Maison", PartitionFlag::Armed));
+    }
+
+    #[test]
+    fn keeps_what_the_panel_calls_things_once_it_goes() {
+        let store = Store::default();
+
+        store.set_connected(true);
+        store.set_zones(&[1, 2]);
+        store.set_zone_label(1, String::from("Cuisine"));
+
+        store.disconnect();
+
+        // Only the one never read is worth asking about again.
+        assert_eq!(store.zones_without_label(), vec![2]);
+    }
+
+    #[test]
+    fn takes_a_blank_label_for_an_answer() {
+        let store = Store::default();
+
+        store.set_zones(&[1, 2]);
+        store.set_zone_label(1, String::new());
+
+        assert_eq!(store.zones_without_label(), vec![2]);
+    }
+
+    #[test]
+    fn answers_to_no_name_at_all() {
+        let store = Store::default();
+
+        store.set_partitions(&[1]);
+        store.set_partition_label(1, String::new());
+        store.set_partition_status(1, armed());
+
+        assert!(!store.partition_flag("", PartitionFlag::Armed));
     }
 }

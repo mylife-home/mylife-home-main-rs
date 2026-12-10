@@ -77,6 +77,16 @@ impl Sequence {
 
         self.first = false;
 
+        self.repeat(message)
+    }
+
+    /// Numbers a message as the one already sent rather than as a new one.
+    ///
+    /// Both sides repeat what the other has not acknowledged, and this is
+    /// that from this side. The acknowledgement it carries is brought up to
+    /// date, because the panel refuses a message acknowledging more than one
+    /// of its own behind.
+    pub fn repeat(&mut self, message: &[u8]) -> Vec<u8> {
         let mut out = Vec::with_capacity(message.len() + ACK_LENGTH);
 
         out.push(self.local);

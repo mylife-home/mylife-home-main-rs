@@ -51,6 +51,8 @@ pub struct Socket {
     buffer: Box<[u8; READ_BUFFER]>,
     /// Commands taken from a message that carried several.
     queued: VecDeque<Vec<u8>>,
+    /// The last command sent, kept in case the panel never takes it.
+    last_command: Option<Vec<u8>>,
 }
 
 impl Socket {
@@ -70,6 +72,7 @@ impl Socket {
             sequence: Sequence::new(),
             buffer: Box::new([0; READ_BUFFER]),
             queued: VecDeque::new(),
+            last_command: None,
         })
     }
 
@@ -143,24 +146,78 @@ impl Socket {
     /// Takes a frame down through the layers and queues what it carried.
     fn unpack(&mut self, unframed: &[u8]) -> Result<(), SocketError> {
         let message = data::decode(unframed)?;
+        let numbering = numbering(message);
 
         let body = match self.sequence.decode(message)? {
             Transported::Message(body) => body,
 
             // An acknowledgement carries nothing, and a repeat was handled
             // when it first arrived.
-            Transported::Acknowledgement | Transported::Repeat => return Ok(()),
+            Transported::Acknowledgement => {
+                tracing::trace!(%numbering, "in: acknowledgement");
+
+                return Ok(());
+            }
+
+            Transported::Repeat => {
+                tracing::trace!(%numbering, "in: a repeat of what the panel already sent");
+
+                return Ok(());
+            }
         };
 
         for command in packets::split(body)? {
+            tracing::trace!(%numbering, command = %hex(command), "in");
+
             self.queued.push_back(command.to_vec());
         }
 
         Ok(())
     }
 
+    /// Sends the last command again, under the number it already has.
+    ///
+    /// The panel drops a command of ours that crossed one of its own, says
+    /// nothing about it, and ends the session ten seconds later. Repeating
+    /// is what the protocol does about that, and what the panel itself does
+    /// with a message this has not acknowledged.
+    pub async fn resend(&mut self) -> Result<(), SocketError> {
+        let Some(command) = self.last_command.clone() else {
+            return Ok(());
+        };
+
+        let sequenced = self.sequence.repeat(&command);
+
+        tracing::trace!(
+            numbering = %numbering(&sequenced),
+            command = %hex(&command),
+            "out: again"
+        );
+
+        self.transmit(sequenced).await
+    }
+
     async fn write(&mut self, command: &[u8]) -> Result<(), SocketError> {
+        if !command.is_empty() {
+            self.last_command = Some(command.to_vec());
+        }
+
         let sequenced = self.sequence.encode(command);
+
+        if command.is_empty() {
+            tracing::trace!(numbering = %numbering(&sequenced), "out: acknowledgement");
+        } else {
+            tracing::trace!(
+                numbering = %numbering(&sequenced),
+                command = %hex(command),
+                "out"
+            );
+        }
+
+        self.transmit(sequenced).await
+    }
+
+    async fn transmit(&mut self, sequenced: Vec<u8>) -> Result<(), SocketError> {
         let wrapped = data::encode(&sequenced)?;
 
         self.stream
@@ -168,4 +225,18 @@ impl Socket {
             .await
             .map_err(SocketError::Io)
     }
+}
+
+/// The two sequence bytes a message carries: what the sender numbered it,
+/// over the number it echoes back.
+fn numbering(message: &[u8]) -> String {
+    match message {
+        [theirs, mine, ..] => format!("{theirs}/{mine}"),
+        _ => String::from("?"),
+    }
+}
+
+/// Bytes as hex, for the log.
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02X}")).collect()
 }
