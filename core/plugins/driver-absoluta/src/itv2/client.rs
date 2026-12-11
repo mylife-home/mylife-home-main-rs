@@ -43,6 +43,14 @@ const SILENCE: Duration = Duration::from_secs(45);
 /// How long a command waits for its answer.
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(10);
 
+/// How long the opening handshake is given to finish.
+///
+/// Nothing inside it waits on a deadline of its own, so a panel that accepts
+/// the socket and then says nothing holds the connection open with no session,
+/// no change of status, nothing logged and no redial. The whole protocol runs
+/// on sub-ten-second timers, so a handshake still unfinished here is lost.
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(15);
+
 /// Pause before dialling again.
 const RECONNECT_DELAY: Duration = Duration::from_secs(5);
 
@@ -111,6 +119,9 @@ enum ConnectionError {
 
     #[error(transparent)]
     Handshake(#[from] HandshakeError),
+
+    #[error("the panel did not open a session within {} seconds", HANDSHAKE_TIMEOUT.as_secs())]
+    HandshakeTimeout,
 
     #[error("the panel said nothing for {} seconds", SILENCE.as_secs())]
     Silent,
@@ -366,7 +377,12 @@ impl Connection {
         self.announce(Status::Opening);
 
         let mut sequence = AppSequence::default();
-        handshake::open_session(&mut socket, &self.access_code, &mut sequence).await?;
+        time::timeout(
+            HANDSHAKE_TIMEOUT,
+            handshake::open_session(&mut socket, &self.access_code, &mut sequence),
+        )
+        .await
+        .map_err(|_| ConnectionError::HandshakeTimeout)??;
 
         self.announce(Status::Open);
 
