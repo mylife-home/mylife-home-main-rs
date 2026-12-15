@@ -1657,7 +1657,7 @@ dependencies = [
 
 [[package]]
 name = "mylife-home-ui"
-version = "3.0.14"
+version = "3.0.15"
 dependencies = [
  "axum",
  "base64 0.22.1",
