@@ -43,8 +43,10 @@ function useViewportScale(size: Size) {
       return;
     }
 
+    // Shrink a window that does not fit, never grow one that does.
     const actualSize = getDisplaySize();
-    const ratio = Math.min(actualSize.width / requiredSizeRef.current.width, actualSize.height / requiredSizeRef.current.height);
+    const { width, height } = requiredSizeRef.current;
+    const ratio = Math.min(actualSize.width / width, actualSize.height / height, 1);
 
     console.log(`viewport scale: ${ratio} for ${actualSize.width}x${actualSize.height}`); // eslint-disable-line no-console
     setScale(ratio);
