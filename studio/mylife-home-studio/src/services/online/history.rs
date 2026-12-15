@@ -226,7 +226,7 @@ impl OnlineHistory {
                 .map(serde_json::Value::Number)
                 .unwrap_or(serde_json::Value::Null),
             Value::Bool(value) => (*value).into(),
-            Value::Complex => serde_json::Value::Null,
+            Value::Datetime(value) => value.timestamp_millis().into(),
         }
     }
 }

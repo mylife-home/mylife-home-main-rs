@@ -188,8 +188,8 @@ fn validate_map_item(
             }
         }
 
-        Type::Complex => {
-            validation.add_error("Un composant de type complexe ne peut pas être utilisé");
+        Type::Datetime => {
+            validation.add_error("Le type 'datetime' ne peut pas piloter une image");
             has_errors = true;
         }
     }

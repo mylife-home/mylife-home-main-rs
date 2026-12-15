@@ -1,8 +1,12 @@
 use std::{error::Error, fmt, ops::RangeInclusive};
 
 use bytes::Bytes;
+use chrono::{DateTime, Utc};
 
-use crate::components::{metadata::Type, types::Value};
+use crate::components::{
+    metadata::{RangeWidth, Type},
+    types::Value,
+};
 
 #[derive(Debug)]
 pub struct DecodingError;
@@ -111,15 +115,31 @@ pub fn write_float(value: f64) -> Bytes {
     Bytes::copy_from_slice(&(value as f32).to_le_bytes())
 }
 
-/// Decode a JSON value.
-pub fn read_json(buffer: &Bytes) -> Result<serde_json::Value, DecodingError> {
-    serde_json::from_slice(buffer).map_err(|_| DecodingError)
+/// Decode a signed 64-bit integer.
+pub fn read_i64(buffer: &Bytes) -> Result<i64, DecodingError> {
+    if buffer.len() < 8 {
+        return Err(DecodingError);
+    }
+
+    Ok(i64::from_le_bytes(buffer[0..8].try_into().unwrap()))
 }
 
-/// Encode a JSON value.
-pub fn write_json(value: &serde_json::Value) -> Bytes {
-    let json_string = serde_json::to_string(value).expect("Could not serialize JSON value");
-    write_string(&json_string)
+/// Encode a signed 64-bit integer.
+pub fn write_i64(value: i64) -> Bytes {
+    Bytes::copy_from_slice(&value.to_le_bytes())
+}
+
+/// Decode an instant, carried as milliseconds since the Unix epoch.
+///
+/// Milliseconds in an i64 reach past year 290000 either way, and they are
+/// also what a browser reads as a date, so the UI needs no scaling.
+pub fn read_datetime(buffer: &Bytes) -> Result<DateTime<Utc>, DecodingError> {
+    DateTime::from_timestamp_millis(read_i64(buffer)?).ok_or(DecodingError)
+}
+
+/// Encode an instant, carried as milliseconds since the Unix epoch.
+pub fn write_datetime(value: DateTime<Utc>) -> Bytes {
+    write_i64(value.timestamp_millis())
 }
 
 /// Decode a value based on its type.
@@ -130,7 +150,7 @@ pub fn read_value(ty: &Type, buffer: &Bytes) -> Result<Value, DecodingError> {
         Type::Float => read_float(buffer).map(Value::Float),
         Type::Bool => read_bool(buffer).map(Value::Bool),
         Type::Enum(values) => read_enum(values, buffer).map(Value::Enum),
-        Type::Complex => Err(DecodingError), // Not supported right now
+        Type::Datetime => read_datetime(buffer).map(Value::Datetime),
     }
 }
 
@@ -142,40 +162,28 @@ pub fn write_value(ty: &Type, value: &Value) -> Bytes {
         Type::Float => write_float(value.as_float().expect("Value is not a float")),
         Type::Bool => write_bool(value.as_bool().expect("Value is not a bool")),
         Type::Enum(values) => write_enum(values, value.as_enum().expect("Value is not an enum")),
-        _ => panic!("Value type does not match the specified type"),
+        Type::Datetime => write_datetime(value.as_datetime().expect("Value is not a datetime")),
     }
 }
 
 fn read_range(range: &RangeInclusive<i64>, buffer: &Bytes) -> Result<i64, DecodingError> {
-    if *range.start() >= 0 && *range.end() <= u8::MAX as i64 {
-        return Ok(read_u8(buffer)? as i64);
-    } else if *range.start() >= i8::MIN as i64 && *range.end() <= i8::MAX as i64 {
-        return Ok(read_i8(buffer)? as i64);
-    } else if *range.start() >= 0 && *range.end() <= u32::MAX as i64 {
-        return Ok(read_u32(buffer)? as i64);
-    } else if *range.start() >= i32::MIN as i64 && *range.end() <= i32::MAX as i64 {
-        return Ok(read_i32(buffer)? as i64);
+    match RangeWidth::of(range).ok_or(DecodingError)? {
+        RangeWidth::U8 => Ok(read_u8(buffer)? as i64),
+        RangeWidth::I8 => Ok(read_i8(buffer)? as i64),
+        RangeWidth::U32 => Ok(read_u32(buffer)? as i64),
+        RangeWidth::I32 => Ok(read_i32(buffer)? as i64),
     }
-
-    Err(DecodingError)
 }
 
 fn write_range(range: &RangeInclusive<i64>, value: i64) -> Bytes {
-    if *range.start() >= 0 && *range.end() <= u8::MAX as i64 {
-        return write_u8(value as u8);
-    } else if *range.start() >= i8::MIN as i64 && *range.end() <= i8::MAX as i64 {
-        return write_i8(value as i8);
-    } else if *range.start() >= 0 && *range.end() <= u32::MAX as i64 {
-        return write_u32(value as u32);
-    } else if *range.start() >= i32::MIN as i64 && *range.end() <= i32::MAX as i64 {
-        return write_i32(value as i32);
-    }
+    let width = RangeWidth::of(range).expect("Range bounds are too big for the bus");
 
-    panic!(
-        "Cannot represent range type with min={} and max={} because bounds are too big",
-        range.start(),
-        range.end()
-    );
+    match width {
+        RangeWidth::U8 => write_u8(value as u8),
+        RangeWidth::I8 => write_i8(value as i8),
+        RangeWidth::U32 => write_u32(value as u32),
+        RangeWidth::I32 => write_i32(value as i32),
+    }
 }
 
 fn read_enum(values: &[String], buffer: &Bytes) -> Result<String, DecodingError> {
@@ -188,4 +196,45 @@ fn read_enum(values: &[String], buffer: &Bytes) -> Result<String, DecodingError>
 
 fn write_enum(_values: &[String], value: &str) -> Bytes {
     write_string(value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_datetime_survives_the_round_trip_to_the_millisecond() {
+        let value = DateTime::from_timestamp_millis(1797322714210).unwrap();
+        let buffer = write_datetime(value);
+
+        assert_eq!(buffer.len(), 8);
+        assert_eq!(read_datetime(&buffer).unwrap(), value);
+    }
+
+    #[test]
+    fn a_datetime_before_the_epoch_survives_the_round_trip() {
+        let value = DateTime::from_timestamp_millis(-1234567890123).unwrap();
+
+        assert_eq!(read_datetime(&write_datetime(value)).unwrap(), value);
+    }
+
+    #[test]
+    fn a_short_buffer_is_a_decoding_error_rather_than_a_panic() {
+        let buffer = Bytes::from_static(&[0, 1, 2, 3]);
+
+        assert!(read_datetime(&buffer).is_err());
+    }
+
+    #[test]
+    fn a_range_is_carried_in_the_narrowest_width_that_holds_it() {
+        assert_eq!(write_range(&(0..=100), 42).len(), 1);
+        assert_eq!(write_range(&(-128..=127), -5).len(), 1);
+        assert_eq!(write_range(&(0..=16777215), 70000).len(), 4);
+        assert_eq!(write_range(&(-2147483648..=2147483647), -70000).len(), 4);
+
+        assert_eq!(
+            read_range(&(0..=16777215), &write_range(&(0..=16777215), 70000)).unwrap(),
+            70000
+        );
+    }
 }

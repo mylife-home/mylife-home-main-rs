@@ -97,7 +97,9 @@ async fn state(
                 ),
                 Some(Value::Bool(value)) => serde_json::Value::Bool(value),
                 Some(Value::Enum(value)) => serde_json::Value::String(value),
-                Some(Value::Complex) => panic!("complex unsupported"),
+                Some(Value::Datetime(value)) => {
+                    serde_json::Value::Number(value.timestamp_millis().into())
+                }
             },
         )
     }));

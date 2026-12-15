@@ -2,7 +2,7 @@ use regex::Regex;
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use std::{fmt, num::ParseIntError, ops, ops::RangeInclusive, str};
 
-/// Type represents the type of a member, which can be Range, Text, Float, Bool, Enum or Complex.
+/// Type represents the type of a member, which can be Range, Text, Float, Bool, Enum or Datetime.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Type {
     /// Range represents a type that accepts an integer value within a specified range, defined by a minimum and maximum value.
@@ -20,8 +20,40 @@ pub enum Type {
     /// Enum represents a type that accepts a string value from a predefined list of options, which can be used for categorical data such as modes, colors or levels.
     Enum(EnumValues),
 
-    /// Complex represents a type that accepts a complex value, which can be used for structured data such as JSON objects.
-    Complex,
+    /// Datetime represents a type that accepts an instant in time, which can be used for moments such as the next occurrence of a schedule.
+    Datetime,
+}
+
+/// The width the bus carries a range in.
+///
+/// The parser refuses a range no width here can hold, so the encoder only
+/// ever meets bounds it can carry. Keeping the choice in one place is what
+/// stops the declared type and the wire from drifting apart.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RangeWidth {
+    U8,
+    I8,
+    U32,
+    I32,
+}
+
+impl RangeWidth {
+    /// The narrowest width holding both bounds, or nothing if none does.
+    pub fn of(range: &RangeInclusive<i64>) -> Option<Self> {
+        let (min, max) = (*range.start(), *range.end());
+
+        if min >= 0 && max <= u8::MAX as i64 {
+            Some(RangeWidth::U8)
+        } else if min >= i8::MIN as i64 && max <= i8::MAX as i64 {
+            Some(RangeWidth::I8)
+        } else if min >= 0 && max <= u32::MAX as i64 {
+            Some(RangeWidth::U32)
+        } else if min >= i32::MIN as i64 && max <= i32::MAX as i64 {
+            Some(RangeWidth::I32)
+        } else {
+            None
+        }
+    }
 }
 
 impl Type {
@@ -120,7 +152,16 @@ impl str::FromStr for Type {
                     return Err(TypeParseError::new(input, TypeParseErrorReason::MinMax));
                 }
 
-                Ok(Type::Range(min..=max))
+                let range = min..=max;
+
+                if RangeWidth::of(&range).is_none() {
+                    return Err(TypeParseError::new(
+                        input,
+                        TypeParseErrorReason::NotRepresentable,
+                    ));
+                }
+
+                Ok(Type::Range(range))
             }
             "text" => {
                 if !args.is_empty() {
@@ -164,14 +205,14 @@ impl str::FromStr for Type {
 
                 Ok(Type::enum_of(values))
             }
-            "complex" => {
+            "datetime" => {
                 if !args.is_empty() {
                     return Err(TypeParseError::new(
                         input,
                         TypeParseErrorReason::UnexpectedArgs,
                     ));
                 }
-                Ok(Type::Complex)
+                Ok(Type::Datetime)
             }
             _ => Err(TypeParseError::new(
                 input,
@@ -189,7 +230,7 @@ impl fmt::Display for Type {
             Type::Float => write!(f, "float"),
             Type::Bool => write!(f, "bool"),
             Type::Enum(list) => write!(f, "enum{{{}}}", list.join(",")),
-            Type::Complex => write!(f, "complex"),
+            Type::Datetime => write!(f, "datetime"),
         }
     }
 }
@@ -228,6 +269,7 @@ pub enum TypeParseErrorReason {
     UnknownType,
     BadValue(ParseIntError),
     MinMax,
+    NotRepresentable,
 }
 
 impl TypeParseError {
@@ -262,6 +304,13 @@ impl fmt::Display for TypeParseError {
             }
             TypeParseErrorReason::UnknownType => {
                 write!(fmt, "Invalid type '{}' (unknown type)", self.input)
+            }
+            TypeParseErrorReason::NotRepresentable => {
+                write!(
+                    fmt,
+                    "Invalid type '{}' (bounds too big for the bus, which carries a range as u8, i8, u32 or i32)",
+                    self.input
+                )
             }
         }
     }
@@ -331,7 +380,20 @@ mod tests {
     }
 
     #[test]
-    fn test_parse_complex() {
-        test_parse_type("complex");
+    fn test_parse_datetime() {
+        test_parse_type("datetime");
+    }
+
+    /// A range the bus cannot carry is refused where it is written, rather
+    /// than panicking in the encoder the first time a value goes out.
+    #[test]
+    fn a_range_wider_than_the_bus_can_carry_is_refused() {
+        assert!(Type::from_str("range[0;16777215]").is_ok());
+        assert!(Type::from_str("range[-2147483648;2147483647]").is_ok());
+        assert!(Type::from_str("range[0;4294967295]").is_ok());
+
+        assert!(Type::from_str("range[0;4294967296]").is_err());
+        assert!(Type::from_str("range[-2147483649;0]").is_err());
+        assert!(Type::from_str("range[0;9999999999]").is_err());
     }
 }

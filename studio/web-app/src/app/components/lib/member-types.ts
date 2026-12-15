@@ -1,5 +1,5 @@
 export interface Type {
-  typeId: 'range' | 'text' | 'float' | 'bool' | 'enum' | 'complex';
+  typeId: 'range' | 'text' | 'float' | 'bool' | 'enum' | 'datetime';
 }
 
 export interface Range extends Type {
@@ -44,8 +44,8 @@ export function parseType(value: string): Type {
       return enumType;
     }
 
-    case 'complex':
-      return { typeId: 'complex' };
+    case 'datetime':
+      return { typeId: 'datetime' };
 
     default:
       throw new Error(`Unknown type: '${type}'`);

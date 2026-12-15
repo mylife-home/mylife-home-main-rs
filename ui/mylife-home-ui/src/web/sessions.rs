@@ -436,7 +436,8 @@ impl Session {
             Value::Float(value) => serde_json::Value::from(*value),
             Value::Bool(value) => serde_json::Value::from(*value),
             Value::Enum(value) => serde_json::Value::from(value.as_str()),
-            Value::Complex => panic!("complet not supported"),
+            // Milliseconds since the epoch: what a browser reads as a date.
+            Value::Datetime(value) => serde_json::Value::from(value.timestamp_millis()),
         }
     }
 

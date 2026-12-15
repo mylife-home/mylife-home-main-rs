@@ -76,12 +76,13 @@ const TestValueEditor: FunctionComponent<TestValueEditorProps> = ({ className, v
       );
     }
 
-    case 'complex':
+    case 'datetime':
       return (
         <TextField
           className={className}
-          value={formatComplex(value)}
-          onChange={(e) => onChange(parseComplex(e.target.value))}
+          value={formatDatetime(value)}
+          onChange={(e) => onChange(parseDatetime(e.target.value))}
+          type="datetime-local"
         />
       );
 
@@ -116,15 +117,19 @@ function parseNumber(value: string, type: 'float' | 'int') {
   return isNaN(number) ? null : number;
 }
 
-function formatComplex(value: any) {
-  return value === null ? '' : JSON.stringify(value);
+// A datetime travels as milliseconds since the epoch, which is what a
+// browser reads as a date. The input itself works in local time.
+function formatDatetime(value: number) {
+  if (value === null || value === undefined) {
+    return '';
+  }
+
+  const date = new Date(value);
+  const pad = (part: number) => part.toString().padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-function parseComplex(value: string) {
-  try {
-    return JSON.parse(value);
-  } catch(err) {
-    console.log('Error parsing JSON', err);
-    return null;
-  }
+function parseDatetime(value: string) {
+  const timestamp = new Date(value).getTime();
+  return isNaN(timestamp) ? null : timestamp;
 }

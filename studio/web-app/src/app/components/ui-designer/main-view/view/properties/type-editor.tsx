@@ -65,7 +65,7 @@ const TypeEditor: FunctionComponent<TypeEditorProps> = ({ valueType, ...itemProp
       return <EnumEditor options={enumType.values} {...itemProps} />;
     }
 
-    //case 'complex':
+    // 'datetime' has no editor here, so it lands in the default branch.
     default:
       return <Unhandled reason={`Non supporté : ${type.typeId}`} />;
   }

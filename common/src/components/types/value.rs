@@ -1,5 +1,7 @@
 use std::fmt;
 
+use chrono::{DateTime, Local, TimeZone, Utc};
+
 use crate::components::metadata;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -9,7 +11,7 @@ pub enum Value {
     Float(f64),
     Bool(bool),
     Enum(String),
-    Complex, // unsupported for now
+    Datetime(DateTime<Utc>),
 }
 
 impl Value {
@@ -58,6 +60,15 @@ impl Value {
         }
     }
 
+    /// If the value is a Datetime, return its instant. Otherwise, return None.
+    pub fn as_datetime(&self) -> Option<DateTime<Utc>> {
+        if let Value::Datetime(value) = self {
+            Some(*value)
+        } else {
+            None
+        }
+    }
+
     /// Indicate if the value is valid for the type
     pub fn is_valid(&self, ty: &metadata::Type) -> bool {
         match ty {
@@ -81,7 +92,7 @@ impl Value {
                 }
             }
 
-            metadata::Type::Complex => false,
+            metadata::Type::Datetime => self.as_datetime().is_some(),
         }
     }
 }
@@ -169,6 +180,17 @@ impl TypedFrom<f64> for Value {
         }
 
         panic!("Cannot convert from f64 to Value of type {:?}", ty);
+    }
+}
+
+/// Any zone may be handed in; the bus carries the instant, not the zone.
+impl<Tz: TimeZone> TypedFrom<DateTime<Tz>> for Value {
+    fn typed_from(value: DateTime<Tz>, ty: &metadata::Type) -> Self {
+        if let metadata::Type::Datetime = ty {
+            return Value::Datetime(value.with_timezone(&Utc));
+        }
+
+        panic!("Cannot convert from DateTime to Value of type {:?}", ty);
     }
 }
 
@@ -281,6 +303,38 @@ impl TypedTryFrom<Value> for bool {
                 value,
             }))
         }
+    }
+}
+
+impl TypedTryFrom<Value> for DateTime<Utc> {
+    type Error = ValueConversionError;
+
+    fn typed_try_from(value: Value, ty: &metadata::Type) -> Result<Self, Self::Error> {
+        if let metadata::Type::Datetime = ty {
+        } else {
+            return Err(ValueConversionError::TypeMismatch(TypeMismatchData {
+                native_type: "DateTime<Utc>",
+                ty: ty.clone(),
+            }));
+        }
+
+        if let Value::Datetime(value) = value {
+            Ok(value)
+        } else {
+            Err(ValueConversionError::ValueMismatch(ValueMismatchData {
+                native_type: "DateTime<Utc>",
+                ty: ty.clone(),
+                value,
+            }))
+        }
+    }
+}
+
+impl TypedTryFrom<Value> for DateTime<Local> {
+    type Error = ValueConversionError;
+
+    fn typed_try_from(value: Value, ty: &metadata::Type) -> Result<Self, Self::Error> {
+        DateTime::<Utc>::typed_try_from(value, ty).map(|value| value.with_timezone(&Local))
     }
 }
 

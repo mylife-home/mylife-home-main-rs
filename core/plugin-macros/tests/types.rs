@@ -1,5 +1,7 @@
 use std::{convert::Infallible, sync::Arc};
 
+use chrono::{DateTime, Utc};
+
 use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{
     MylifePlugin, MylifePluginHooks, State, WakeHandle,
@@ -44,7 +46,13 @@ struct TestPlugin {
         r#type = "enum{one,two,three}"
     )]
     state_enum: State<String>,
-    // Complex: not implemented
+
+    #[mylife_state(
+        name = "stateDatetime",
+        description = "state description",
+        r#type = "datetime"
+    )]
+    state_datetime: State<DateTime<Utc>>,
 }
 
 impl MylifePluginHooks for TestPlugin {
@@ -67,6 +75,13 @@ impl TestPlugin {
         r#type = "enum{one,two,three}"
     )]
     fn action_enum(&mut self, _arg: String) {}
+
+    #[mylife_action(
+        name = "actionDatetime",
+        description = "action description",
+        r#type = "datetime"
+    )]
+    fn action_datetime(&mut self, _arg: DateTime<Utc>) {}
 }
 
 #[test]
@@ -89,11 +104,13 @@ fn test_typing() {
         Some("state description"),
         Type::enum_of(["one", "two", "three"]),
     );
+    expected.add_state("stateDatetime", Some("state description"), Type::Datetime);
     expected.add_action(
         "actionEnum",
         Some("action description"),
         Type::enum_of(["one", "two", "three"]),
     );
+    expected.add_action("actionDatetime", Some("action description"), Type::Datetime);
 
     assert_eq!(TestMetadata::from_metadata(meta), expected);
 }

@@ -74,7 +74,7 @@ impl ToTokens for Type {
                 let values = values.iter();
                 quote! { core_plugin_runtime::metadata::Type::enum_of([#(#values),*]) }
             }
-            metadata::Type::Complex => quote! { core_plugin_runtime::metadata::Type::Complex },
+            metadata::Type::Datetime => quote! { core_plugin_runtime::metadata::Type::Datetime },
         };
 
         tokens.append_all(generated);

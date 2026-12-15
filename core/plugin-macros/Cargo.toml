@@ -20,5 +20,6 @@ proc-macro-error = { workspace = true }
 toml = { workspace = true }
 
 [dev-dependencies]
+chrono = { workspace = true }
 inventory = { workspace = true }
 lazy_static = { workspace = true }

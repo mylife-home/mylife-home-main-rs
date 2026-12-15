@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 
+use chrono::DateTime;
 use common::{
     components::{
         metadata::{self, ConfigType, MemberType, PluginMetadata, Type},
@@ -319,7 +320,7 @@ impl OnlineComponents {
                 .map(serde_json::Value::Number)
                 .unwrap_or(serde_json::Value::Null),
             Value::Bool(value) => (*value).into(),
-            Value::Complex => serde_json::Value::Null,
+            Value::Datetime(value) => value.timestamp_millis().into(),
         }
     }
 
@@ -335,6 +336,11 @@ impl OnlineComponents {
                 values.contains(&value).then_some(Value::Enum(value))
             }
             (serde_json::Value::Bool(value), Type::Bool) => Some(Value::Bool(value)),
+            // The web app sends an instant as milliseconds since the epoch.
+            (serde_json::Value::Number(value), Type::Datetime) => value
+                .as_i64()
+                .and_then(DateTime::from_timestamp_millis)
+                .map(Value::Datetime),
             _ => None,
         }
     }

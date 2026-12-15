@@ -43,8 +43,8 @@ const ExecuteComponentAction: FunctionComponent<{ componentId: string; action: s
     case 'text':
       return <TextEditor uniqueId={uniqueId} type={type} onExecute={execute} />;
 
-    case 'complex':
-      return <ComplexEditor uniqueId={uniqueId} type={type} onExecute={execute} />;
+    case 'datetime':
+      return <DatetimeEditor uniqueId={uniqueId} type={type} onExecute={execute} />;
 
     case 'enum':
       return <EnumEditor uniqueId={uniqueId} type={type} onExecute={execute} />;
@@ -161,28 +161,27 @@ const TextEditor: FunctionComponent<EditorProps> = ({ uniqueId, onExecute }) => 
   );
 };
 
-const ComplexEditor: FunctionComponent<EditorProps> = ({ uniqueId, onExecute }) => {
+// The input works in local time; the action carries milliseconds since the epoch.
+const DatetimeEditor: FunctionComponent<EditorProps> = ({ uniqueId, onExecute }) => {
   const onError = useReportError();
   const [value, setValue] = useState('');
   useEffect(() => setValue(''), [uniqueId]);
 
   const execute = () => {
-    let complexValue: any;
-    try {
-      complexValue = JSON.parse(value);
-    } catch (err) {
-      err.message = 'Valeur complexe invalide : ' + err.message; 
-      onError(err);
+    const timestamp = new Date(value).getTime();
+
+    if (isNaN(timestamp)) {
+      onError(new Error('Date invalide.'));
       return;
     }
 
-    onExecute(complexValue);
+    onExecute(timestamp);
   };
 
   const classes = useStyles();
   return (
     <div className={classes.container}>
-      <TextField className={classes.editor} value={value} onChange={(e) => setValue(e.target.value)} type="text" />
+      <TextField className={classes.editor} value={value} onChange={(e) => setValue(e.target.value)} type="datetime-local" />
       <ExecuteButton onClick={execute} />
     </div>
   );

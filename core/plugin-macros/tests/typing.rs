@@ -1,5 +1,7 @@
 use std::convert::Infallible;
 
+use chrono::{DateTime, Utc};
+
 use core_plugin_macros::MylifePlugin;
 use core_plugin_runtime::{
     MylifePlugin, MylifePluginHooks, State, WakeHandle,
@@ -40,8 +42,8 @@ struct TestPlugin {
     #[mylife_state(name = "stateBool", description = "state description")]
     state_bool: State<bool>,
     // Enum: cannot infer
-
-    // Complex: not implemented
+    #[mylife_state(name = "stateDatetime", description = "state description")]
+    state_datetime: State<DateTime<Utc>>,
 }
 
 impl MylifePluginHooks for TestPlugin {
@@ -82,6 +84,7 @@ fn test_typing() {
     expected.add_state("stateText", Some("state description"), Type::Text);
     expected.add_state("stateFloat", Some("state description"), Type::Float);
     expected.add_state("stateBool", Some("state description"), Type::Bool);
+    expected.add_state("stateDatetime", Some("state description"), Type::Datetime);
 
     assert_eq!(TestMetadata::from_metadata(meta), expected);
 }

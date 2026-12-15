@@ -46,7 +46,11 @@ pub fn get_type(
                     abort_call_site!("Expected at least 2 values in enum, got '{:?}'", vec);
                 }
             }
-            metadata::Type::Complex => abort_call_site!("Complex value not supported for now"),
+            metadata::Type::Datetime => {
+                if native_type_name != "DateTime" {
+                    abort_call_site!("Expected DateTime, got '{}'", native_type_name);
+                }
+            }
         }
 
         provided_type.clone()
@@ -55,6 +59,7 @@ pub fn get_type(
             "f64" => metadata::Type::Float,
             "bool" => metadata::Type::Bool,
             "String" => metadata::Type::Text, // If only String default to Text (drop Enum)
+            "DateTime" => metadata::Type::Datetime,
             unsupported => {
                 abort_call_site!("Unable to deduce type with native type '{}'", unsupported)
             }
@@ -64,11 +69,14 @@ pub fn get_type(
     }
 }
 
+/// The last segment of the written type, with any generic arguments dropped,
+/// so that `DateTime<Utc>` and `chrono::DateTime<Local>` both read `DateTime`.
+/// The zone is the plugin's business; the bus carries the instant.
 fn get_native_type_name(native_type: &syn::Type) -> String {
     if let syn::Type::Path(path) = native_type
-        && let Some(ident) = path.path.get_ident()
+        && let Some(segment) = path.path.segments.last()
     {
-        return ident.to_string();
+        return segment.ident.to_string();
     }
 
     abort_call_site!("Invalid type '{:?}'", native_type);
