@@ -36,8 +36,8 @@ pub struct Scheduler {
     #[mylife_state(description = "Description du planning dans un format lisible pour un humain")]
     schedule: State<String>,
 
-    #[mylife_state(description = "Timestamp JS avant le prochain déclenchement")]
-    next_date: State<f64>,
+    #[mylife_state(description = "Date du prochain déclenchement")]
+    next_date: State<DateTime<Local>>,
 
     waker: WakeHandle,
     pending: Pending,
@@ -77,7 +77,7 @@ impl MylifePluginHooks for Scheduler {
 
         self.enabled.set(true);
         self.schedule.set(cron.describe());
-        self.next_date.set(timestamp(next));
+        self.next_date.set(next);
 
         self.job = Some(tokio::spawn(run(
             cron,
@@ -93,7 +93,7 @@ impl MylifePluginHooks for Scheduler {
         let Reported { ticks, next_date } = self.pending.take();
 
         if let Some(next_date) = next_date {
-            self.next_date.set(timestamp(next_date));
+            self.next_date.set(next_date);
         }
 
         for _ in 0..ticks {
@@ -174,16 +174,11 @@ async fn run(cron: Cron, first: DateTime<Local>, pending: Pending, waker: WakeHa
     }
 }
 
-/// The milliseconds since the epoch a browser reads as a date.
-fn timestamp(date: DateTime<Local>) -> f64 {
-    date.timestamp_millis() as f64
-}
-
 #[cfg(test)]
 mod tests {
     use std::time::Duration;
 
-    use chrono::{Local, TimeZone};
+    use chrono::Utc;
     use core_component_host::testing::TestEnv;
     use core_plugin_runtime::runtime::Value;
 
@@ -199,8 +194,8 @@ mod tests {
     /// the waits below are far longer than the pattern suggests.
     const EVERY_SECOND: &str = "* * * * * *";
 
-    fn next_date(value: Value) -> f64 {
-        value.as_float().expect("nextDate is a float")
+    fn next_date(value: Value) -> DateTime<Utc> {
+        value.as_datetime().expect("nextDate is a datetime")
     }
 
     #[tokio::test(start_paused = true)]
@@ -220,7 +215,7 @@ mod tests {
         assert!(schedule.contains("07:00"), "{schedule}");
 
         let due = next_date(component.state("nextDate").await);
-        assert!(due > Local::now().timestamp_millis() as f64, "{due}");
+        assert!(due > Utc::now(), "{due}");
 
         component.terminate().await;
         env.terminate().await;
@@ -245,7 +240,11 @@ mod tests {
             .await;
 
         let second = next_date(component.state("nextDate").await);
-        assert_eq!(second - first, 1000.0, "{first} then {second}");
+        assert_eq!(
+            second - first,
+            chrono::TimeDelta::seconds(1),
+            "{first} then {second}"
+        );
 
         component.terminate().await;
         env.terminate().await;
@@ -308,12 +307,5 @@ mod tests {
         );
 
         env.terminate().await;
-    }
-
-    #[test]
-    fn a_date_becomes_the_timestamp_a_browser_reads() {
-        let date = Local.timestamp_millis_opt(1_764_000_000_000).unwrap();
-
-        assert_eq!(timestamp(date), 1_764_000_000_000.0);
     }
 }
