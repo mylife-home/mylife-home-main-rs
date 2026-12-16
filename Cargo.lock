@@ -503,6 +503,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "core-plugins-logic-sun"
+version = "1.0.0"
+dependencies = [
+ "chrono",
+ "core-component-host",
+ "core-plugin-macros",
+ "core-plugin-runtime",
+ "inventory",
+ "lazy_static",
+ "solar-positioning",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "core-plugins-logic-timers"
 version = "1.0.1"
 dependencies = [
@@ -1619,6 +1635,7 @@ dependencies = [
  "core-plugins-logic-clim",
  "core-plugins-logic-colors",
  "core-plugins-logic-selectors",
+ "core-plugins-logic-sun",
  "core-plugins-logic-timers",
  "core-plugins-ui-base",
  "futures",
@@ -2468,6 +2485,12 @@ dependencies = [
  "libc",
  "windows-sys 0.61.2",
 ]
+
+[[package]]
+name = "solar-positioning"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "595a21771fd3b30fdbfab716fe06c2854e3ba382216d879e2f9f3a4adde03210"
 
 [[package]]
 name = "stable_deref_trait"

@@ -12,6 +12,7 @@ members = [
   "core/plugins/logic-clim",
   "core/plugins/logic-colors",
   "core/plugins/logic-selectors",
+  "core/plugins/logic-sun",
   "core/plugins/logic-timers",
   "core/plugins/ui-base",
   "studio/mylife-home-studio",
@@ -60,6 +61,9 @@ rustls = { version = "0.23.47", default-features = false }
 serde = "1.0.228"
 serde_json = "1.0.150"
 serde_with = "3.21.0"
+# Defaults off: they bring jiff for its time types, while the tree is on
+# chrono. The numeric Julian day API needs only std.
+solar-positioning = { version = "0.8.0", default-features = false }
 syn = "2.0"
 thiserror = "2.0.18"
 tokio = "1.44.1"
