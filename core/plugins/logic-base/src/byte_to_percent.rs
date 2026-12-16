@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Convertit un octet (0 à 255) en pourcentage",
+    usage = "logic"
+)]
 pub struct ByteToPercent {
     #[mylife_state(r#type = "range[0;100]")]
     value: State<i64>,

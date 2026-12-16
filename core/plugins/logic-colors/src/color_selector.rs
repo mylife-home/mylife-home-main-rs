@@ -6,7 +6,10 @@ use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 const COLOR_MAX: i64 = 16777215;
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Choisit une couleur RGB parmi 10 configurées",
+    usage = "logic"
+)]
 pub struct ColorSelector {
     #[mylife_config]
     color0: i64,

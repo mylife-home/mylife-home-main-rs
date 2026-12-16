@@ -6,7 +6,10 @@ use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 const HUE_MAX: i64 = 255;
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Choisit une teinte parmi 10 configurées, ou le blanc",
+    usage = "logic"
+)]
 pub struct HueSelector {
     #[mylife_config]
     hue0: i64,

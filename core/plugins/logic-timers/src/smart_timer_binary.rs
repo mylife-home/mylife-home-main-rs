@@ -4,7 +4,10 @@ use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 use crate::engine::{Effect, ProgramError, SmartTimer};
 
 #[derive(MylifePlugin, Debug)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Exécute un programme temporisé sur des sorties booléennes",
+    usage = "logic"
+)]
 pub struct SmartTimerBinary {
     #[mylife_config(
         name = "initProgram",

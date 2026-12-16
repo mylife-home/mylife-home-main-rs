@@ -14,7 +14,10 @@ pub struct UnknownMode {
 }
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Vrai quand le mode de climatisation reçu est celui configuré",
+    usage = "logic"
+)]
 pub struct ModeToBool {
     #[mylife_config(
         name = "trueValue",

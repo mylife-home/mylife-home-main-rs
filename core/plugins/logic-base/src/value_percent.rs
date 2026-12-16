@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Mémorise un pourcentage, avec des actions on, off et bascule autour d'un seuil",
+    usage = "logic"
+)]
 pub struct ValuePercent {
     #[mylife_config(
         name = "toggleThreshold",

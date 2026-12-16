@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Convertit une consigne de température entière en décimal",
+    usage = "logic"
+)]
 pub struct TemperatureToFloat {
     #[mylife_state]
     value: State<f64>,

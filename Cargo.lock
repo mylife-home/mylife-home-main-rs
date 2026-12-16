@@ -420,7 +420,7 @@ dependencies = [
 
 [[package]]
 name = "core-plugins-driver-klf200"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "core-component-host",
  "core-plugin-macros",
@@ -451,7 +451,7 @@ dependencies = [
 
 [[package]]
 name = "core-plugins-logic-base"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "core-component-host",
  "core-plugin-macros",
@@ -464,7 +464,7 @@ dependencies = [
 
 [[package]]
 name = "core-plugins-logic-clim"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "core-component-host",
  "core-plugin-macros",
@@ -478,7 +478,7 @@ dependencies = [
 
 [[package]]
 name = "core-plugins-logic-colors"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "core-component-host",
  "core-plugin-macros",
@@ -491,7 +491,7 @@ dependencies = [
 
 [[package]]
 name = "core-plugins-logic-selectors"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "core-component-host",
  "core-plugin-macros",
@@ -520,7 +520,7 @@ dependencies = [
 
 [[package]]
 name = "core-plugins-logic-timers"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "chrono",
  "core-component-host",
@@ -536,7 +536,7 @@ dependencies = [
 
 [[package]]
 name = "core-plugins-ui-base"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "chrono",
  "core-component-host",

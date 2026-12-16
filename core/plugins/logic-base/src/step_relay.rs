@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Télérupteur : chaque impulsion inverse l'état, on et off le forcent",
+    usage = "logic"
+)]
 pub struct StepRelay {
     #[mylife_state]
     value: State<bool>,

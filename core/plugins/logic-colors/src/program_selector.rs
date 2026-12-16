@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Choisit un programme parmi 10 configurés",
+    usage = "logic"
+)]
 pub struct ProgramSelector {
     #[mylife_config]
     program0: String,

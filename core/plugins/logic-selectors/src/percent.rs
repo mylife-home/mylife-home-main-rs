@@ -7,7 +7,10 @@ use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 const IDLE: i64 = -1;
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Impulsion d'un pourcentage choisi parmi 10 configurés, ou décalé d'un pas par up et down",
+    usage = "logic"
+)]
 pub struct Percent {
     #[mylife_config]
     value0: i64,

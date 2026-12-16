@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Convertit un décimal en pourcentage entre min et max, -1 en l'absence de valeur",
+    usage = "logic"
+)]
 pub struct FloatToNullablePercent {
     #[mylife_config(description = "Valeur d'entrée pour laquelle la sortie sera à 0%")]
     min: f64,

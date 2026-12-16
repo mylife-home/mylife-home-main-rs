@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "ui")]
+#[mylife_plugin(
+    description = "Pourcentage exposé à l'interface utilisateur, -1 pour aucune valeur",
+    usage = "ui"
+)]
 pub struct UiStateNullablePercent {
     #[mylife_state(r#type = "range[-1;100]")]
     value: State<i64>,

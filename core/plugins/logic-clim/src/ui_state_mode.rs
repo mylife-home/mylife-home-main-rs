@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "ui")]
+#[mylife_plugin(
+    description = "Mode de climatisation exposé à l'interface utilisateur",
+    usage = "ui"
+)]
 pub struct UiStateMode {
     #[mylife_state(r#type = "enum{cool,dry,fan-only,heat,heat-cool,off}")]
     value: State<String>,

@@ -14,7 +14,10 @@ pub struct UnknownFanMode {
 }
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Mode de ventilation constant, fixé par la configuration",
+    usage = "logic"
+)]
 pub struct ConstantFanMode {
     #[mylife_config(
         name = "value",

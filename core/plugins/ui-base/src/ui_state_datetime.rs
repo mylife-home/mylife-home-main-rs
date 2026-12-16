@@ -5,7 +5,7 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "ui")]
+#[mylife_plugin(description = "Date exposée à l'interface utilisateur", usage = "ui")]
 pub struct UiStateDatetime {
     #[mylife_state]
     value: State<DateTime<Utc>>,

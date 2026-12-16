@@ -11,7 +11,11 @@ use crate::engine::{self, Command, Store, Subscription, stores};
 /// Named `KlfBox` rather than `Box`, which is a reserved word and would
 /// shadow the standard one. The published name is unchanged.
 #[derive(MylifePlugin, Debug)]
-#[mylife_plugin(name = "box", usage = "actuator")]
+#[mylife_plugin(
+    name = "box",
+    description = "Connexion à une box Velux KLF 200",
+    usage = "actuator"
+)]
 pub struct KlfBox {
     #[mylife_config(
         description = "Identifiant pour que les composants soient mises à jour à partir de cette box KLF200"

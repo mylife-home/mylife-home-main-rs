@@ -7,7 +7,10 @@ use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 const HUE_ORIGIN: f64 = 240.0;
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Convertit teinte, luminosité et blanc en composantes rouge, vert et bleu",
+    usage = "logic"
+)]
 pub struct HueToRgb {
     #[mylife_state(r#type = "range[0;100]")]
     red: State<i64>,

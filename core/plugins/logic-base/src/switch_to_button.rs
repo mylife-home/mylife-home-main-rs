@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Transforme un interrupteur en bouton : une impulsion à chaque changement de position",
+    usage = "logic"
+)]
 pub struct SwitchToButton {
     switch_: bool,
 

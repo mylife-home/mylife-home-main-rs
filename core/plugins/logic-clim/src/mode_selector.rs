@@ -6,7 +6,10 @@ use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 const TEMPERATURE_MIN: i64 = 17;
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Choisit le mode de climatisation : arrêt si inactif, froid au-dessus du seuil de température, chaud en dessous",
+    usage = "logic"
+)]
 pub struct ModeSelector {
     #[mylife_config]
     temperature_threshold: i64,

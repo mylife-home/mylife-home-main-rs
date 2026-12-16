@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Mémorise un pourcentage, -1 pour aucune valeur",
+    usage = "logic"
+)]
 pub struct ValueNullablePercent {
     #[mylife_state(r#type = "range[-1;100]")]
     value: State<i64>,

@@ -7,7 +7,10 @@ const TEMPERATURE_MIN: i64 = 17;
 const TEMPERATURE_MAX: i64 = 30;
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Consigne de température de 17 à 30 °C, réglée par les actions up et down",
+    usage = "logic"
+)]
 pub struct TemperatureSelector {
     #[mylife_config]
     initial: i64,

@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Vrai quand le pourcentage atteint le seuil configuré",
+    usage = "logic"
+)]
 pub struct PercentToBinary {
     #[mylife_config]
     threshold: i64,

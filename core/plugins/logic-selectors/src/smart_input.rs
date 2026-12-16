@@ -6,7 +6,10 @@ use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 use crate::engine::InputManager;
 
 #[derive(MylifePlugin, Debug)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Reconnaît des séquences d'appuis courts et longs sur un bouton, une sortie par séquence",
+    usage = "logic"
+)]
 pub struct SmartInput {
     #[mylife_config(description = "Séquence pour déclencher l'action. Ex: \"l ss\" ou \"l|ss\"")]
     triggers0: String,

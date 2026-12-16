@@ -20,7 +20,10 @@ pub struct BadSchedule {
 }
 
 #[derive(MylifePlugin, Debug)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Impulsion selon une planification cron",
+    usage = "logic"
+)]
 pub struct Scheduler {
     #[mylife_config(
         description = "Definition cron du scheduler - https://crontab.guru/ - https://en.wikipedia.org/wiki/Cron"

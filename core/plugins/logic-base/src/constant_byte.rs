@@ -4,7 +4,10 @@ use core_plugin_macros::{MylifePlugin, mylife_actions};
 use core_plugin_runtime::{MylifePluginHooks, State, WakeHandle};
 
 #[derive(MylifePlugin, Debug, Default)]
-#[mylife_plugin(usage = "logic")]
+#[mylife_plugin(
+    description = "Octet constant (0 à 255), fixé par la configuration",
+    usage = "logic"
+)]
 pub struct ConstantByte {
     #[mylife_config(name = "value")]
     config_value: i64,
