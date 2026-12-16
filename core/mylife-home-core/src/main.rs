@@ -13,6 +13,7 @@ mod modules_include {
     #![allow(unused_imports)]
     use core_plugins_driver_absoluta::*;
     use core_plugins_driver_klf200::*;
+    use core_plugins_driver_meteo::*;
     use core_plugins_driver_notifications::*;
     use core_plugins_logic_base::*;
     use core_plugins_logic_clim::*;

@@ -1,6 +1,6 @@
 [package]
 name = "mylife-home-core"
-version = "3.0.7"
+version = "3.0.8"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -20,6 +20,7 @@ kameo_actors = { workspace = true }
 core-plugin-runtime = { path = "../plugin-runtime" }
 core-plugins-driver-absoluta = { path = "../plugins/driver-absoluta" }
 core-plugins-driver-klf200 = { path = "../plugins/driver-klf200" }
+core-plugins-driver-meteo = { path = "../plugins/driver-meteo" }
 core-plugins-driver-notifications = { path = "../plugins/driver-notifications" }
 core-plugins-logic-base = { path = "../plugins/logic-base" }
 core-plugins-logic-clim = { path = "../plugins/logic-clim" }

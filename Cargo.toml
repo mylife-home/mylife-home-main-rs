@@ -7,6 +7,7 @@ members = [
   "core/plugin-macros",
   "core/plugins/driver-absoluta",
   "core/plugins/driver-klf200",
+  "core/plugins/driver-meteo",
   "core/plugins/driver-notifications",
   "core/plugins/logic-base",
   "core/plugins/logic-clim",

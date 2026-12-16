@@ -1,0 +1,24 @@
+[package]
+name = "core-plugins-driver-meteo"
+version = "1.0.0"
+edition = "2024"
+
+[package.metadata.mylife-home]
+module = "driver-meteo"
+
+[dependencies]
+chrono = { workspace = true }
+core-plugin-macros = { path = "../../plugin-macros" }
+core-plugin-runtime = { path = "../../plugin-runtime" }
+inventory = { workspace = true }
+lazy_static = { workspace = true }
+reqwest = { workspace = true, features = ["rustls-tls-webpki-roots"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["rt", "time"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+core-component-host = { path = "../../component-host", features = ["testing"] }
+tokio = { workspace = true, features = ["macros", "rt", "test-util"] }
