@@ -37,7 +37,11 @@ docker-publish: docker-build
 docker-build:
 	docker build --pull -t "$(DOCKER_IMAGE_TAG)" -t "$(DOCKER_IMAGE_LATEST_TAG)" -f Dockerfile ..
 
+# BUS_SERVER (host:port) and DATA_PATH (folder holding ui-projects and core-projects)
+# come from the environment or the command line.
 docker-run:
-	docker run -e BUS_SERVER=rpi-dev-home-main:1883 -p 8002:80 -v mylife-home-studio-data:/data -ti --rm --name mylife-home-studio vincenttr/mylife-home-studio
+	@test -n "$(BUS_SERVER)" || { echo "BUS_SERVER is required, for example BUS_SERVER=host:1883"; exit 1; }
+	@test -n "$(DATA_PATH)" || { echo "DATA_PATH is required, for example DATA_PATH=../../studio-data"; exit 1; }
+	docker run --pull always --user "$$(id -u):$$(id -g)" -e BUS_SERVER="$(BUS_SERVER)" -p 8002:80 -v "$(abspath $(DATA_PATH))":/data -ti --rm --name mylife-home-studio "$(DOCKER_IMAGE_LATEST_TAG)"
 
 include $(dir $(lastword $(MAKEFILE_LIST)))../rust.mk
