@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import clsx from 'clsx';
 import { makeStyles, fade } from '@material-ui/core/styles';
 import orange from '@material-ui/core/colors/orange';
@@ -14,6 +14,7 @@ import Tooltip from '@material-ui/core/Tooltip';
 import ExpandLess from '@material-ui/icons/ExpandLess';
 import ExpandMore from '@material-ui/icons/ExpandMore';
 
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { ComponentIcon } from '../../lib/icons';
 import { useTabSelector } from '../../lib/use-tab-selector';
 import { useTabPanelId } from '../../lib/tab-panel';
@@ -243,7 +244,7 @@ const DragButton: FunctionComponent<{ definition: ComponentDefinition }> = ({ de
 function useCreate(definition: ComponentDefinition) {
   const tabId = useTabPanelId();
   const templateId = useSelector((state: AppState) => getActiveTemplateId(state, tabId));
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const makeNewId = useMakeNewId(!!templateId);
   const selectComponent = useSelectComponent();
   const fireAsync = useFireAsync();

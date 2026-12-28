@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useCallback, useMemo } from 'react';
 import { makeStyles } from '@material-ui/core/styles';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import Tooltip from '@material-ui/core/Tooltip';
 import IconButton from '@material-ui/core/IconButton';
 import AddIcon from '@material-ui/icons/Add';
@@ -8,6 +8,7 @@ import EditIcon from '@material-ui/icons/Edit';
 import FileCopyIcon from '@material-ui/icons/FileCopy';
 import DeleteIcon from '@material-ui/icons/Delete';
 
+import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import DeleteButton from '../../../lib/delete-button';
 import { useTabPanelId } from '../../../lib/tab-panel';
 import { useTabSelector } from '../../../lib/use-tab-selector';
@@ -117,7 +118,7 @@ export const WindowActions: FunctionComponent<{ id: string }> = ({ id }) => {
 
 function useWindowsConnect() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   return {
     newWindow: useCallback(
@@ -134,7 +135,7 @@ function useWindowConnect(id: string) {
   const getWindowUsage = useMemo(() => makeGetWindowUsage(), []);
   const window = useSelector((state: AppState) => getWindow(state, id));
   const usage = useSelector((state: AppState) => getWindowUsage(state, tabId, id));
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const callbacks = useMemo(
     () => ({

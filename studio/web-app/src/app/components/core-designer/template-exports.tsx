@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useCallback, useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 import IconButton from '@material-ui/core/IconButton';
 import Autocomplete from '@material-ui/lab/Autocomplete';
@@ -10,6 +10,7 @@ import Tooltip from '@material-ui/core/Tooltip';
 import SvgIcon from '@material-ui/core/SvgIcon';
 import AddIcon from '@material-ui/icons/Add';
 
+import { useAppDispatch } from '../lib/use-app-dispatch';
 import { StateIcon, ActionIcon } from '../lib/icons';
 import { Group, Item } from '../lib/properties-layout';
 import { useTabSelector } from '../lib/use-tab-selector';
@@ -148,7 +149,7 @@ const NewItem: FunctionComponent<{ existingIds: string[]; propertyList: Property
   const [id, setId] = useState<string>('');
   const [property, setProperty] = useState<PropertyItem>(null);
   const { valid, reason } = useMemo(() => validateId(id, existingIds), [id, existingIds]);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const onNewClick = useCallback(() => {
     dispatch(setTemplateExport({ exportType, exportId: id, componentId: property.componentId, propertyName: property.propertyName }));

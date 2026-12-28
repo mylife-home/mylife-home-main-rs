@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useCallback, useMemo } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import clsx from 'clsx';
 import { makeStyles } from '@material-ui/core/styles';
 import FormControl from '@material-ui/core/FormControl';
@@ -8,6 +8,7 @@ import MenuItem from '@material-ui/core/MenuItem';
 import IconButton from '@material-ui/core/IconButton';
 import SettingsIcon from '@material-ui/icons/Settings';
 
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { useTabPanelId } from '../../lib/tab-panel';
 import { AppState } from '../../../store/types';
 import { activateView } from '../../../store/core-designer/actions';
@@ -69,7 +70,7 @@ export default TemplateSelector;
 
 function useConnect() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const templatesMap = useSelector(getTemplatesMap);
   const templateIds = useSelector((state: AppState) => getTemplateIds(state, tabId));

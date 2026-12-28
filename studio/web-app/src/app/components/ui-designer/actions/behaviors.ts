@@ -1,9 +1,8 @@
 import { useCallback } from 'react';
-import { useDispatch } from 'react-redux';
 
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { useTabPanelId } from '../../lib/tab-panel';
 import { useFireAsync } from '../../lib/use-error-handling';
-import { AsyncDispatch } from '../../../store/types';
 import { validateProject, refreshComponentsFromOnline, refreshComponentsFromProject, applyRefreshComponents, deployProject } from '../../../store/ui-designer/actions';
 import { RefreshData } from '../../../store/ui-designer/types';
 import { UiValidationError } from '../../../api/project-manager';
@@ -15,7 +14,7 @@ import { useShowBreakingOperationsDialog } from './breaking-operations-dialog';
 
 export function useProjectValidation() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch<AsyncDispatch<UiValidationError[]>>();
+  const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const showDialog = useShowValidationErrorsDialog();
   const { enqueueSnackbar } = useSnackbar();
@@ -34,7 +33,7 @@ export function useProjectValidation() {
 
 export function useRefreshComponentsFromOnline() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch<AsyncDispatch<RefreshData>>();
+  const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const executeRefresh = useExecuteRefresh();
 
@@ -48,7 +47,7 @@ export function useRefreshComponentsFromOnline() {
 
 export function useRefreshComponentsFromCoreProject() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch<AsyncDispatch<RefreshData>>();
+  const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const showProjectSelectionDialog = useProjectSelectionDialog();
   const executeRefresh = useExecuteRefresh();
@@ -68,7 +67,7 @@ export function useRefreshComponentsFromCoreProject() {
 
 function useExecuteRefresh() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const showBreakingOperations = useShowBreakingOperationsDialog();
   const { enqueueSnackbar } = useSnackbar();
 
@@ -88,7 +87,7 @@ function useExecuteRefresh() {
 
 export function useProjectDeploy() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch<AsyncDispatch<{ validationErrors?: UiValidationError[]; deployError?: string; }>>();
+  const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const showDialog = useShowValidationErrorsDialog();
   const { enqueueSnackbar } = useSnackbar();

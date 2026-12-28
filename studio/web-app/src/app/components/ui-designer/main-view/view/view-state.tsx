@@ -1,10 +1,11 @@
 import React, { FunctionComponent, createContext, useContext, useCallback, useMemo, useState, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 
+import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import { makeUniqueId } from '../../../lib/make-unique-id';
 import { useFireAsync } from '../../../lib/use-error-handling';
 import { useSnackbar } from '../../../dialogs/snackbar';
-import { AppState, AsyncDispatch } from '../../../../store/types';
+import { AppState } from '../../../../store/types';
 import { setWindowProperties, setTemplateProperties, newControl, newTemplateInstance, setControlProperties, cloneControl, clearControl, renameControl, clearTemplateInstance, renameTemplateInstance, cloneTemplateInstance, moveTemplateInstance, setTemplateInstanceTemplate, setTemplateInstanceBindings, clearTemplateExport, setTemplateExport, setTemplateBulkPatterns } from '../../../../store/ui-designer/actions';
 import { getControl, getView, getWindow, getTemplate, getControlsMap, getTemplateInstancesMap, getTemplateInstance } from '../../../../store/ui-designer/selectors';
 import { UiWindow, UiTemplate, UiControl, UiViewType, MemberType } from '../../../../store/ui-designer/types';
@@ -69,7 +70,7 @@ export function useGetExistingTemplateInstanceNames() {
 export function useViewState() {
   const { viewType, viewId, selection, setSelection } = useContext(Context);
   const view = useSelector((state: AppState) => getView(state, viewType, viewId));
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const resize = useCallback((size: { width: number; height: number; }) => {
     switch(viewType) {
@@ -89,7 +90,7 @@ export function useViewState() {
 export function useWindowState() {
   const { viewType, viewId, selection, setSelection } = useContext(Context);
   const window = useSelector((state: AppState) => getWindow(state, viewId));
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   if (viewType !== 'window') {
     throw new Error('Wrong view type');
@@ -108,7 +109,7 @@ export function useWindowState() {
 export function useTemplateState() {
   const { viewType, viewId, selection, setSelection } = useContext(Context);
   const template = useSelector((state: AppState) => getTemplate(state, viewId));
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   if (viewType !== 'template') {
     throw new Error('Wrong view type');
@@ -139,7 +140,7 @@ export function useTemplateState() {
 export function useControlState(id: string) {
   const { viewType, viewId, selection, setSelection } = useContext(Context);
   const control = useSelector((state: AppState) => getControl(state, id));
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const templateId = viewType === 'template' ? viewId : null;
 
   const update = useCallback((properties: Partial<Omit<UiControl, 'id' | 'controlId'>>) => {
@@ -164,7 +165,7 @@ export function useControlState(id: string) {
 }
 
 export function useControlDuplicate(id: string, targetViewType: UiViewType, targetViewId: string) {
-  const dispatch = useDispatch<AsyncDispatch>();
+  const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const { enqueueSnackbar } = useSnackbar();
   const { viewType, viewId, setSelection } = useContext(Context);
@@ -192,7 +193,7 @@ export function useTemplateInstanceState(id: string) {
   const { viewType, viewId, selection, setSelection } = useContext(Context);
   const templateInstance = useSelector((state: AppState) => getTemplateInstance(state, id));
   const template = useSelector((state: AppState) => getTemplate(state, templateInstance.templateId));
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const getExistingTemplateInstanceNames = useGetExistingTemplateInstanceNames();
 
   const move = useCallback((x: number, y: number) => {
@@ -243,7 +244,7 @@ export function useSelection() {
 
 export function useCreateControl(type: 'display' | 'text') {
   const { viewType, viewId, setSelection } = useContext(Context);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const getExistingControlNames = useGetExistingControlNames();
   
   return useCallback((position: Position) => {
@@ -259,7 +260,7 @@ export function useCreateControl(type: 'display' | 'text') {
 
 export function useCreateTemplateInstance(templateId: string) {
   const { viewType, viewId, setSelection } = useContext(Context);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const getExistingTemplateInstanceNames = useGetExistingTemplateInstanceNames();
   
   return useCallback((position: Position) => {

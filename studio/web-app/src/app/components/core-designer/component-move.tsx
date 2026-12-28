@@ -1,10 +1,11 @@
 import React, { FunctionComponent, createContext, useState, useMemo, useContext, useCallback, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 
 import { useSafeSelector } from './drawing/use-safe-selector';
 import { computeComponentRect, lockSelectionPosition, mergeRects, posToGrid } from './drawing/shapes';
 import { useCanvasTheme } from './drawing/theme';
 import { Rectangle } from './drawing/types';
+import { useAppDispatch } from '../lib/use-app-dispatch';
 import { useTabSelector } from '../lib/use-tab-selector';
 
 import { AppState } from '../../store/types';
@@ -79,7 +80,7 @@ export function useComponentData(componentId: string) {
 
 export function useMovableComponent(componentId: string) {
   const theme = useCanvasTheme();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const storeComponent = useSafeSelector(useCallback((state: AppState) => getComponent(state, componentId), [componentId]));
   const componentsMap = useSelector(getComponentsMap);
   const getComponentDefinitionProperties = useSelector(getComponentDefinitionPropertiesGetter);

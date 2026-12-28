@@ -1,11 +1,12 @@
 import React, { FunctionComponent, useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 import Checkbox from '@material-ui/core/Checkbox';
 import TextField from '@material-ui/core/TextField';
 import FormControl from '@material-ui/core/FormControl';
 import FormHelperText from '@material-ui/core/FormHelperText';
 
+import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import { Group, Item } from '../../../lib/properties-layout';
 import { useTabPanelId } from '../../../lib/tab-panel';
 import { useTabSelector } from '../../../lib/use-tab-selector';
@@ -51,7 +52,7 @@ export default Configuration;
 function useConfigure() {
   const tabId = useTabPanelId();
   const componentId = useSelector(useCallback((state: AppState) => getSelectedComponent(state, tabId), [tabId]));
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   return useCallback((configId: string, configValue: any) => {
     dispatch(configureComponent({ componentId, configId, configValue }));

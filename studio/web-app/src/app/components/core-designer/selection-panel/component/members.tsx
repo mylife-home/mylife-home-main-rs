@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useCallback, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import clsx from 'clsx';
 import { makeStyles } from '@material-ui/core/styles';
 import Typography from '@material-ui/core/Typography';
@@ -13,6 +13,7 @@ import AddIcon from '@material-ui/icons/Add';
 import ArrowBackIcon from '@material-ui/icons/ArrowBack';
 import ArrowForwardIcon from '@material-ui/icons/ArrowForward';
 
+import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import { useTabSelector } from '../../../lib/use-tab-selector';
 import { StateIcon, ActionIcon } from '../../../lib/icons';
 import { Group, Item } from '../../../lib/properties-layout';
@@ -275,7 +276,7 @@ function getOptionSelected(option: BindingHalf, value: BindingHalf) {
 }
 
 function useNewBinding(memberName: string) {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { component, definition } = useComponentData();
   const member = definition.members[memberName];
 

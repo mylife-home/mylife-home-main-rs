@@ -1,49 +1,385 @@
 import { createAction } from '@reduxjs/toolkit';
-import { createAsyncAction } from '../common/async-action';
-import type { UiValidationError } from '../../api/project-manager';
-import { ActionTypes, RefreshData, ActionPayloads } from './types';
+import type {
+  UiProjectCall,
+  ValidateUiProjectCallResult,
+  RefreshComponentsUiProjectCallResult,
+  DeployUiProjectCallResult,
+} from '../../api/project-manager';
+import { extractIds } from '../common/ids';
+import { createProjectCallFactory } from '../common/project-call';
+import { extractNullableId, extractControlIds, adaptControlLinks, extractTemplateInstanceIds } from './ids';
+import { getOpenedProject } from './selectors';
+import { ActionTypes, ActionPayloads } from './types';
 
 export const setNotifier = createAction<ActionPayloads.SetNotifier>(ActionTypes.SET_NOTIFIER);
 export const clearAllNotifiers = createAction(ActionTypes.CLEAR_ALL_NOTIFIERS);
 export const removeOpenedProject = createAction<ActionPayloads.RemoveOpenedProject>(ActionTypes.REMOVE_OPENED_PROJECT);
 export const updateProject = createAction<ActionPayloads.UpdateProject>(ActionTypes.UPDATE_PROJECT);
-
-export const validateProject = createAsyncAction<ActionPayloads.ValidateProject, { errors: UiValidationError[]; }>(ActionTypes.VALIDATE_PROJECT);
-export const refreshComponentsFromOnline = createAsyncAction<ActionPayloads.RefreshComponentsFromOnline, RefreshData>(ActionTypes.REFRESH_COMPONENTS_FROM_ONLINE);
-export const refreshComponentsFromProject = createAsyncAction<ActionPayloads.RefreshComponentsFromProject, RefreshData>(ActionTypes.REFRESH_COMPONENTS_FROM_PROJECT);
-export const applyRefreshComponents = createAsyncAction<ActionPayloads.ApplyRefreshComponents, any>(ActionTypes.APPLY_REFRESH_COMPONENTS);
-export const deployProject = createAsyncAction<ActionPayloads.DeployProject, any>(ActionTypes.DEPLOY_PROJECT);
 export const select = createAction<ActionPayloads.Select>(ActionTypes.SELECT);
 
-export const setDefaultWindow = createAsyncAction<ActionPayloads.SetDefaultWindow>(ActionTypes.SET_DEFAULT_WINDOW);
-export const setResource = createAsyncAction<ActionPayloads.SetResource>(ActionTypes.SET_RESOURCE);
-export const clearResource = createAsyncAction<ActionPayloads.ClearResource>(ActionTypes.CLEAR_RESOURCE);
-export const renameResource = createAsyncAction<ActionPayloads.RenameResource>(ActionTypes.RENAME_RESOURCE);
-export const setStyle = createAsyncAction<ActionPayloads.SetStyle>(ActionTypes.SET_STYLE);
-export const clearStyle = createAsyncAction<ActionPayloads.ClearStyle>(ActionTypes.CLEAR_STYLE);
-export const renameStyle = createAsyncAction<ActionPayloads.RenameStyle>(ActionTypes.RENAME_STYLE);
-export const newWindow = createAsyncAction<ActionPayloads.NewWindow>(ActionTypes.NEW_WINDOW);
-export const clearWindow = createAsyncAction<ActionPayloads.ClearWindow>(ActionTypes.CLEAR_WINDOW);
-export const renameWindow = createAsyncAction<ActionPayloads.RenameWindow>(ActionTypes.RENAME_WINDOW);
-export const cloneWindow = createAsyncAction<ActionPayloads.CloneWindow>(ActionTypes.CLONE_WINDOW);
-export const setWindowProperties = createAsyncAction<ActionPayloads.SetWindowProperties>(ActionTypes.SET_WINDOW_PROPERTIES);
-export const newTemplate = createAsyncAction<ActionPayloads.NewTemplate>(ActionTypes.NEW_TEMPLATE);
-export const clearTemplate = createAsyncAction<ActionPayloads.ClearTemplate>(ActionTypes.CLEAR_TEMPLATE);
-export const renameTemplate = createAsyncAction<ActionPayloads.RenameTemplate>(ActionTypes.RENAME_TEMPLATE);
-export const cloneTemplate = createAsyncAction<ActionPayloads.CloneTemplate>(ActionTypes.CLONE_TEMPLATE);
-export const setTemplateProperties = createAsyncAction<ActionPayloads.SetTemplateProperties>(ActionTypes.SET_TEMPLATE_PROPERTIES);
-export const setTemplateExport = createAsyncAction<ActionPayloads.SetTemplateExport>(ActionTypes.SET_TEMPLATE_EXPORT);
-export const clearTemplateExport = createAsyncAction<ActionPayloads.ClearTemplateExport>(ActionTypes.CLEAR_TEMPLATE_EXPORT);
-export const setTemplateBulkPatterns = createAsyncAction<ActionPayloads.SetTemplateBulkPatterns>(ActionTypes.SET_TEMPLATE_BULK_PATTERNS);
-export const newControl = createAsyncAction<ActionPayloads.NewControl>(ActionTypes.NEW_CONTROL);
-export const clearControl = createAsyncAction<ActionPayloads.ClearControl>(ActionTypes.CLEAR_CONTROL);
-export const renameControl = createAsyncAction<ActionPayloads.RenameControl>(ActionTypes.RENAME_CONTROL);
-export const cloneControl = createAsyncAction<ActionPayloads.CloneControl>(ActionTypes.CLONE_CONTROL);
-export const setControlProperties = createAsyncAction<ActionPayloads.SetControlProperties>(ActionTypes.SET_CONTROL_PROPERTIES);
-export const newTemplateInstance = createAsyncAction<ActionPayloads.NewTemplateInstance>(ActionTypes.NEW_TEMPLATE_INSTANCE);
-export const clearTemplateInstance = createAsyncAction<ActionPayloads.ClearTemplateInstance>(ActionTypes.CLEAR_TEMPLATE_INSTANCE);
-export const renameTemplateInstance = createAsyncAction<ActionPayloads.RenameTemplateInstance>(ActionTypes.RENAME_TEMPLATE_INSTANCE);
-export const cloneTemplateInstance = createAsyncAction<ActionPayloads.CloneTemplateInstance>(ActionTypes.CLONE_TEMPLATE_INSTANCE);
-export const moveTemplateInstance = createAsyncAction<ActionPayloads.MoveTemplateInstance>(ActionTypes.MOVE_TEMPLATE_INSTANCE);
-export const setTemplateInstanceTemplate = createAsyncAction<ActionPayloads.SetTemplateInstanceTemplate>(ActionTypes.SET_TEMPLATE_INSTANCE_TEMPLATE);
-export const setTemplateInstanceBindings = createAsyncAction<ActionPayloads.SetTemplateInstanceBindings>(ActionTypes.SET_TEMPLATE_INSTANCE_BINDINGS);
+const createProjectCall = createProjectCallFactory(getOpenedProject);
+
+export const validateProject = createProjectCall(ActionTypes.VALIDATE_PROJECT, {
+  mapper({ tabId }: ActionPayloads.ValidateProject) {
+    const callData: UiProjectCall = { operation: 'validate' };
+    return { tabId, callData };
+  },
+  resultMapper(serviceResult: ValidateUiProjectCallResult) {
+    return serviceResult.errors;
+  }
+});
+
+export const refreshComponentsFromOnline = createProjectCall(ActionTypes.REFRESH_COMPONENTS_FROM_ONLINE, {
+  mapper({ tabId }: ActionPayloads.RefreshComponentsFromOnline) {
+    const callData: UiProjectCall = { operation: 'refresh-components-from-online' };
+    return { tabId, callData };
+  },
+  resultMapper(serviceResult: RefreshComponentsUiProjectCallResult) {
+    return { breakingOperations: serviceResult.breakingOperations, serverData: serviceResult.serverData };
+  }
+});
+
+export const refreshComponentsFromProject = createProjectCall(ActionTypes.REFRESH_COMPONENTS_FROM_PROJECT, {
+  mapper({ tabId, projectId }: ActionPayloads.RefreshComponentsFromProject) {
+    const callData: UiProjectCall = { operation: 'refresh-components-from-project', projectId };
+    return { tabId, callData };
+  },
+  resultMapper(serviceResult: RefreshComponentsUiProjectCallResult) {
+    return { breakingOperations: serviceResult.breakingOperations, serverData: serviceResult.serverData };
+  }
+});
+
+export const applyRefreshComponents = createProjectCall(ActionTypes.APPLY_REFRESH_COMPONENTS, {
+  mapper({ tabId, serverData }: ActionPayloads.ApplyRefreshComponents) {
+    const callData: UiProjectCall = { operation: 'apply-refresh-components', serverData };
+    return { tabId, callData };
+  }
+});
+
+export const deployProject = createProjectCall(ActionTypes.DEPLOY_PROJECT, {
+  mapper({ tabId }: ActionPayloads.DeployProject) {
+    const callData: UiProjectCall = { operation: 'deploy' };
+    return { tabId, callData };
+  },
+  resultMapper(serviceResult: DeployUiProjectCallResult) {
+    return { validationErrors: serviceResult.validationErrors, deployError: serviceResult.deployError };
+  }
+});
+
+export const setDefaultWindow = createProjectCall(ActionTypes.SET_DEFAULT_WINDOW, {
+  mapper({ tabId, defaultWindow }: ActionPayloads.SetDefaultWindow) {
+    const desktop = extractNullableId(defaultWindow.desktop, tabId);
+    const mobile = extractNullableId(defaultWindow.mobile, tabId);
+    const callData: UiProjectCall = { operation: 'set-default-window', defaultWindow: { desktop, mobile } };
+    return { tabId, callData };
+  },
+});
+
+export const setResource = createProjectCall(ActionTypes.SET_RESOURCE, {
+  mapper({ tabId, resource }: ActionPayloads.SetResource) {
+    const { id, resourceId, ...resourceData } = resource;
+    const callData: UiProjectCall = { operation: 'set-resource', id: resourceId, resource: resourceData };
+    return { tabId, callData };
+  },
+});
+
+export const clearResource = createProjectCall(ActionTypes.CLEAR_RESOURCE, {
+  mapper({ resourceId }: ActionPayloads.ClearResource) {
+    const { tabId, id } = extractIds(resourceId);
+    const callData: UiProjectCall = { operation: 'clear-resource', id };
+    return { tabId, callData };
+  },
+});
+
+export const renameResource = createProjectCall(ActionTypes.RENAME_RESOURCE, {
+  mapper({ resourceId, newId }: ActionPayloads.RenameResource) {
+    const { tabId, id } = extractIds(resourceId);
+    const callData: UiProjectCall = { operation: 'rename-resource', id, newId };
+    return { tabId, callData };
+  },
+});
+
+export const setStyle = createProjectCall(ActionTypes.SET_STYLE, {
+  mapper({ tabId, style }: ActionPayloads.SetStyle) {
+    const { id, styleId, ...styleData } = style;
+    const callData: UiProjectCall = { operation: 'set-style', id: styleId, style: styleData };
+    return { tabId, callData };
+  },
+});
+
+export const clearStyle = createProjectCall(ActionTypes.CLEAR_STYLE, {
+  mapper({ styleId }: ActionPayloads.ClearStyle) {
+    const { tabId, id } = extractIds(styleId);
+    const callData: UiProjectCall = { operation: 'clear-style', id };
+    return { tabId, callData };
+  },
+});
+
+export const renameStyle = createProjectCall(ActionTypes.RENAME_STYLE, {
+  mapper({ styleId, newId }: ActionPayloads.RenameStyle) {
+    const { tabId, id } = extractIds(styleId);
+    const callData: UiProjectCall = { operation: 'rename-style', id, newId };
+    return { tabId, callData };
+  },
+});
+
+export const newWindow = createProjectCall(ActionTypes.NEW_WINDOW, {
+  mapper({ tabId, newId }: ActionPayloads.NewWindow) {
+    const callData: UiProjectCall = { operation: 'new-window', id: newId };
+    return { tabId, callData };
+  },
+});
+
+export const clearWindow = createProjectCall(ActionTypes.CLEAR_WINDOW, {
+  mapper({ windowId }: ActionPayloads.ClearWindow) {
+    const { tabId, id } = extractIds(windowId);
+    const callData: UiProjectCall = { operation: 'clear-window', id };
+    return { tabId, callData };
+  },
+});
+
+export const renameWindow = createProjectCall(ActionTypes.RENAME_WINDOW, {
+  mapper({ windowId, newId }: ActionPayloads.RenameWindow) {
+    const { tabId, id } = extractIds(windowId);
+    const callData: UiProjectCall = { operation: 'rename-window', id, newId };
+    return { tabId, callData };
+  },
+});
+
+export const cloneWindow = createProjectCall(ActionTypes.CLONE_WINDOW, {
+  mapper({ windowId, newId }: { windowId: string; newId: string }) {
+    const { tabId, id } = extractIds(windowId);
+    const callData: UiProjectCall = { operation: 'clone-window', id, newId };
+    return { tabId, callData };
+  },
+});
+
+export const setWindowProperties = createProjectCall(ActionTypes.SET_WINDOW_PROPERTIES, {
+  mapper({ windowId, properties }: ActionPayloads.SetWindowProperties) {
+    const { tabId, id } = extractIds(windowId);
+
+    const fixedProps = { ... properties };
+    if (fixedProps.backgroundResource) {
+      fixedProps.backgroundResource = extractNullableId(fixedProps.backgroundResource, tabId);
+    }
+
+    if (fixedProps.style) {
+      fixedProps.style = fixedProps.style.map(id => extractNullableId(id, tabId));
+    }
+
+    const callData: UiProjectCall = { operation: 'set-window-properties', id, properties: fixedProps };
+    return { tabId, callData };
+  },
+  debounce: {
+    keyBuilder({ windowId }: ActionPayloads.SetWindowProperties) {
+      return windowId;
+    },
+    valueMerger(prevValue: ActionPayloads.SetWindowProperties, newValue: ActionPayloads.SetWindowProperties): ActionPayloads.SetWindowProperties {
+      const properties = { ...prevValue.properties, ...newValue.properties };
+      return { ...newValue, properties };
+    }
+  },
+});
+
+export const newTemplate = createProjectCall(ActionTypes.NEW_TEMPLATE, {
+  mapper({ tabId, newId }: ActionPayloads.NewTemplate) {
+    const callData: UiProjectCall = { operation: 'new-template', id: newId };
+    return { tabId, callData };
+  },
+});
+
+export const clearTemplate = createProjectCall(ActionTypes.CLEAR_TEMPLATE, {
+  mapper({ templateId }: ActionPayloads.ClearTemplate) {
+    const { tabId, id } = extractIds(templateId);
+    const callData: UiProjectCall = { operation: 'clear-template', id };
+    return { tabId, callData };
+  },
+});
+
+export const renameTemplate = createProjectCall(ActionTypes.RENAME_TEMPLATE, {
+  mapper({ templateId, newId }: ActionPayloads.RenameTemplate) {
+    const { tabId, id } = extractIds(templateId);
+    const callData: UiProjectCall = { operation: 'rename-template', id, newId };
+    return { tabId, callData };
+  },
+});
+
+export const cloneTemplate = createProjectCall(ActionTypes.CLONE_TEMPLATE, {
+  mapper({ templateId, newId }: { templateId: string; newId: string }) {
+    const { tabId, id } = extractIds(templateId);
+    const callData: UiProjectCall = { operation: 'clone-template', id, newId };
+    return { tabId, callData };
+  },
+});
+
+export const setTemplateProperties = createProjectCall(ActionTypes.SET_TEMPLATE_PROPERTIES, {
+  mapper({ templateId, properties }: ActionPayloads.SetTemplateProperties) {
+    const { tabId, id } = extractIds(templateId);
+    const callData: UiProjectCall = { operation: 'set-template-properties', id, properties };
+    return { tabId, callData };
+  },
+  debounce: {
+    keyBuilder({ templateId }: ActionPayloads.SetTemplateProperties) {
+      return templateId;
+    },
+    valueMerger(prevValue: ActionPayloads.SetTemplateProperties, newValue: ActionPayloads.SetTemplateProperties): ActionPayloads.SetTemplateProperties {
+      const properties = { ...prevValue.properties, ...newValue.properties };
+      return { ...newValue, properties };
+    }
+  },
+});
+
+export const setTemplateExport = createProjectCall(ActionTypes.SET_TEMPLATE_EXPORT, {
+  mapper({ templateId, exportId, memberType, valueType }: ActionPayloads.SetTemplateExport) {
+    const { tabId, id } = extractIds(templateId);
+    const callData: UiProjectCall = { operation: 'set-template-export', id, exportId, memberType, valueType };
+    return { tabId, callData };
+  },
+});
+
+export const clearTemplateExport = createProjectCall(ActionTypes.CLEAR_TEMPLATE_EXPORT, {
+  mapper({ templateId, exportId }: ActionPayloads.ClearTemplateExport) {
+    const { tabId, id } = extractIds(templateId);
+    const callData: UiProjectCall = { operation: 'clear-template-export', id, exportId };
+    return { tabId, callData };
+  },
+});
+
+export const setTemplateBulkPatterns = createProjectCall(ActionTypes.SET_TEMPLATE_BULK_PATTERNS, {
+  mapper({ templateId, patterns }: ActionPayloads.SetTemplateBulkPatterns) {
+    const { tabId, id } = extractIds(templateId);
+    const callData: UiProjectCall = { operation: 'set-template-bulk-patterns', id, patterns };
+    return { tabId, callData };
+  },
+});
+
+export const newControl = createProjectCall(ActionTypes.NEW_CONTROL, {
+  mapper({ viewType, viewId, newId, x, y, type }: ActionPayloads.NewControl) {
+    const { tabId, id } = extractIds(viewId);
+    const callData: UiProjectCall = { operation: 'new-control', viewType, viewId: id, id: newId, x, y, type };
+    return { tabId, callData };
+  },
+});
+
+export const clearControl = createProjectCall(ActionTypes.CLEAR_CONTROL, {
+  mapper({ controlId }: ActionPayloads.ClearControl) {
+    const { tabId, viewType, viewId, id } = extractControlIds(controlId);
+    const callData: UiProjectCall = { operation: 'clear-control', viewType, viewId, id };
+    return { tabId, callData };
+  },
+});
+
+export const renameControl = createProjectCall(ActionTypes.RENAME_CONTROL, {
+  mapper({ controlId, newId }: ActionPayloads.RenameControl) {
+    const { tabId, viewType, viewId, id } = extractControlIds(controlId);
+    const callData: UiProjectCall = { operation: 'rename-control', viewType, viewId, id, newId };
+    return { tabId, callData };
+  },
+});
+
+export const cloneControl = createProjectCall(ActionTypes.CLONE_CONTROL, {
+  mapper({ controlId, newId, targetViewType, targetViewId: fullTargetViewId }: ActionPayloads.CloneControl) {
+    const { tabId, viewType, viewId, id } = extractControlIds(controlId);
+    const targetViewId = extractNullableId(fullTargetViewId, tabId);
+    const callData: UiProjectCall = { operation: 'clone-control', viewType, viewId, id, newId, targetViewType, targetViewId };
+    return { tabId, callData };
+  },
+});
+
+export const setControlProperties = createProjectCall(ActionTypes.SET_CONTROL_PROPERTIES, {
+  mapper({ controlId, properties }: ActionPayloads.SetControlProperties) {
+    const { tabId, viewType, viewId, id } = extractControlIds(controlId);
+
+    const fixedProps = adaptControlLinks(properties, tabId);
+
+    if (fixedProps.style) {
+      fixedProps.style = fixedProps.style.map(id => extractNullableId(id, tabId));
+    }
+
+    const callData: UiProjectCall = { operation: 'set-control-properties', viewType, viewId, id, properties: fixedProps };
+    return { tabId, callData };
+  },
+  debounce: {
+    keyBuilder({ controlId }: ActionPayloads.SetControlProperties) {
+      return controlId;
+    },
+    valueMerger(prevValue: ActionPayloads.SetControlProperties, newValue: ActionPayloads.SetControlProperties): ActionPayloads.SetControlProperties {
+      const properties = { ...prevValue.properties, ...newValue.properties };
+      return { ...newValue, properties };
+    }
+  },
+});
+
+export const newTemplateInstance = createProjectCall(ActionTypes.NEW_TEMPLATE_INSTANCE, {
+  mapper({ viewType, viewId, newId, templateId: fullTemplateId, x, y }: ActionPayloads.NewTemplateInstance) {
+    const { tabId, id } = extractIds(viewId);
+    const templateId = extractNullableId(fullTemplateId, tabId);
+    const callData: UiProjectCall = { operation: 'new-template-instance', viewType, viewId: id, id: newId, templateId, x, y };
+    return { tabId, callData };
+  },
+});
+
+export const clearTemplateInstance = createProjectCall(ActionTypes.CLEAR_TEMPLATE_INSTANCE, {
+  mapper({ templateInstanceId }: ActionPayloads.ClearTemplateInstance) {
+    const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
+    const callData: UiProjectCall = { operation: 'clear-template-instance', viewType, viewId, id };
+    return { tabId, callData };
+  },
+});
+
+export const renameTemplateInstance = createProjectCall(ActionTypes.RENAME_TEMPLATE_INSTANCE, {
+  mapper({ templateInstanceId, newId }: ActionPayloads.RenameTemplateInstance) {
+    const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
+    const callData: UiProjectCall = { operation: 'rename-template-instance', viewType, viewId, id, newId };
+    return { tabId, callData };
+  },
+});
+
+export const cloneTemplateInstance = createProjectCall(ActionTypes.CLONE_TEMPLATE_INSTANCE, {
+  mapper({ templateInstanceId, newId }: ActionPayloads.CloneTemplateInstance) {
+    const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
+    const callData: UiProjectCall = { operation: 'clone-template-instance', viewType, viewId, id, newId };
+    return { tabId, callData };
+  },
+});
+
+export const moveTemplateInstance = createProjectCall(ActionTypes.MOVE_TEMPLATE_INSTANCE, {
+  mapper({ templateInstanceId, x, y }: ActionPayloads.MoveTemplateInstance) {
+    const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
+    const callData: UiProjectCall = { operation: 'move-template-instance', viewType, viewId, id, x, y };
+    return { tabId, callData };
+  },
+  debounce: {
+    keyBuilder({ templateInstanceId }: ActionPayloads.MoveTemplateInstance) {
+      return templateInstanceId;
+    },
+    valueMerger(prevValue: ActionPayloads.MoveTemplateInstance, newValue: ActionPayloads.MoveTemplateInstance): ActionPayloads.MoveTemplateInstance {
+      return { ...prevValue, ...newValue };
+    }
+  },
+});
+
+export const setTemplateInstanceTemplate = createProjectCall(ActionTypes.SET_TEMPLATE_INSTANCE_TEMPLATE, {
+  mapper({ templateInstanceId, templateId: fullTemplateId }: ActionPayloads.SetTemplateInstanceTemplate) {
+    const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
+    const templateId = extractNullableId(fullTemplateId, tabId);
+
+    const callData: UiProjectCall = { operation: 'set-template-instance-template', viewType, viewId, id, templateId };
+    return { tabId, callData };
+  }
+});
+
+export const setTemplateInstanceBindings = createProjectCall(ActionTypes.SET_TEMPLATE_INSTANCE_BINDINGS, {
+  mapper({ templateInstanceId, bindings }: ActionPayloads.SetTemplateInstanceBindings) {
+    const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
+
+    const newBindings: typeof bindings = {};
+    for (const [key, bindingData] of Object.entries(bindings)) {
+      const componentId = extractNullableId(bindingData.componentId, tabId);
+      newBindings[key] = { componentId, memberName: bindingData.memberName };
+    }
+    
+    const callData: UiProjectCall = { operation: 'set-template-instance-bindings', viewType, viewId, id, bindings: newBindings };
+    return { tabId, callData };
+  }
+});

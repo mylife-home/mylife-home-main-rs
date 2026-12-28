@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useState, useMemo, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 import Tooltip from '@material-ui/core/Tooltip';
 import IconButton from '@material-ui/core/IconButton';
@@ -14,6 +14,7 @@ import CloudDownloadIcon from '@material-ui/icons/CloudDownload';
 import EditIcon from '@material-ui/icons/Edit';
 import DeleteIcon from '@material-ui/icons/Delete';
 
+import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import DeleteButton from '../../../lib/delete-button';
 import UploadButton from '../../../lib/upload-button';
 import UploadZone from '../../../lib/upload-zone';
@@ -212,7 +213,7 @@ const ResourceItem: FunctionComponent<{ id: string; selected: boolean; onSelect:
 
 function useResourcesActions() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   return useMemo(() => ({
     setResource: (resource: UiResource) => dispatch(setResource({ tabId, resource })),

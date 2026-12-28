@@ -1,5 +1,5 @@
 import React, { ReactNode, MouseEvent, FunctionComponent, forwardRef, useState, useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 import ListItemIcon from '@material-ui/core/ListItemIcon';
 import IconButton from '@material-ui/core/IconButton';
@@ -13,6 +13,7 @@ import VisibilityIcon from '@material-ui/icons/Visibility';
 import VisibilityOffIcon from '@material-ui/icons/VisibilityOff';
 import DeleteIcon from '@material-ui/icons/Delete';
 
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { AppState } from '../../../store/types';
 import { getPlugin, getInstanceStats, getPluginStats, getTemplateStats } from '../../../store/core-designer/selectors';
 import { updateToolbox } from '../../../store/core-designer/actions';
@@ -144,7 +145,7 @@ const Stats = forwardRef<HTMLLIElement, { items: StatItem[] }>(({ items }, ref) 
 });
 
 function useToolboxUpdateAction(itemType: 'instance' | 'plugin', itemId: string) {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   return useCallback(
     (action: 'show' | 'hide' | 'delete') => {
       dispatch(updateToolbox({ itemType, itemId, action }));

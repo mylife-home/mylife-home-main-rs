@@ -1,7 +1,8 @@
 import React, { FunctionComponent, useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { Container, Title } from '../../lib/main-view-layout';
 import { ProjectIcon } from '../../lib/icons';
 import { useTabPanelId } from '../../lib/tab-panel';
@@ -54,7 +55,7 @@ export default Project;
 function useProjectConnect() {
   const tabId = useTabPanelId();
   const defaultWindow = useSelector((state: AppState) => getDefaultWindow(state, tabId));
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const updateDefaultWindow = useCallback(
     (type: string, windowId: string) => {

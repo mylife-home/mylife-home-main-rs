@@ -1,9 +1,10 @@
 import React, { FunctionComponent, useMemo, useCallback } from 'react';
 import { makeStyles } from '@material-ui/core/styles';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import Link from '@material-ui/core/Link';
 import Typography from '@material-ui/core/Typography';
 
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import DeleteButton from '../../lib/delete-button';
 import { useTabPanelId } from '../../lib/tab-panel';
 import { Point } from '../drawing/types';
@@ -62,7 +63,7 @@ export default Binding;
 
 function useConnect() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const bindingId = useSelector(useCallback((state: AppState) => getSelectedBinding(state, tabId), [tabId]));
 

@@ -1,0 +1,135 @@
+import { AnyAction } from '@reduxjs/toolkit';
+import type { Notification } from '../../api/protocol';
+import type { SetNameProjectNotification, UpdateProjectNotification } from '../../api/project-manager';
+import { AppState, AppStore } from '../types';
+import { closeTab, newTab } from '../tabs/actions';
+import { TabType } from '../tabs/types';
+import { online } from '../status/actions';
+import { ProjectType } from '../projects-list/types';
+import { Batcher } from './batcher';
+import { DesignerTabActionData, OpenedProjectBase } from './designer-types';
+import { listenerMiddleware } from './listeners';
+import { flushProjectCalls } from './project-call';
+import { socket } from './socket';
+import { reportFailure } from './socket-call';
+
+const BATCH_DELAY = 100;
+
+interface Parameters {
+  // defines
+  projectType: ProjectType;
+  tabType: TabType;
+
+  // selectors
+  hasOpenedProjects: (state: AppState) => boolean;
+  getOpenedProject: (state: AppState, tabId: string) => OpenedProjectBase;
+  getOpenedProjectsIdAndProjectIdList: (state: AppState) => { id: string; projectId: string }[];
+  getOpenedProjectIdByNotifierId: (state: AppState, notifierId: string) => string;
+
+  // action creators
+  setNotifier: ({ tabId, notifierId }: { tabId: string; notifierId: string }) => AnyAction;
+  clearAllNotifiers: () => AnyAction;
+  removeOpenedProject: ({ tabId }: { tabId: string }) => AnyAction;
+  updateProject: (updates: { tabId: string; update: UpdateProjectNotification }[]) => AnyAction;
+  updateTab: (tabId: string, data: DesignerTabActionData) => AnyAction;
+}
+
+/**
+ * Create the connection between the tabs of a designer and their projects on the server.
+ *
+ * A project is opened on the server while the studio is online with its tab opened.
+ */
+export function createProjectConnection({ projectType, tabType, hasOpenedProjects, getOpenedProject, getOpenedProjectsIdAndProjectIdList, getOpenedProjectIdByNotifierId, setNotifier, clearAllNotifiers, removeOpenedProject, updateProject, updateTab }: Parameters) {
+  return {
+    /** Follow the tabs and the connection, and feed the store with the updates. */
+    connect({ dispatch, getState }: AppStore) {
+      const openProject = async (tabId: string, projectId: string) => {
+        const { notifierId } = await socket.call<{ notifierId: string; }>('project-manager/open', { type: projectType, id: projectId });
+
+        if (getOpenedProject(getState(), tabId)) {
+          dispatch(setNotifier({ tabId, notifierId }));
+        } else {
+          // the tab has been closed in the meantime
+          await socket.call('project-manager/close', { notifierId });
+        }
+      };
+
+      const closeProject = async (tabId: string) => {
+        flushProjectCalls(tabId);
+
+        try {
+          const { notifierId } = getOpenedProject(getState(), tabId);
+          if (notifierId) { // else it is not opened on the server
+            await socket.call('project-manager/close', { notifierId });
+          }
+        } finally {
+          dispatch(removeOpenedProject({ tabId }));
+        }
+      };
+
+      const applyNotifications = (notifications: Notification[]) => {
+        const updates = notifications
+          .map(({ notifierId, data }) => ({ tabId: getOpenedProjectIdByNotifierId(getState(), notifierId), update: data as UpdateProjectNotification }))
+          .filter(({ tabId }) => !!tabId); // else project not found => closed, or opened by another designer
+
+        if (updates.length === 0) {
+          return;
+        }
+
+        dispatch(updateProject(updates));
+
+        for (const { tabId, update } of updates) {
+          if (update.operation === 'set-name') {
+            dispatch(updateTab(tabId, { projectId: (update as SetNameProjectNotification).name }));
+          }
+        }
+      };
+
+      const batcher = new Batcher<Notification>(BATCH_DELAY, notifications =>
+        reportFailure(dispatch, async () => applyNotifications(notifications))
+      );
+
+      listenerMiddleware.startListening({
+        actionCreator: newTab,
+        effect: ({ payload: { id, type, data } }) => {
+          if (type === tabType) {
+            reportFailure(dispatch, () => openProject(id, (data as DesignerTabActionData).projectId));
+          }
+        },
+      });
+
+      listenerMiddleware.startListening({
+        actionCreator: closeTab,
+        effect: ({ payload: { id } }) => {
+          if (getOpenedProject(getState(), id)) { // else it was another tab type
+            reportFailure(dispatch, () => closeProject(id));
+          }
+        },
+      });
+
+      listenerMiddleware.startListening({
+        actionCreator: online,
+        effect: ({ payload: isOnline }) => {
+          if (!hasOpenedProjects(getState())) {
+            return;
+          }
+
+          if (!isOnline) {
+            dispatch(clearAllNotifiers());
+            return;
+          }
+
+          for (const { id, projectId } of getOpenedProjectsIdAndProjectIdList(getState())) {
+            reportFailure(dispatch, () => openProject(id, projectId));
+          }
+        },
+      });
+
+      socket.onNotification(notification => {
+        if (notification.notifierType === 'project-manager/opened-project') {
+          batcher.add(notification);
+        }
+      });
+    },
+  };
+}

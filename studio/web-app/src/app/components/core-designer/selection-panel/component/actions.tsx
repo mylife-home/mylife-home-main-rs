@@ -1,10 +1,11 @@
 import React, { FunctionComponent, useMemo, useCallback } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 import Tooltip from '@material-ui/core/Tooltip';
 import IconButton from '@material-ui/core/IconButton';
 import EditIcon from '@material-ui/icons/Edit';
 
+import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import DeleteButton from '../../../lib/delete-button';
 import { useTabSelector } from '../../../lib/use-tab-selector';
 import { useTabPanelId } from '../../../lib/tab-panel';
@@ -65,7 +66,7 @@ export default Actions;
 function useActionsConnect() {
   const tabId = useTabPanelId();
   const componentId = useSelector(useCallback((state: AppState) => getSelectedComponent(state, tabId), [tabId]));
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const component = useSelector(useCallback((state: AppState) => getComponent(state, componentId), [componentId]));
   const getComponentDefinitionProperties = useMemo(() => makeGetComponentDefinitionProperties(), []);

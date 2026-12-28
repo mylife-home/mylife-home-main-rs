@@ -1,6 +1,7 @@
 import React, { FunctionComponent, useCallback, useRef, useState, useMemo } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { useTabPanelId } from '../../lib/tab-panel';
 import { useTabSelector } from '../../lib/use-tab-selector';
 import { useSelectComponents } from '../selection';
@@ -68,7 +69,7 @@ function useNewBinding() {
   const componentsIds = useTabSelector(getComponentIds);
   const componentsMap = useSelector(getComponentsMap);
   const getComponentDefinitionProperties = useSelector(getComponentDefinitionPropertiesGetter);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   return useCallback((source: BindingSource, mousePosition: types.Position) => {
 

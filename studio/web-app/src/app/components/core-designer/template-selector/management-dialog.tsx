@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useCallback, useMemo } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useModal } from 'react-modal-hook';
 import { makeStyles } from '@material-ui/core/styles';
 import Dialog from '@material-ui/core/Dialog';
@@ -18,6 +18,7 @@ import EditIcon from '@material-ui/icons/Edit';
 
 import { TransitionProps } from '../../dialogs/common';
 import { useRenameDialog } from '../../dialogs/rename';
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { useTabPanelId, TabIdContext } from '../../lib/tab-panel';
 import { useTabSelector } from '../../lib/use-tab-selector';
 import DeleteButton from '../../lib/delete-button';
@@ -88,7 +89,7 @@ const ManagementDialog: FunctionComponent<ManagementDialogProps> = ({ open, hide
 const NewTemplateButton: FunctionComponent = () => {
   const classes = useStyles();
   const tabId = useTabPanelId();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const makeNewId = useMakeNewId();
   
   const onNew = useCallback(() => {
@@ -138,7 +139,7 @@ const TemplateItem: FunctionComponent<{ id: string; }> = ({ id }) => {
 };
 
 function useItemConnect(id: string) {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const template = useSelector((state: AppState) => getTemplate(state, id));
   const templateIds = useTabSelector(getTemplateIds);

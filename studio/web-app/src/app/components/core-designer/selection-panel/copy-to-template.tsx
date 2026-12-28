@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useCallback, useMemo, useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 import Tooltip from '@material-ui/core/Tooltip';
 import IconButton from '@material-ui/core/IconButton';
@@ -8,10 +8,10 @@ import TextField from '@material-ui/core/TextField';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import FileCopyIcon from '@material-ui/icons/FileCopy';
 
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { useFireAsync } from '../../lib/use-error-handling';
 import { useTabSelector } from '../../lib/use-tab-selector';
 import { useSnackbar } from '../../dialogs/snackbar';
-import { AsyncDispatch } from '../../../store/types';
 import { CopyComponentsStats } from '../../../store/core-designer/types';
 import { getComponentsMap, getTemplatesMap, getTemplateIds } from '../../../store/core-designer/selectors';
 import { copyComponentsToTemplate } from '../../../store/core-designer/actions';
@@ -128,7 +128,7 @@ const TemplateSelector: FunctionComponent<{ className?: string; list: string[]; 
 export default CopyToTemplateButton;
 
 function useCopyToTemplate() {
-  const dispatch = useDispatch<AsyncDispatch<CopyComponentsStats>>();
+  const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const { enqueueSnackbar } = useSnackbar();
   return useCallback((componentsIds: string[], templateId: string) => {

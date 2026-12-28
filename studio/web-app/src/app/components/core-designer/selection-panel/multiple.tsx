@@ -1,8 +1,9 @@
 import React, { FunctionComponent, useMemo, useCallback } from 'react';
 import { makeStyles } from '@material-ui/core/styles';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import Link from '@material-ui/core/Link';
 
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import DeleteButton from '../../lib/delete-button';
 import { useTabSelector } from '../../lib/use-tab-selector';
 import { useReportError } from '../../lib/use-error-handling';
@@ -62,7 +63,7 @@ const ComponentLink: FunctionComponent<{ id: string; }> = ({ id }) => {
 }
 
 function useActionsConnect(componentsIds: string[]) {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const getExportedComponentIds = useMemo(() => makeGetExportedComponentIds(), []);
   const exportedComponentIds = useTabSelector(getExportedComponentIds);
   const componentsMap = useSelector(getComponentsMap);

@@ -1,5 +1,5 @@
 import React, { ReactNode, FunctionComponent, useMemo, useState, useEffect, useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import clsx from 'clsx';
 import { makeStyles, darken } from '@material-ui/core/styles';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -9,6 +9,7 @@ import EditIcon from '@material-ui/icons/Edit';
 import CheckIcon from '@material-ui/icons/Check';
 import ClearIcon from '@material-ui/icons/Clear';
 
+import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import { useTabPanelId } from '../../../lib/tab-panel';
 import { AppState } from '../../../../store/types';
 import { getStyle } from '../../../../store/ui-designer/selectors';
@@ -138,7 +139,7 @@ const DisplayTemplate: FunctionComponent<{ id: string; className?: string; butto
 function useSetStyle(id: string) {
   const tabId = useTabPanelId();
   const { styleId } = useSelector((state: AppState) => getStyle(state, id));
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   return useCallback((properties: object) => dispatch(setStyle({ tabId, style: { id, styleId, properties } })), [dispatch, tabId, id, styleId]);
 }

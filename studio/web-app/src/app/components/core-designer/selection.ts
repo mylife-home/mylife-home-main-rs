@@ -1,5 +1,6 @@
 import { useMemo, useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from '../lib/use-app-dispatch';
 import { useTabPanelId } from '../lib/tab-panel';
 
 import { AppState } from '../../store/types';
@@ -9,7 +10,7 @@ import { select, toggleComponentSelection, selectComponent } from '../../store/c
 
 function useSelection() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   return {
     selection: useSelector((state: AppState) => getSelection(state, tabId)),

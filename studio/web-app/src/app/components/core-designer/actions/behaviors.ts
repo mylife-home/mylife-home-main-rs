@@ -1,14 +1,13 @@
 import { useCallback } from 'react';
-import { useDispatch } from 'react-redux';
 
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { useTabPanelId } from '../../lib/tab-panel';
 import { useTabSelector } from '../../lib/use-tab-selector';
 import { useFireAsync } from '../../lib/use-error-handling';
 import { useSnackbar } from '../../dialogs/snackbar';
 import { useBusy } from '../../dialogs/busy';
 import { useShowChangesDialog } from './changes-selection-dialog';
-import { AsyncDispatch } from '../../../store/types';
-import { BulkUpdatesData, BulkUpdatesStats, coreValidation, DeployData } from '../../../store/core-designer/types';
+import { BulkUpdatesData, BulkUpdatesStats, coreValidation } from '../../../store/core-designer/types';
 import { 
   prepareImportFromProject, prepareImportFromOnline, applyBulkUpdates, 
   prepareDeploy, applyDeploy, validateProject, clearTemplateExport
@@ -21,7 +20,7 @@ import { useShowDeployDialog } from './deploy-dialog';
 export function useImportFromProject() {
   const tabId = useTabPanelId();
   const fireAsync = useFireAsync();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const showImportFromProjectSelectionDialog = useImportFromProjectSelectionDialog();
   const executeBulkUpdate = useExecuteRefresh();
 
@@ -32,7 +31,7 @@ export function useImportFromProject() {
         return;
       }
 
-      const bulkUpdatesData = await (dispatch as AsyncDispatch<BulkUpdatesData>)(prepareImportFromProject({ tabId, config }));
+      const bulkUpdatesData = await dispatch(prepareImportFromProject({ tabId, config }));
       await executeBulkUpdate(bulkUpdatesData);
     });
   }, [fireAsync, dispatch, showImportFromProjectSelectionDialog, executeBulkUpdate]);
@@ -41,7 +40,7 @@ export function useImportFromProject() {
 export function useImportFromOnline() {
   const tabId = useTabPanelId();
   const fireAsync = useFireAsync();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const showImportFromOnlineSelectionDialog = useImportFromOnlineSelectionDialog();
   const executeBulkUpdate = useExecuteRefresh();
 
@@ -52,7 +51,7 @@ export function useImportFromOnline() {
         return;
       }
 
-      const bulkUpdatesData = await (dispatch as AsyncDispatch<BulkUpdatesData>)(prepareImportFromOnline({ tabId, config }));
+      const bulkUpdatesData = await dispatch(prepareImportFromOnline({ tabId, config }));
       await executeBulkUpdate(bulkUpdatesData);
     });
   }, [fireAsync, dispatch, showImportFromOnlineSelectionDialog, executeBulkUpdate]);
@@ -60,13 +59,13 @@ export function useImportFromOnline() {
 
 export function useClearTemplateExport(exportType: 'config' | 'member', exportId: string) {
   const fireAsync = useFireAsync();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const templateId = useTabSelector(getActiveTemplateId);
   const executeBulkUpdate = useExecuteRefresh();
 
   return useCallback(() => {
     fireAsync(async () => {
-      const bulkUpdatesData = await (dispatch as AsyncDispatch<BulkUpdatesData>)(clearTemplateExport({ templateId, exportType, exportId }));
+      const bulkUpdatesData = await dispatch(clearTemplateExport({ templateId, exportType, exportId }));
       await executeBulkUpdate(bulkUpdatesData);
     });
   }, [fireAsync, dispatch, executeBulkUpdate, templateId, exportType, exportId]);
@@ -74,7 +73,7 @@ export function useClearTemplateExport(exportType: 'config' | 'member', exportId
 
 function useExecuteRefresh() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch<AsyncDispatch<BulkUpdatesStats>>();
+  const dispatch = useAppDispatch();
   const showChangesDialog = useShowChangesDialog();
   const { enqueueSnackbar } = useSnackbar();
 
@@ -133,14 +132,14 @@ function formatRefreshNotification(stats: BulkUpdatesStats) {
 
 export function useProjectValidation() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const showDialog = useShowValidationDialog();
   const { enqueueSnackbar } = useSnackbar();
 
   return useCallback(() => {
     fireAsync(async () => {
-      const errors = await (dispatch as AsyncDispatch<coreValidation.Item[]>)(validateProject({ tabId }));
+      const errors = await dispatch(validateProject({ tabId }));
       if (errors.length === 0) {
         enqueueSnackbar('Le projet a été validé sans erreur.', { variant: 'success' });
       } else {
@@ -152,7 +151,7 @@ export function useProjectValidation() {
 
 export function useProjectDeploy() {
   const tabId = useTabPanelId();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const validate = useValidate();
   const showDeployDialog = useShowDeployDialog();
@@ -161,7 +160,7 @@ export function useProjectDeploy() {
 
   return useCallback(() => {
     fireAsync(async () => {
-      const { validation, changes, serverData } = await (dispatch as AsyncDispatch<DeployData>)(prepareDeploy({ tabId }));
+      const { validation, changes, serverData } = await dispatch(prepareDeploy({ tabId }));
       if (!await validate(validation)) {
         return;
       }

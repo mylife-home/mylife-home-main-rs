@@ -1,7 +1,8 @@
 import React, { FunctionComponent, useMemo } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 
+import { useAppDispatch } from '../lib/use-app-dispatch';
 import TabPanel from '../lib/tab-panel';
 import Panel from './panel';
 import Status from './status';
@@ -48,7 +49,7 @@ const Layout: FunctionComponent = () => {
 export default Layout;
 
 function useConnect() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   return {
     tabs: useSelector(getTabList),
     selectedId: useSelector(getSelectedTabId),
