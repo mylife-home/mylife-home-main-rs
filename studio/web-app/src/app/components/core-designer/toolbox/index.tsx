@@ -22,7 +22,7 @@ import { useFireAsync } from '../../lib/use-error-handling';
 import { Deferred } from '../../lib/deferred';
 import { useCreatable } from '../component-creation-dnd';
 import { AppState } from '../../../store/types';
-import { Plugin, CoreToolboxDisplay, Position, ComponentDefinition } from '../../../store/core-designer/types';
+import { type Plugin, CoreToolboxDisplay, Position, ComponentDefinition } from '../../../store/core-designer/types';
 import { getInstanceIds, getInstance, getPlugin, getComponentIds, getComponentsMap, getActiveTemplateId, getInstanceStats, getPluginStats, getTemplate, getTemplateStats, getUsableTemplates } from '../../../store/core-designer/selectors';
 import { setComponent } from '../../../store/core-designer/actions';
 import { InstanceMenuButton, PluginMenuButton, TemplateMenuButton } from './menus';

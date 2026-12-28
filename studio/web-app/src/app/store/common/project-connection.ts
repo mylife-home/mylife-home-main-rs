@@ -1,4 +1,4 @@
-import { AnyAction } from '@reduxjs/toolkit';
+import { UnknownAction } from '@reduxjs/toolkit';
 import type { Notification } from '../../api/protocol';
 import type { SetNameProjectNotification, UpdateProjectNotification } from '../../api/project-manager';
 import { AppState, AppStore } from '../types';
@@ -27,11 +27,11 @@ interface Parameters {
   getOpenedProjectIdByNotifierId: (state: AppState, notifierId: string) => string;
 
   // action creators
-  setNotifier: ({ tabId, notifierId }: { tabId: string; notifierId: string }) => AnyAction;
-  clearAllNotifiers: () => AnyAction;
-  removeOpenedProject: ({ tabId }: { tabId: string }) => AnyAction;
-  updateProject: (updates: { tabId: string; update: UpdateProjectNotification }[]) => AnyAction;
-  updateTab: (tabId: string, data: DesignerTabActionData) => AnyAction;
+  setNotifier: ({ tabId, notifierId }: { tabId: string; notifierId: string }) => UnknownAction;
+  clearAllNotifiers: () => UnknownAction;
+  removeOpenedProject: ({ tabId }: { tabId: string }) => UnknownAction;
+  updateProject: (updates: { tabId: string; update: UpdateProjectNotification }[]) => UnknownAction;
+  updateTab: (tabId: string, data: DesignerTabActionData) => UnknownAction;
 }
 
 /**

@@ -40,8 +40,8 @@ const initialState: UiDesignerState = {
 
 const DEFAULT_SELECTION: Selection = { type: 'project' };
 
-export default createReducer(initialState, {
-  [TabsActionTypes.NEW]: (state, action: PayloadAction<NewTabAction>) => {
+export default createReducer(initialState, (builder) => {
+  builder.addCase(TabsActionTypes.NEW, (state, action: PayloadAction<NewTabAction, TabsActionTypes.NEW>) => {
     const { id, type, data } = action.payload;
     if (type !== TabType.UI_DESIGNER) {
       return;
@@ -64,9 +64,9 @@ export default createReducer(initialState, {
     };
 
     tableAdd(state.openedProjects, openedProject);
-  },
+  });
 
-  [TabsActionTypes.UPDATE]: (state, action: PayloadAction<UpdateTabAction>) => {
+  builder.addCase(TabsActionTypes.UPDATE, (state, action: PayloadAction<UpdateTabAction, TabsActionTypes.UPDATE>) => {
     const { id, data } = action.payload;
     const openedProject = state.openedProjects.byId[id];
     if (openedProject) {
@@ -74,21 +74,21 @@ export default createReducer(initialState, {
       const { projectId } = data as DesignerTabActionData;
       openedProject.projectId = projectId;
     }
-  },
+  });
 
-  [ActionTypes.REMOVE_OPENED_PROJECT]: (state, action: PayloadAction<ActionPayloads.RemoveOpenedProject>) => {
+  builder.addCase(ActionTypes.REMOVE_OPENED_PROJECT, (state, action: PayloadAction<ActionPayloads.RemoveOpenedProject, ActionTypes.REMOVE_OPENED_PROJECT>) => {
     const { tabId } = action.payload;
 
     tableRemove(state.openedProjects, tabId);
-  },
+  });
 
-  [ActionTypes.SET_NOTIFIER]: (state, action: PayloadAction<ActionPayloads.SetNotifier>) => {
+  builder.addCase(ActionTypes.SET_NOTIFIER, (state, action: PayloadAction<ActionPayloads.SetNotifier, ActionTypes.SET_NOTIFIER>) => {
     const { tabId, notifierId } = action.payload;
     const openedProject = state.openedProjects.byId[tabId];
     openedProject.notifierId = notifierId;
-  },
+  });
 
-  [ActionTypes.CLEAR_ALL_NOTIFIERS]: (state, action) => {
+  builder.addCase(ActionTypes.CLEAR_ALL_NOTIFIERS, (state, action) => {
     for (const openedProject of Object.values(state.openedProjects.byId)) {
       openedProject.notifierId = null;
       openedProject.components = [];
@@ -107,50 +107,50 @@ export default createReducer(initialState, {
     tableClear(state.styles);
     tableClear(state.windows);
     tableClear(state.templates);
-  },
+  });
 
-  [ActionTypes.UPDATE_PROJECT]: (state, action: PayloadAction<ActionPayloads.UpdateProject>) => {
+  builder.addCase(ActionTypes.UPDATE_PROJECT, (state, action: PayloadAction<ActionPayloads.UpdateProject, ActionTypes.UPDATE_PROJECT>) => {
     for (const { tabId, update } of action.payload) {
       const openedProject = state.openedProjects.byId[tabId];
       applyProjectUpdate(state, openedProject, update);
     }
-  },
+  });
 
-  [ActionTypes.SELECT]: (state, action: PayloadAction<ActionPayloads.Select>) => {
+  builder.addCase(ActionTypes.SELECT, (state, action: PayloadAction<ActionPayloads.Select, ActionTypes.SELECT>) => {
     const { tabId, selection } = action.payload;
     const openedProject = state.openedProjects.byId[tabId];
     openedProject.selection = selection;
-  },
+  });
 
   // Apply this change right away to improve designer UX, and debounce server update requests
   // Note that server update will apply anyway
-  [ActionTypes.SET_WINDOW_PROPERTIES]: (state, action: PayloadAction<ActionPayloads.SetWindowProperties>) => {
+  builder.addCase(ActionTypes.SET_WINDOW_PROPERTIES, (state, action: PayloadAction<ActionPayloads.SetWindowProperties, ActionTypes.SET_WINDOW_PROPERTIES>) => {
     const { windowId, properties } = action.payload;
     const window = state.windows.byId[windowId];
     Object.assign(window, properties);
     window.style.sort();
-  },
+  });
 
   // Apply this change right away to improve designer UX, and debounce server update requests
   // Note that server update will apply anyway
-  [ActionTypes.SET_TEMPLATE_PROPERTIES]: (state, action: PayloadAction<ActionPayloads.SetTemplateProperties>) => {
+  builder.addCase(ActionTypes.SET_TEMPLATE_PROPERTIES, (state, action: PayloadAction<ActionPayloads.SetTemplateProperties, ActionTypes.SET_TEMPLATE_PROPERTIES>) => {
     const { templateId, properties } = action.payload;
     const template = state.templates.byId[templateId];
     Object.assign(template, properties);
-  },
+  });
 
   // Apply this change right away to improve designer UX, and debounce server update requests
   // Note that server update will apply anyway
-  [ActionTypes.SET_CONTROL_PROPERTIES]: (state, action: PayloadAction<ActionPayloads.SetControlProperties>) => {
+  builder.addCase(ActionTypes.SET_CONTROL_PROPERTIES, (state, action: PayloadAction<ActionPayloads.SetControlProperties, ActionTypes.SET_CONTROL_PROPERTIES>) => {
     const { controlId, properties } = action.payload;
     const control = state.controls.byId[controlId];
     Object.assign(control, properties);
     control.style.sort();
-  },
+  });
 
   // Apply this change right away to improve designer UX, and debounce server update requests
   // Note that server update will apply anyway
-  [ActionTypes.MOVE_TEMPLATE_INSTANCE]: (state, action: PayloadAction<ActionPayloads.MoveTemplateInstance>) => {
+  builder.addCase(ActionTypes.MOVE_TEMPLATE_INSTANCE, (state, action: PayloadAction<ActionPayloads.MoveTemplateInstance, ActionTypes.MOVE_TEMPLATE_INSTANCE>) => {
     const { templateInstanceId, x, y } = action.payload;
     const templateInstance = state.templateInstances.byId[templateInstanceId];
 
@@ -161,7 +161,7 @@ export default createReducer(initialState, {
     if (y != null) {
       templateInstance.y = y;
     }
-  },
+  });
 });
 
 function applyProjectUpdate(state: UiDesignerState, openedProject: UiOpenedProject, update: UpdateProjectNotification) {

@@ -8,17 +8,17 @@ const initialState: OnlineLogsState = {
 
 const MAX_LOGS = 1000; // should match backend
 
-export default createReducer(initialState, {
-  [ActionTypes.SET_NOTIFICATION]: (state, action: PayloadAction<string>) => {
+export default createReducer(initialState, (builder) => {
+  builder.addCase(ActionTypes.SET_NOTIFICATION, (state, action: PayloadAction<string, ActionTypes.SET_NOTIFICATION>) => {
     state.notifierId = action.payload;
-  },
+  });
 
-  [ActionTypes.CLEAR_NOTIFICATION]: (state) => {
+  builder.addCase(ActionTypes.CLEAR_NOTIFICATION, (state) => {
     state.notifierId = null;
     state.items = [];
-  },
+  });
 
-  [ActionTypes.ADD_LOG_ITEMS]: (state, action: PayloadAction<LogItem[]>) => {
+  builder.addCase(ActionTypes.ADD_LOG_ITEMS, (state, action: PayloadAction<LogItem[], ActionTypes.ADD_LOG_ITEMS>) => {
     for (const item of action.payload) {
       if (state.items.length === MAX_LOGS) {
         state.items.shift();
@@ -26,5 +26,5 @@ export default createReducer(initialState, {
 
       state.items.push(item);
     }
-  },
+  });
 });

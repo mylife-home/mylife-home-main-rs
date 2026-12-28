@@ -1,10 +1,10 @@
-import { AnyAction, ThunkAction, ThunkDispatch } from '@reduxjs/toolkit';
+import { UnknownAction, ThunkAction, ThunkDispatch } from '@reduxjs/toolkit';
 import reducer from './reducer';
 
 export type AppState = ReturnType<typeof reducer>;
 
-export type AppDispatch = ThunkDispatch<AppState, unknown, AnyAction>;
-export type AppThunk<Result> = ThunkAction<Result, AppState, unknown, AnyAction>;
+export type AppDispatch = ThunkDispatch<AppState, unknown, UnknownAction>;
+export type AppThunk<Result> = ThunkAction<Result, AppState, unknown, UnknownAction>;
 
 export interface AppStore {
   dispatch: AppDispatch;

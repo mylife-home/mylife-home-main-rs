@@ -10,17 +10,17 @@ const initialState: OnlineStatusState = {
   status: DEFAULT_STATUS
 };
 
-export default createReducer(initialState, {
-  [ActionTypes.SET_NOTIFICATION]: (state, action: PayloadAction<string>) => {
+export default createReducer(initialState, (builder) => {
+  builder.addCase(ActionTypes.SET_NOTIFICATION, (state, action: PayloadAction<string, ActionTypes.SET_NOTIFICATION>) => {
     state.notifierId = action.payload;
-  },
+  });
 
-  [ActionTypes.CLEAR_NOTIFICATION]: (state) => {
+  builder.addCase(ActionTypes.CLEAR_NOTIFICATION, (state) => {
     state.notifierId = null;
     state.status = DEFAULT_STATUS;
-  },
+  });
 
-  [ActionTypes.SET_STATUS]: (state, action: PayloadAction<Status>) => {
+  builder.addCase(ActionTypes.SET_STATUS, (state, action: PayloadAction<Status, ActionTypes.SET_STATUS>) => {
     state.status = action.payload;
-  },
+  });
 });

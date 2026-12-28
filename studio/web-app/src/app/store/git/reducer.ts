@@ -10,21 +10,21 @@ const initialState: GitState = {
   chunks: createTable<Chunk>(),
 };
 
-export default createReducer(initialState, {
-  [ActionTypes.SET_NOTIFICATION]: (state, action: PayloadAction<ActionPayloads.SetNotification>) => {
+export default createReducer(initialState, (builder) => {
+  builder.addCase(ActionTypes.SET_NOTIFICATION, (state, action: PayloadAction<ActionPayloads.SetNotification, ActionTypes.SET_NOTIFICATION>) => {
     state.notifierId = action.payload;
-  },
+  });
 
-  [ActionTypes.CLEAR_NOTIFICATION]: (state) => {
+  builder.addCase(ActionTypes.CLEAR_NOTIFICATION, (state) => {
     state.notifierId = null;
     state.status = DEFAULT_STATUS;
-  },
+  });
 
-  [ActionTypes.SET_STATUS]: (state, action: PayloadAction<ActionPayloads.SetStatus>) => {
+  builder.addCase(ActionTypes.SET_STATUS, (state, action: PayloadAction<ActionPayloads.SetStatus, ActionTypes.SET_STATUS>) => {
     state.status = action.payload;
-  },
+  });
 
-  [ActionTypes.DIFF_DATA_SET]: (state, action: PayloadAction<ActionPayloads.GitDiffDataSet>) => {
+  builder.addCase(ActionTypes.DIFF_DATA_SET, (state, action: PayloadAction<ActionPayloads.GitDiffDataSet, ActionTypes.DIFF_DATA_SET>) => {
     // Try to keep staging
     const staging = state.files.allIds.filter(id => state.files.byId[id].staged);
 
@@ -55,15 +55,15 @@ export default createReducer(initialState, {
         file.staged = true;
       }
     }
-  },
+  });
 
-  [ActionTypes.DIFF_DATA_CLEAR]: (state) => {
+  builder.addCase(ActionTypes.DIFF_DATA_CLEAR, (state) => {
     tableClear(state.features);
     tableClear(state.files);
     tableClear(state.chunks);
-  },
+  });
 
-  [ActionTypes.DIFF_STAGE]: (state, action: PayloadAction<ActionPayloads.GitDiffStage>) => {
+  builder.addCase(ActionTypes.DIFF_STAGE, (state, action: PayloadAction<ActionPayloads.GitDiffStage, ActionTypes.DIFF_STAGE>) => {
     const { type, id, stage } = action.payload;
 
     switch (type) {
@@ -92,7 +92,7 @@ export default createReducer(initialState, {
         break;
       }
     }
-  },
+  });
 });
 
 function createFile(state: GitState, file: GitDiffFile) {

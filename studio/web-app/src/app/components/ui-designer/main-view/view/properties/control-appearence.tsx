@@ -11,7 +11,7 @@ import CodeIcon from '@material-ui/icons/Code';
 
 import { AppState } from '../../../../../store/types';
 import { UiControl } from '../../../../../store/ui-designer/types';
-import { UiControlDisplayData, UiControlTextData } from '../../../../../api/project-manager';
+import { UiControlDisplayData, UiControlDisplayMapItemData, UiControlTextData } from '../../../../../api/project-manager';
 import { MemberType } from '../../../../../api/component-model';
 import { getComponentMemberValueType } from '../../../../../store/ui-designer/selectors';
 import DeleteButton from '../../../../lib/delete-button';
@@ -112,7 +112,7 @@ const PropertiesControlDisplay: FunctionComponent<{ display: UiControlDisplayDat
 
     // if type has changed, we need to reset mappings values
     if (memberValueType !== newMemberValueType) {
-      props.map = display.map.map(item => ({
+      props.map = display.map.map((item): UiControlDisplayMapItemData => ({
         ...item, min: null, max: null, value: null, 
       }));
     }

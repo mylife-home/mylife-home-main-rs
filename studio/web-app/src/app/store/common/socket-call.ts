@@ -1,4 +1,4 @@
-import { AnyAction } from '@reduxjs/toolkit';
+import { UnknownAction } from '@reduxjs/toolkit';
 import { AppDispatch, AppState, AppThunk } from '../types';
 import { setError } from '../status/actions';
 import { socket } from './socket';
@@ -7,7 +7,7 @@ interface SocketCallOptions<TPayload, TResult> {
   /** Build the service argument, which is the payload by default. */
   mapper?: (payload: TPayload, state: AppState) => unknown;
   /** Build an action to dispatch with the result. */
-  resultAction?: (result: TResult) => AnyAction;
+  resultAction?: (result: TResult) => UnknownAction;
 }
 
 /**

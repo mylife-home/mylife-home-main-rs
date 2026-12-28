@@ -10,11 +10,9 @@ import { HistoryItemType } from '../../store/online-history/types';
 
 const useStyles = makeStyles((theme) => ({
   set: {
-    background: null,
     color: theme.palette.success.main
   },
   clear: {
-    background: null,
     color: theme.palette.error.main
   },
 }));

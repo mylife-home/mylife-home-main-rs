@@ -10,21 +10,21 @@ const initialState: OnlineHistoryState = {
 
 const MAX_ITEMS = 2000; // Cannot match backend because we spread component-set with state-set
 
-export default createReducer(initialState, {
-  [ActionTypes.SET_NOTIFICATION]: (state, action: PayloadAction<string>) => {
+export default createReducer(initialState, (builder) => {
+  builder.addCase(ActionTypes.SET_NOTIFICATION, (state, action: PayloadAction<string, ActionTypes.SET_NOTIFICATION>) => {
     state.notifierId = action.payload;
-  },
+  });
 
-  [ActionTypes.CLEAR_NOTIFICATION]: (state) => {
+  builder.addCase(ActionTypes.CLEAR_NOTIFICATION, (state) => {
     state.notifierId = null;
     state.items = createTable<HistoryItem>();
-  },
+  });
 
-  [ActionTypes.ADD_HISTORY_ITEMS]: (state, action: PayloadAction<HistoryItem[]>) => {
+  builder.addCase(ActionTypes.ADD_HISTORY_ITEMS, (state, action: PayloadAction<HistoryItem[], ActionTypes.ADD_HISTORY_ITEMS>) => {
     for (const item of action.payload) {
       addItem(state.items, item);
     }
-  },
+  });
 });
 
 function addItem(items: Table<HistoryItem>, newItem: HistoryItem) {

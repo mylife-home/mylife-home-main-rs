@@ -7,8 +7,8 @@ const initialState: TabsState = {
   activeId: null
 };
 
-export default createReducer(initialState, {
-  [ActionTypes.NEW]: (state, action: PayloadAction<NewTabAction>) => {
+export default createReducer(initialState, (builder) => {
+  builder.addCase(ActionTypes.NEW, (state, action: PayloadAction<NewTabAction, ActionTypes.NEW>) => {
     const { id, type, title, closable } = action.payload;
     const tab: TabState = {
       id,
@@ -23,9 +23,9 @@ export default createReducer(initialState, {
     state.allIds.push(id);
 
     activate(state, id);
-  },
+  });
 
-  [ActionTypes.CLOSE]: (state, action: PayloadAction<TabIdAction>) => {
+  builder.addCase(ActionTypes.CLOSE, (state, action: PayloadAction<TabIdAction, ActionTypes.CLOSE>) => {
     const tab = state.byId[action.payload.id];
 
     delete state.byId[tab.id];
@@ -44,9 +44,9 @@ export default createReducer(initialState, {
       const newActiveIndex = Math.min(tab.index, state.allIds.length - 1);
       activate(state, state.allIds[newActiveIndex]);
     }
-  },
+  });
 
-  [ActionTypes.MOVE]: (state, action: PayloadAction<MoveTabAction>) => {
+  builder.addCase(ActionTypes.MOVE, (state, action: PayloadAction<MoveTabAction, ActionTypes.MOVE>) => {
     const { id, position } = action.payload;
     const sourceIndex = state.byId[id].index;
     const targetIndex = position;
@@ -55,17 +55,17 @@ export default createReducer(initialState, {
     state.allIds.splice(targetIndex, 0, id);
 
     reindex(state);
-  },
+  });
 
-  [ActionTypes.ACTIVATE]: (state, action: PayloadAction<TabIdAction>) => {
+  builder.addCase(ActionTypes.ACTIVATE, (state, action: PayloadAction<TabIdAction, ActionTypes.ACTIVATE>) => {
     activate(state, action.payload.id);
-  },
+  });
 
-  [ActionTypes.UPDATE]: (state, action: PayloadAction<UpdateTabAction>) => {
+  builder.addCase(ActionTypes.UPDATE, (state, action: PayloadAction<UpdateTabAction, ActionTypes.UPDATE>) => {
     const { id, title } = action.payload;
     const tab = state.byId[id];
     tab.title = title;
-  },
+  });
 });
 
 function activate(state: TabsState, id: string) {

@@ -1,5 +1,6 @@
 {
     "compilerOptions": {
+        "strict": false,
         "alwaysStrict": true,
         "experimentalDecorators": true,
         "emitDecoratorMetadata": true,
@@ -7,7 +8,7 @@
         
         "module": "ESNext",
         "target": "ES2019",
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
         "esModuleInterop": true,
         "allowSyntheticDefaultImports": true,
 
@@ -20,9 +21,8 @@
         "skipLibCheck": true,
         "types": [],
 
-        "baseUrl": ".",
         "paths": {
-            "*": ["types/*"]
+            "*": ["./types/*"]
         },
     },
     "include": [

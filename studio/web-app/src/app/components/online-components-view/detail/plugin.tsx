@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import Box from '@material-ui/core/Box';
 
 import { AppState } from '../../../store/types';
-import { ConfigItem, Member, Plugin } from '../../../store/online-components-view/types';
+import { type ConfigItem, Member, type Plugin } from '../../../store/online-components-view/types';
 import { getPlugin } from '../../../store/online-components-view/selectors';
 import { StateIcon, ActionIcon, ConfigIcon } from '../../lib/icons';
 import { Title, SectionDivider, SectionTitle, Count, NameValue } from './layout';

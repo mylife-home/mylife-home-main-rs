@@ -8,7 +8,6 @@ import Menu from '@material-ui/core/Menu';
 
 const useStyles = makeStyles((theme) => ({
   badgeIcon: {
-    background: null,
     color: theme.palette.primary.main,
   },
 }));

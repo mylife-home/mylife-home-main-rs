@@ -1,4 +1,4 @@
-import { AnyAction, isAnyOf } from '@reduxjs/toolkit';
+import { UnknownAction, isAnyOf } from '@reduxjs/toolkit';
 import type { Notification } from '../../api/protocol';
 import { AppState, AppStore } from '../types';
 import { closeTab, newTab } from '../tabs/actions';
@@ -22,9 +22,9 @@ interface Parameters<TUpdateData, TUpdate> {
   hasTypedTab: (state: AppState) => boolean;
 
   // action creators
-  setNotification: (notifierId: string) => AnyAction;
-  clearNotification: () => AnyAction;
-  applyUpdates: (updates: TUpdate[]) => AnyAction;
+  setNotification: (notifierId: string) => UnknownAction;
+  clearNotification: () => UnknownAction;
+  applyUpdates: (updates: TUpdate[]) => UnknownAction;
 
   // parse
   parseUpdate: (updateData: TUpdateData) => TUpdate | TUpdate[];

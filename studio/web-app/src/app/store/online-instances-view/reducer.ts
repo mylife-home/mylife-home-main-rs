@@ -6,17 +6,17 @@ const initialState: OnlineInstancesViewState = {
   instances: {}
 };
 
-export default createReducer(initialState, {
-  [ActionTypes.SET_NOTIFICATION]: (state, action: PayloadAction<string>) => {
+export default createReducer(initialState, (builder) => {
+  builder.addCase(ActionTypes.SET_NOTIFICATION, (state, action: PayloadAction<string, ActionTypes.SET_NOTIFICATION>) => {
     state.notifierId = action.payload;
-  },
+  });
 
-  [ActionTypes.CLEAR_NOTIFICATION]: (state) => {
+  builder.addCase(ActionTypes.CLEAR_NOTIFICATION, (state) => {
     state.notifierId = null;
     state.instances = {};
-  },
+  });
 
-  [ActionTypes.PUSH_UPDATES]: (state, action: PayloadAction<Update[]>) => {
+  builder.addCase(ActionTypes.PUSH_UPDATES, (state, action: PayloadAction<Update[], ActionTypes.PUSH_UPDATES>) => {
     for (const update of action.payload) {
       switch (update.type) {
         case 'set': {
@@ -32,5 +32,5 @@ export default createReducer(initialState, {
         }
       }
     }
-  },
+  });
 });
