@@ -2,9 +2,9 @@ import type { ComponentSetHistoryRecord, HistoryRecord, StateHistoryRecord } fro
 import { setNotification, clearNotification, addHistoryItems } from './actions';
 import { hasOnlineHistoryTab, getNotifierId } from './selectors';
 import { HistoryItem, StateHistoryItem, ComponentHistoryItem } from './types';
-import { createNotifierEpic } from '../common/notifier-epic';
+import { createNotifier } from '../common/notifier';
 
-export default createNotifierEpic({
+export default createNotifier({
   notificationType: 'online/history',
   startNotifierService: 'online/start-notify-history',
   stopNotifierService: 'online/stop-notify-history',

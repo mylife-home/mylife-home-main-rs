@@ -1,5 +1,4 @@
 import React, { FunctionComponent, useCallback, useEffect, useState, useMemo } from 'react';
-import { useDispatch } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 import FormControl from '@material-ui/core/FormControl';
 import IconButton from '@material-ui/core/IconButton';
@@ -12,6 +11,7 @@ import MenuItem from '@material-ui/core/MenuItem';
 
 import { executeComponentAction } from '../../../store/online-components-view/actions';
 import { useReportError } from '../../lib/use-error-handling';
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { parseType, Type, Range, Enum } from '../../lib/member-types';
 
 const useStyles = makeStyles( (theme) => ({
@@ -58,7 +58,7 @@ const ExecuteComponentAction: FunctionComponent<{ componentId: string; action: s
 export default ExecuteComponentAction;
 
 function useActionConnect(componentId: string, action: string) {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   return useCallback((value: any) => dispatch(executeComponentAction({ componentId, action, value })), [dispatch, componentId, action]);
 }
 

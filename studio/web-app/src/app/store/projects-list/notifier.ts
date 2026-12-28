@@ -1,15 +1,10 @@
-import { map } from 'rxjs/operators';
-import { combineEpics } from 'redux-observable';
-
-import type { SetListNotification, ClearListNotification, RenameListNotification, UpdateListNotification, UiProjectInfo, CoreProjectInfo, ProjectType } from '../../api/project-manager';
-import { createNotifierEpic } from '../common/notifier-epic';
-import { createSocketCallEpic } from '../common/call-epic';
-import { newUiDesignerTab, newCoreDesignerTab } from '../tabs/actions';
+import type { SetListNotification, ClearListNotification, RenameListNotification, UpdateListNotification, UiProjectInfo, CoreProjectInfo } from '../../api/project-manager';
+import { createNotifier } from '../common/notifier';
 import { setNotification, clearNotification, pushUpdates } from './actions';
 import { getNotifierId, hasStartPageTab } from './selectors';
-import { Update, SetProject, ClearProject, RenameProject, BaseProjectItem, CoreProjectItem, UiProjectItem, ActionTypes } from './types';
+import { Update, SetProject, ClearProject, RenameProject, BaseProjectItem, CoreProjectItem, UiProjectItem } from './types';
 
-const notifierEpic = createNotifierEpic({
+export default createNotifier({
   notificationType: 'project-manager/list',
   startNotifierService: 'project-manager/start-notify-list',
   stopNotifierService: 'project-manager/stop-notify-list',
@@ -20,22 +15,6 @@ const notifierEpic = createNotifierEpic({
   applyUpdates: pushUpdates,
   parseUpdate: parseUpdate,
 });
-
-const createNewProjectEpic = createSocketCallEpic(ActionTypes.CREATE_NEW, 'project-manager/create-new', undefined, map(openCreatedProject));
-const duplicateProjectEpic = createSocketCallEpic(ActionTypes.DUPLICATE, 'project-manager/duplicate', undefined, map(openCreatedProject));
-const renameProjectEpic = createSocketCallEpic(ActionTypes.RENAME, 'project-manager/rename');
-const deleteProjectEpic = createSocketCallEpic(ActionTypes.DELETE, 'project-manager/delete');
-
-export default combineEpics(notifierEpic, createNewProjectEpic, duplicateProjectEpic, renameProjectEpic, deleteProjectEpic);
-
-function openCreatedProject({ type, createdId: projectId }: { type: ProjectType; createdId: string; }) {
-  switch (type) {
-    case 'core':
-      return newCoreDesignerTab({ projectId });
-    case 'ui':
-      return newUiDesignerTab({ projectId });
-  }
-}
 
 function parseUpdate(input: UpdateListNotification): Update {
   switch (input.operation) {

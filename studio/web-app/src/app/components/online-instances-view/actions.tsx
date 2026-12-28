@@ -1,11 +1,12 @@
 import React, { FunctionComponent, useCallback } from 'react';
 import { makeStyles } from '@material-ui/core/styles';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import Tooltip from '@material-ui/core/Tooltip';
 import IconButton from '@material-ui/core/IconButton';
 import SyncIcon from '@material-ui/icons/Sync';
 import SyncProblemIcon from '@material-ui/icons/SyncProblem';
 
+import { useAppDispatch } from '../lib/use-app-dispatch';
 import { AppState } from '../../store/types';
 import { getInstanceInfo } from '../../store/online-instances-view/selectors';
 import { executeSystemRestart } from '../../store/online-instances-view/actions';
@@ -53,6 +54,6 @@ function useInstanceInfo(instanceName: string) {
 }
 
 function useExecuteSystemRestart(instanceName: string) {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   return useCallback((failSafe: boolean) => dispatch(executeSystemRestart({ instanceName, failSafe })), [dispatch, instanceName]);
 }

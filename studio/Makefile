@@ -5,7 +5,7 @@ DOCKER_PACKAGE_VERSION ?= $(shell cargo metadata --no-deps --quiet --format-vers
 DOCKER_IMAGE_TAG ?= $(DOCKER_REPOSITORY)/$(DOCKER_PACKAGE_NAME):$(DOCKER_PACKAGE_VERSION)
 DOCKER_IMAGE_LATEST_TAG ?= $(DOCKER_REPOSITORY)/$(DOCKER_PACKAGE_NAME):latest
 
-.PHONY: ui-setup ui-gen-api ui-run ui-check ui-build run build docker-publish docker-build docker-run
+.PHONY: ui-setup ui-gen-api ui-run ui-check ui-test ui-build run build docker-publish docker-build docker-run
 
 ui-setup:
 	cd web-app && npm install
@@ -19,6 +19,9 @@ ui-run:
 
 ui-check:
 	cd web-app && npm run typecheck-watch
+
+ui-test:
+	cd web-app && npm run test
 
 ui-build:
 	cd web-app && npm run typecheck

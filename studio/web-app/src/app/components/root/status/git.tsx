@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useState } from 'react';
 import clsx from 'clsx';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 import Typography from '@material-ui/core/Typography';
 import SvgIcon from '@material-ui/core/SvgIcon';
@@ -8,10 +8,10 @@ import CachedIcon from '@material-ui/icons/Cached';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 
-import { AsyncDispatch } from '../../../store/types';
 import { gitRefresh } from '../../../store/git/actions';
 import { getGitBranch, getGitChangedFeatures, getGitCommitsCount } from '../../../store/git/selectors';
 import { useFireAsync } from '../../lib/use-error-handling';
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { StatusItem, StatusButton } from '../../lib/status-bar';
 import { useShowGitDialog } from './git-dialog';
 
@@ -79,7 +79,7 @@ const GitRefreshButton: FunctionComponent = () => {
   const { ahead, behind } = useSelector(getGitCommitsCount);
   const [refreshing, setRefreshing] = useState(false);
   const fireAsync = useFireAsync();
-  const dispatch = useDispatch<AsyncDispatch>();
+  const dispatch = useAppDispatch();
 
   const showCommitsCount = !!ahead || !!behind;
 

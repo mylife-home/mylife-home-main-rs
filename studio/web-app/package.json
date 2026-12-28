@@ -13,7 +13,8 @@
   },
   "scripts": {
     "typecheck": "tsc",
-    "typecheck-watch": "tsc --watch"
+    "typecheck-watch": "tsc --watch",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.ts\""
   },
   "devDependencies": {
     "@material-ui/core": "^4.11.0",

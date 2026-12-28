@@ -1,9 +1,9 @@
-import { createNotifierEpic } from '../common/notifier-epic';
+import { createNotifier } from '../common/notifier';
 import { setNotification, clearNotification, setStatus } from './actions';
 import { getNotifierId } from './selectors';
 import { Status } from './types';
 
-export default createNotifierEpic({
+export default createNotifier({
   notificationType: 'online/status',
   startNotifierService: 'online/start-notify-status',
   stopNotifierService: 'online/stop-notify-status',

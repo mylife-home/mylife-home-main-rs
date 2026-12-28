@@ -1,13 +1,10 @@
-import { combineEpics } from 'redux-observable';
-
 import type * as shared from '../../api/online';
-import { Update, SetPluginUpdate, ClearPluginUpdate, SetComponentUpdate, ClearComponentUpdate, SetStateUpdate, ActionTypes } from './types';
+import { Update, SetPluginUpdate, ClearPluginUpdate, SetComponentUpdate, ClearComponentUpdate, SetStateUpdate } from './types';
 import { setNotification, clearNotification, pushUpdates } from './actions';
 import { hasOnlineComponentsViewTab, getNotifierId } from './selectors';
-import { createNotifierEpic } from '../common/notifier-epic';
-import { createSocketCallEpic } from '../common/call-epic';
+import { createNotifier } from '../common/notifier';
 
-const notifierEpic = createNotifierEpic({
+export default createNotifier({
   notificationType: 'online/component',
   startNotifierService: 'online/start-notify-component',
   stopNotifierService: 'online/stop-notify-component',
@@ -18,10 +15,6 @@ const notifierEpic = createNotifierEpic({
   applyUpdates: pushUpdates,
   parseUpdate,
 });
-
-const executeComponentAction = createSocketCallEpic(ActionTypes.EXECUTE_COMPONENT_ACTION, 'online/execute-component-action');
-
-export default combineEpics(notifierEpic, executeComponentAction);
 
 function parseUpdate(updateData: shared.UpdateComponentData): Update {
   switch (`${updateData.type}-${updateData.operation}`) {

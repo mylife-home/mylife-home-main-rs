@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useCallback, useState, useEffect, useMemo } from 'react';
 import { useModal } from 'react-modal-hook';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { makeStyles } from '@material-ui/core/styles';
 import Dialog from '@material-ui/core/Dialog';
 import DialogTitle from '@material-ui/core/DialogTitle';
@@ -25,6 +25,7 @@ import { TransitionProps } from '../../dialogs/common';
 import { useSnackbar } from '../../dialogs/snackbar';
 import { useConfirmDialog } from '../../dialogs/confirm';
 import { useFireAsync } from '../../lib/use-error-handling';
+import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { AppState } from '../../../store/types';
 import { gitCommit, gitRestore, gitDiff, gitDiffDataClear, gitDiffStage } from '../../../store/git/actions';
 import { getGitAppUrl, makeGetGitStagingFeatures, makeGetGitStagingFiles, getGitDiffFeature, getGitDiffFile, hasGitDiffStaging, makeGetGitDiffDiscardFiles } from '../../../store/git/selectors';
@@ -109,7 +110,7 @@ export function useShowGitDialog() {
 }
 
 const GitDialogContent: FunctionComponent = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   // Load diff on show, clear on hide
   useEffect(() => {
@@ -130,7 +131,7 @@ const GitDialogContent: FunctionComponent = () => {
 
 const CommitPanel: FunctionComponent = () => {
   const classes = useStyles();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const { enqueueSnackbar } = useSnackbar();
   const [message, setMessage] = useState('');
@@ -290,7 +291,7 @@ function useIndentClass(indent: 0 | 1 | 2) {
 }
 
 function useStage(stage: boolean, type: 'feature' | 'file' | 'all', id?: string) {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   return useCallback(() => {
     dispatch(gitDiffStage({ type, id, stage }));
@@ -298,7 +299,7 @@ function useStage(stage: boolean, type: 'feature' | 'file' | 'all', id?: string)
 }
 
 function useDiscard(type: 'feature' | 'file' | 'all', id?: string) {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const showConfirm = useConfirmDialog();
   const { enqueueSnackbar } = useSnackbar();
