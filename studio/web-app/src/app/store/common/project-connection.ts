@@ -3,13 +3,14 @@ import type { Notification } from '../../api/protocol';
 import type { SetNameProjectNotification, UpdateProjectNotification } from '../../api/project-manager';
 import { AppState, AppStore } from '../types';
 import { closeTab, newTab } from '../tabs/actions';
+import { getTab } from '../tabs/selectors';
 import { TabType } from '../tabs/types';
 import { online } from '../status/actions';
 import { ProjectType } from '../projects-list/types';
 import { Batcher } from './batcher';
 import { DesignerTabActionData, OpenedProjectBase } from './designer-types';
 import { listenerMiddleware } from './listeners';
-import { flushProjectCalls } from './project-call';
+import { flushProjectCalls, optimisticEditFailed } from './project-call';
 import { socket } from './socket';
 import { reportFailure } from './socket-call';
 
@@ -46,12 +47,24 @@ export function createProjectConnection({ projectType, tabType, hasOpenedProject
       const openProject = async (tabId: string, projectId: string) => {
         const { notifierId } = await socket.call<{ notifierId: string; }>('project-manager/open', { type: projectType, id: projectId });
 
-        if (getOpenedProject(getState(), tabId)) {
-          dispatch(setNotifier({ tabId, notifierId }));
-        } else {
+        if (!getTab(getState(), tabId)) {
           // the tab has been closed in the meantime
           await socket.call('project-manager/close', { notifierId });
+          return;
         }
+
+        const { notifierId: previousNotifierId } = getOpenedProject(getState(), tabId);
+        dispatch(setNotifier({ tabId, notifierId }));
+
+        if (previousNotifierId) {
+          await socket.call('project-manager/close', { notifierId: previousNotifierId });
+        }
+      };
+
+      // Opening the project again makes the server send its whole content
+      const reloadProject = async (tabId: string) => {
+        flushProjectCalls(tabId);
+        await openProject(tabId, getOpenedProject(getState(), tabId).projectId);
       };
 
       const closeProject = async (tabId: string) => {
@@ -103,6 +116,16 @@ export function createProjectConnection({ projectType, tabType, hasOpenedProject
         effect: ({ payload: { id } }) => {
           if (getOpenedProject(getState(), id)) { // else it was another tab type
             reportFailure(dispatch, () => closeProject(id));
+          }
+        },
+      });
+
+      listenerMiddleware.startListening({
+        actionCreator: optimisticEditFailed,
+        effect: ({ payload: { tabId } }) => {
+          // without notifier, the project is about to be opened: its content will come anyway
+          if (getTab(getState(), tabId) && getOpenedProject(getState(), tabId)?.notifierId) {
+            reportFailure(dispatch, () => reloadProject(tabId));
           }
         },
       });

@@ -95,6 +95,7 @@ export const setComponent = createProjectCall(ActionTypes.SET_COMPONENT, {
 });
 
 export const moveComponents = createProjectCall(ActionTypes.MOVE_COMPONENTS, {
+  optimistic: true,
   mapper({ componentsIds, delta }: ActionPayloads.MoveComponents) {
     const { tabId, templateId, ids } = extractIdsListWithTemplate(componentsIds);
     const callData: CoreProjectCall = { operation: 'move-components', templateId, componentsIds: ids, delta };
@@ -103,6 +104,7 @@ export const moveComponents = createProjectCall(ActionTypes.MOVE_COMPONENTS, {
 });
 
 export const configureComponent = createProjectCall(ActionTypes.CONFIGURE_COMPONENT, {
+  optimistic: true,
   mapper({ componentId, configId, configValue }: ActionPayloads.ConfigureComponent) {
     const { tabId, templateId, id } = extractIdsWithTemplate(componentId);
     const callData: CoreProjectCall = { operation: 'configure-component', templateId, componentId: id, configId, configValue };

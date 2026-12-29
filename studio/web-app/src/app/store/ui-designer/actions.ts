@@ -155,6 +155,7 @@ export const cloneWindow = createProjectCall(ActionTypes.CLONE_WINDOW, {
 });
 
 export const setWindowProperties = createProjectCall(ActionTypes.SET_WINDOW_PROPERTIES, {
+  optimistic: true,
   mapper({ windowId, properties }: ActionPayloads.SetWindowProperties) {
     const { tabId, id } = extractIds(windowId);
 
@@ -213,6 +214,7 @@ export const cloneTemplate = createProjectCall(ActionTypes.CLONE_TEMPLATE, {
 });
 
 export const setTemplateProperties = createProjectCall(ActionTypes.SET_TEMPLATE_PROPERTIES, {
+  optimistic: true,
   mapper({ templateId, properties }: ActionPayloads.SetTemplateProperties) {
     const { tabId, id } = extractIds(templateId);
     const callData: UiProjectCall = { operation: 'set-template-properties', id, properties };
@@ -287,6 +289,7 @@ export const cloneControl = createProjectCall(ActionTypes.CLONE_CONTROL, {
 });
 
 export const setControlProperties = createProjectCall(ActionTypes.SET_CONTROL_PROPERTIES, {
+  optimistic: true,
   mapper({ controlId, properties }: ActionPayloads.SetControlProperties) {
     const { tabId, viewType, viewId, id } = extractControlIds(controlId);
 
@@ -344,6 +347,7 @@ export const cloneTemplateInstance = createProjectCall(ActionTypes.CLONE_TEMPLAT
 });
 
 export const moveTemplateInstance = createProjectCall(ActionTypes.MOVE_TEMPLATE_INSTANCE, {
+  optimistic: true,
   mapper({ templateInstanceId, x, y }: ActionPayloads.MoveTemplateInstance) {
     const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
     const callData: UiProjectCall = { operation: 'move-template-instance', viewType, viewId, id, x, y };
