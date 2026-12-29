@@ -7,10 +7,8 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import { TreeView } from '@mui/x-tree-view/TreeView';
+import { SimpleTreeView } from '@mui/x-tree-view/SimpleTreeView';
 import { TreeItem } from '@mui/x-tree-view/TreeItem';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
 import { TransitionProps, DialogText } from '../../dialogs/common';
 import { ElementPathNode } from '../main-view/common/element-path-breadcrumbs';
@@ -46,17 +44,17 @@ export function useShowValidationErrorsDialog() {
       };
 
       return (
-        <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={close} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
+        <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={close} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Erreurs de validation</DialogTitle>
 
           <DialogContent dividers>
             <DialogText value={'Le projet a les erreurs de validation suivantes :'} />
 
-            <TreeView className={classes.tree} defaultCollapseIcon={<ExpandMoreIcon />} defaultExpandIcon={<ChevronRightIcon />} defaultExpanded={treeData.nodeIds}>
+            <SimpleTreeView className={classes.tree} defaultExpandedItems={treeData.nodeIds}>
               {treeData.roots.map((node) => (
                 <TreeNode node={node} key={node.id} />
               ))}
-            </TreeView>
+            </SimpleTreeView>
 
             <DialogText value={`${treeData.errorsCount} erreurs`} />
           </DialogContent>
@@ -88,7 +86,7 @@ const TreeNode: FunctionComponent<{ node: Node }> = ({ node }) => {
   const { id, children } = node;
 
   return (
-    <TreeItem nodeId={id} label={label(node)}>
+    <TreeItem itemId={id} label={label(node)}>
       {children.map((node) => (
         <TreeNode node={node} key={node.id} />
       ))}

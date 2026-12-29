@@ -129,7 +129,7 @@ const IntegerEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }
       value={formatNumber(value)}
       onChange={(e) => onChange(parseNumber(e.target.value, 'int'))}
       type="number"
-      inputProps={{ step: 1 }}
+      slotProps={{ htmlInput: { step: 1 } }}
     />
   );
 };

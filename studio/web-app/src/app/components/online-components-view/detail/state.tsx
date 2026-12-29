@@ -15,7 +15,7 @@ const State: FunctionComponent<{ id: string }> = ({ id }) => {
   const member = plugin.members[state.name];
 
   return (
-    <Box p={3}>
+    <Box sx={{ p: 3 }}>
       <Title type='state' title={state.name} />
 
       <SectionTitle icon={ComponentIcon} value="Composant" />

@@ -2,6 +2,7 @@ import React, { FunctionComponent, createRef } from 'react';
 import { ModalProvider } from 'react-modal-hook';
 import { SnackbarProvider, SnackbarKey } from 'notistack';
 import { TransitionGroup } from 'react-transition-group'; // used by material-ui
+import { useTheme } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import ErrorDialog from './error';
@@ -22,6 +23,7 @@ const DialogProvider: FunctionComponent = ({ children }) => {
 export default DialogProvider;
 
 const SnackbarCustomizedProvider: FunctionComponent = ({ children }) => {
+  const { typography } = useTheme();
   const notistackRef = createRef<SnackbarProvider>();
 
   const onClickDismiss = (key: SnackbarKey) => () => { 
@@ -31,6 +33,7 @@ const SnackbarCustomizedProvider: FunctionComponent = ({ children }) => {
   return (
     <SnackbarProvider
       dense
+      style={{ fontSize: typography.body2.fontSize }}
       anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
       ref={notistackRef}
       action={(key) => (

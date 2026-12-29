@@ -2,12 +2,12 @@ import React, { FunctionComponent, useState, useCallback, useMemo, useRef, useEf
 import { useSelector } from 'react-redux';
 import { alpha } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
-import orange from '@mui/material/colors/orange';
+import { orange } from '@mui/material/colors';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
 import Collapse from '@mui/material/Collapse';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
@@ -83,10 +83,10 @@ const Hidden: FunctionComponent = ({ children }) => {
 
   return (
     <>
-      <ListItem button onClick={handleClick}>
+      <ListItemButton onClick={handleClick}>
         <ListItemIcon>{open ? <ExpandLess /> : <ExpandMore />}</ListItemIcon>
         <ListItemText primary="Cachés" />
-      </ListItem>
+      </ListItemButton>
 
       <Collapse in={open} timeout="auto" unmountOnExit>
         {children}
@@ -110,11 +110,11 @@ const Templates: FunctionComponent = () => {
 
   return (
     <>
-      <ListItem button onClick={handleClick}>
+      <ListItemButton onClick={handleClick}>
         <ListItemIcon>{open ? <ExpandLess /> : <ExpandMore />}</ListItemIcon>
 
         <ListItemText primary='Templates' />
-      </ListItem>
+      </ListItemButton>
 
       <Collapse in={open} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>
@@ -134,16 +134,15 @@ const Template: FunctionComponent<{ id: string }> = ({ id }) => {
   const stats = useSelector(useCallback((state: AppState) => getTemplateStats(state, id), [id]));
 
   return (
-    <ListItem className={cx(classes.indent1, stats.use === 'unused' && classes.unused)}>
+    <ListItem
+      className={cx(classes.indent1, stats.use === 'unused' && classes.unused)}
+      secondaryAction={<TemplateMenuButton id={template.id} />}
+    >
       <ListItemIcon>
         <DragButton definition={definition} />
       </ListItemIcon>
 
       <ListItemText primary={template.templateId} />
-
-      <ListItemSecondaryAction>
-        <TemplateMenuButton id={template.id} />
-      </ListItemSecondaryAction>
     </ListItem>
   );
 
@@ -178,14 +177,15 @@ const Instance: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> =
 
   return (
     <>
-      <ListItem button onClick={handleClick} className={cx(displayClass, useClass)}>
-        <ListItemIcon>{open ? <ExpandLess /> : <ExpandMore />}</ListItemIcon>
+      <ListItem
+        disablePadding
+        secondaryAction={<InstanceMenuButton id={instance.id} />}
+      >
+        <ListItemButton onClick={handleClick} className={cx(displayClass, useClass)}>
+          <ListItemIcon>{open ? <ExpandLess /> : <ExpandMore />}</ListItemIcon>
 
-        <ListItemText primary={instance.instanceName} />
-
-        <ListItemSecondaryAction>
-          <InstanceMenuButton id={instance.id} />
-        </ListItemSecondaryAction>
+          <ListItemText primary={instance.instanceName} />
+        </ListItemButton>
       </ListItem>
 
       <Collapse in={open} timeout="auto" unmountOnExit>
@@ -213,16 +213,15 @@ const Plugin: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> = (
   const useClass = stats.use === 'used' ? null : classes[stats.use];
 
   return (
-    <ListItem className={cx(displayClass, useClass)}>
+    <ListItem
+      className={cx(displayClass, useClass)}
+      secondaryAction={<PluginMenuButton id={plugin.id} />}
+    >
       <ListItemIcon>
         <DragButton definition={definition} />
       </ListItemIcon>
 
       <ListItemText primary={`${plugin.module}.${plugin.name}`} secondary={plugin.description} />
-
-      <ListItemSecondaryAction>
-        <PluginMenuButton id={plugin.id} />
-      </ListItemSecondaryAction>
     </ListItem>
   );
 };

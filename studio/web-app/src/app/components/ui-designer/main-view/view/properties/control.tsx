@@ -171,7 +171,7 @@ const DuplicateMenuItem: FunctionComponent<{ id: string; viewType: UiViewType; v
         )}
       </ListItemIcon>
 
-      <ListItemText primaryTypographyProps={{ className: textClasses }}>
+      <ListItemText slotProps={{ primary: { className: textClasses } }}>
         {viewType === 'window' && (view as UiWindow).windowId}
         {viewType === 'template' && (view as UiTemplate).templateId}
       </ListItemText>

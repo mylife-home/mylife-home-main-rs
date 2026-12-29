@@ -26,7 +26,7 @@ const TestValueEditor: FunctionComponent<TestValueEditorProps> = ({ className, v
           value={formatNumber(value)}
           onChange={(e) => onChange(parseNumber(e.target.value, 'int'))}
           type="number"
-          inputProps={{ min: rangeType.min, max: rangeType.max }}
+          slotProps={{ htmlInput: { min: rangeType.min, max: rangeType.max } }}
         />
       );
     }

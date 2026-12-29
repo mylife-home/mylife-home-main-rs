@@ -10,9 +10,9 @@ import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
 import Collapse from '@mui/material/Collapse';
 import IconButton from '@mui/material/IconButton';
 import ExpandMore from '@mui/icons-material/ExpandMore';
@@ -78,7 +78,7 @@ export function useShowGitDialog() {
       };
 
       return (
-        <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={close} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
+        <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={close} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Git</DialogTitle>
     
           <GitDialogContent />
@@ -248,23 +248,28 @@ const ListItemWithChildren: FunctionComponent<ListItemWithChildrenProps> = ({ ti
 
   return (
     <>
-      <ListItem button onClick={handleClick} className={indentClass}>
-        <ListItemIcon>
-          {open ? <ExpandMore /> : <NavigateNextIcon />}
-        </ListItemIcon>
-
-        <ListItemText primary={title} />
-
-        <ListItemSecondaryAction>
-          {!staged && (
-            <IconButton onClick={onDiscardClick}>
-              <UndoIcon />
+      <ListItem
+        disablePadding
+        secondaryAction={
+          <>
+            {!staged && (
+              <IconButton onClick={onDiscardClick}>
+                <UndoIcon />
+              </IconButton>
+            )}
+            <IconButton onClick={onMainClick}>
+              {staged ? <RemoveIcon /> : <AddIcon />}
             </IconButton>
-          )}
-          <IconButton onClick={onMainClick}>
-            {staged ? <RemoveIcon /> : <AddIcon />}
-          </IconButton>
-        </ListItemSecondaryAction>
+          </>
+        }
+      >
+        <ListItemButton onClick={handleClick} className={indentClass}>
+          <ListItemIcon>
+            {open ? <ExpandMore /> : <NavigateNextIcon />}
+          </ListItemIcon>
+
+          <ListItemText primary={title} />
+        </ListItemButton>
       </ListItem>
 
       <Collapse in={open} timeout="auto" unmountOnExit>

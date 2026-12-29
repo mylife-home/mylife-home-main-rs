@@ -16,7 +16,7 @@ const Plugin: FunctionComponent<{ id: string }> = ({ id }) => {
   const plugin = useSelector((state: AppState) => getPlugin(state, id));
   const { config, states, actions } = usePluginProps(plugin);
   return (
-    <Box p={3}>
+    <Box sx={{ p: 3 }}>
       <Title type="plugin" title={plugin.display} />
 
       <NameValue name="Nom" value={plugin.name} />

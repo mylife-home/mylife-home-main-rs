@@ -5,9 +5,9 @@ import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
 import Divider from '@mui/material/Divider';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -141,30 +141,35 @@ const StyleItem: FunctionComponent<{ id: string; selected: boolean; onSelect: ()
   };
 
   return (
-    <ListItem button selected={selected} onClick={onSelect}>
-      <ListItemIcon>
-        <StyleIcon />
-      </ListItemIcon>
-
-      <ListItemText primary={style.styleId} />
-
-      <ListItemSecondaryAction>
-        <Tooltip title="Renommer">
-          <IconButton onClick={onRename}>
-            <EditIcon />
-          </IconButton>
-        </Tooltip>
-
-        {usage.length === 0 ? (
-          <DeleteButton icon tooltip="Supprimer" onConfirmed={onRemove} />
-        ) : (
-          <Tooltip title="Supprimer">
-            <IconButton className={classes.deleteButton} onClick={onRemoveWithUsage}>
-              <DeleteIcon />
+    <ListItem
+      disablePadding
+      secondaryAction={
+        <>
+          <Tooltip title="Renommer">
+            <IconButton onClick={onRename}>
+              <EditIcon />
             </IconButton>
           </Tooltip>
-        )}
-      </ListItemSecondaryAction>
+
+          {usage.length === 0 ? (
+            <DeleteButton icon tooltip="Supprimer" onConfirmed={onRemove} />
+          ) : (
+            <Tooltip title="Supprimer">
+              <IconButton className={classes.deleteButton} onClick={onRemoveWithUsage}>
+                <DeleteIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+        </>
+      }
+    >
+      <ListItemButton selected={selected} onClick={onSelect}>
+        <ListItemIcon>
+          <StyleIcon />
+        </ListItemIcon>
+
+        <ListItemText primary={style.styleId} />
+      </ListItemButton>
     </ListItem>
   );
 };

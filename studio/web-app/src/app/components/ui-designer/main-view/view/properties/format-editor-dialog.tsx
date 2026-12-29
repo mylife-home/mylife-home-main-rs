@@ -89,7 +89,7 @@ const FormatDialog: FunctionComponent<FormatDialogProps> = ({ open, hideModal, o
   };
 
   return (
-    <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel} maxWidth="xl" fullWidth classes={{ paper: classes.dialog }}>
+    <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={cancel} maxWidth="xl" fullWidth classes={{ paper: classes.dialog }}>
       <DialogTitle id="dialog-title">Format</DialogTitle>
     
       <DialogContent dividers classes={{ root: classes.content }}>

@@ -54,22 +54,24 @@ const TypesSelector: FunctionComponent<{ value: HistoryItemType[]; onChange: OnC
       label='Types'
       value={selectValue}
       onChange={handleChange}
-      inputProps={{ className: classes.input }}
-      SelectProps={{
-        multiple: true,
-        renderValue: () => (
-          <div className={classes.chips}>
-            {types.filter(type => valueSet.has(type)).map((type) => (
-              <div key={type} className={classes.chip}>
-                <Tooltip title={<TypeLabel type={type} />}>
-                  <div>
-                    <TypeIcon type={type} />
-                  </div>
-                </Tooltip>
-              </div>
-            ))}
-          </div>
-        )
+      slotProps={{
+        htmlInput: { className: classes.input },
+        select: {
+          multiple: true,
+          renderValue: () => (
+            <div className={classes.chips}>
+              {types.filter(type => valueSet.has(type)).map((type) => (
+                <div key={type} className={classes.chip}>
+                  <Tooltip title={<TypeLabel type={type} />}>
+                    <div>
+                      <TypeIcon type={type} />
+                    </div>
+                  </Tooltip>
+                </div>
+              ))}
+            </div>
+          )
+        }
       }}
     >
       {types.map((type) => (

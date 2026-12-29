@@ -224,9 +224,12 @@ const MemberSelector: FunctionComponent<{ className?: string; list: MemberItem[]
         <TextField
           {...params}
           variant="outlined"
-          inputProps={{
-            ...params.inputProps,
-            autoComplete: 'new-password', // disable autocomplete and autofill
+          slotProps={{
+            ...params.slotProps,
+            htmlInput: {
+              ...params.slotProps.htmlInput,
+              autoComplete: 'new-password', // disable autocomplete and autofill
+            },
           }}
         />
       )}
@@ -307,7 +310,7 @@ const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hi
   };
 
   return (
-    <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel}>
+    <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={cancel}>
       <DialogTitle id="dialog-title">Gestion des patterns de binding</DialogTitle>
     
       <DialogContent dividers>

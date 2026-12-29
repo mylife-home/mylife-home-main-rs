@@ -29,9 +29,12 @@ const QuickAccess: FunctionComponent<{ className?: string; list: Item[]; onSelec
           {...params}
           variant="outlined"
           label="Accès rapide"
-          inputProps={{
-            ...params.inputProps,
-            autoComplete: 'new-password', // disable autocomplete and autofill
+          slotProps={{
+            ...params.slotProps,
+            htmlInput: {
+              ...params.slotProps.htmlInput,
+              autoComplete: 'new-password', // disable autocomplete and autofill
+            },
           }}
         />
       )}

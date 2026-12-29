@@ -11,7 +11,6 @@ import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
-import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
 import Tooltip from '@mui/material/Tooltip';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
@@ -69,7 +68,7 @@ const ManagementDialog: FunctionComponent<ManagementDialogProps> = ({ open, hide
   const { classes } = useStyles();
 
   return (
-    <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={hideModal} classes={{ paper: classes.dialog }} scroll='paper'>
+    <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={hideModal} classes={{ paper: classes.dialog }} scroll='paper'>
       <DialogTitle id="dialog-title">
         Templates
         <NewTemplateButton />
@@ -122,10 +121,9 @@ const TemplateItem: FunctionComponent<{ id: string; }> = ({ id }) => {
   const canDelete = template.usageComponents.length === 0;
 
   return (
-    <ListItem>
-      <ListItemText primary={template.templateId} />
-
-        <ListItemSecondaryAction>
+    <ListItem
+      secondaryAction={
+        <>
           <Tooltip title="Renommer">
             <IconButton onClick={onRename}>
               <EditIcon />
@@ -133,7 +131,10 @@ const TemplateItem: FunctionComponent<{ id: string; }> = ({ id }) => {
           </Tooltip>
 
           <DeleteButton icon tooltip="Supprimer" onConfirmed={onDelete} disabled={!canDelete} />
-        </ListItemSecondaryAction>
+        </>
+      }
+    >
+      <ListItemText primary={template.templateId} />
     </ListItem>
   );
 };

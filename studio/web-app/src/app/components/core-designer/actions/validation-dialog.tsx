@@ -78,7 +78,7 @@ export function useShowValidationDialog({ isConfirm = false }: { isConfirm?: boo
       };
 
       return (
-        <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
+        <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={cancel} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Problèmes de validation</DialogTitle>
     
           <DialogContent dividers>

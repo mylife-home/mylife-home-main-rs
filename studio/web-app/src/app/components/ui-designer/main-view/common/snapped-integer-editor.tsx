@@ -17,9 +17,11 @@ const SnapedIntegerEditor: FunctionComponent<SnapedIntegerEditorProps> = ({ null
       value={format(value)}
       onChange={(e) => onChange(parse(e.target.value, nullable))}
       type="number"
-      inputProps={{
-        min: 0,
-        step: snap,
+      slotProps={{
+        htmlInput: {
+          min: 0,
+          step: snap,
+        },
       }}
     />
   );

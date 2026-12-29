@@ -3,8 +3,8 @@ import { darken } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
-import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import FileCopyIcon from '@mui/icons-material/FileCopy';
@@ -90,14 +90,19 @@ export const ProjectItem: FunctionComponent<ProjectItemProps> = ({ id, info }) =
   const handleOpen = () => onOpen(id);
 
   return (
-    <ListItem button onClick={handleOpen}>
-      <ListItemText primary={id} secondary={info.join(', ')} />
-
-      <ListItemSecondaryAction>
-        <DuplicateButton id={id} className={classes.newButton} />
-        <RenameButton id={id} />
-        <DeleteButton icon tooltip="Supprimer" onConfirmed={handleDelete} />
-      </ListItemSecondaryAction>
+    <ListItem
+      disablePadding
+      secondaryAction={
+        <>
+          <DuplicateButton id={id} className={classes.newButton} />
+          <RenameButton id={id} />
+          <DeleteButton icon tooltip="Supprimer" onConfirmed={handleDelete} />
+        </>
+      }
+    >
+      <ListItemButton onClick={handleOpen}>
+        <ListItemText primary={id} secondary={info.join(', ')} />
+      </ListItemButton>
     </ListItem>
   );
 };

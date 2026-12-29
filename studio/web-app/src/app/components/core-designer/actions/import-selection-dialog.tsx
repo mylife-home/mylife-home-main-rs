@@ -8,7 +8,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import FormGroup from '@mui/material/FormGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -114,7 +114,7 @@ export function useImportSelectionDialog(showProjectSelection: boolean, showImpo
       };
 
       return (
-        <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={close} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown}>
+        <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={close} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Sélection de projet</DialogTitle>
 
           <DialogContent dividers>
@@ -174,9 +174,9 @@ const ProjectItem: FunctionComponent<{ id: string; selected: boolean; onSelect: 
   const info = useSelector((state: AppState) => getCoreProjectInfo(state, id));
 
   return (
-    <ListItem button onClick={onSelect} selected={selected}>
+    <ListItemButton onClick={onSelect} selected={selected}>
       <ListItemText primary={id} secondary={'TODO'} />
-    </ListItem>
+    </ListItemButton>
   );
 };
 

@@ -2,9 +2,7 @@ import React, { FunctionComponent, useContext, useMemo, useEffect, useState } fr
 import { makeStyles } from 'tss-react/mui';
 import { AutoSizer } from 'react-virtualized';
 import Divider from '@mui/material/Divider';
-import { TreeView as MuiTreeView } from '@mui/x-tree-view/TreeView';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { SimpleTreeView } from '@mui/x-tree-view/SimpleTreeView';
 
 import { NodeType, Selection } from '../common';
 import { ConfigContext, makeNodeId, NodeRepository, NodeRepositoryContext, Type, Config } from './common';
@@ -49,15 +47,14 @@ const TreeView: FunctionComponent<TreeViewProps> = ({ className, selection, onSe
 
   const { classes, cx } = useStyles();
 
-  const handleToggle = (event: React.SyntheticEvent, nodeIds: string[]) => {
-    setExpanded(nodeIds);
+  const handleToggle = (event: React.SyntheticEvent, itemIds: string[]) => {
+    setExpanded(itemIds);
   };
 
   const selected = selection ? makeNodeId(selection.type, selection.id) : null;
 
-  const handleSelect = (event: React.SyntheticEvent, nodeId: string) => {
-    const { type, id } = nodeRepository.get(nodeId);
-    onSelect({ type, id });
+  const handleSelect = (event: React.SyntheticEvent, itemId: string | null) => {
+    onSelect(itemId ? nodeRepository.get(itemId) : null);
   };
 
   const handleCollapse = () => {
@@ -87,19 +84,17 @@ const TreeView: FunctionComponent<TreeViewProps> = ({ className, selection, onSe
           {({ height, width }) => (
             <ConfigContext.Provider value={config}>
               <NodeRepositoryContext.Provider value={nodeRepository}>
-                <MuiTreeView
+                <SimpleTreeView
                   style={{ height, width }}
                   multiSelect={false}
-                  defaultCollapseIcon={<ExpandMoreIcon />}
-                  defaultExpandIcon={<ChevronRightIcon />}
-                  expanded={expanded}
-                  selected={selected}
-                  onNodeToggle={handleToggle}
-                  onNodeSelect={handleSelect}
+                  expandedItems={expanded}
+                  selectedItems={selected}
+                  onExpandedItemsChange={handleToggle}
+                  onSelectedItemsChange={handleSelect}
                   className={classes.tree}
                 >
                   <Root />
-                </MuiTreeView>
+                </SimpleTreeView>
               </NodeRepositoryContext.Provider>
             </ConfigContext.Provider>
           )}

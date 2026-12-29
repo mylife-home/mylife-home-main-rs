@@ -6,7 +6,7 @@ import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 
 import { TransitionProps, DialogText } from '../../dialogs/common';
@@ -49,7 +49,7 @@ export function useProjectSelectionDialog() {
       };
 
       return (
-        <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={close} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown}>
+        <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={close} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Sélection de projet</DialogTitle>
 
           <DialogContent dividers>
@@ -82,8 +82,8 @@ const ProjectItem: FunctionComponent<{ id: string; onSelect: () => void }> = ({ 
   const info = useSelector((state: AppState) => getCoreProjectInfo(state, id));
 
   return (
-    <ListItem button onClick={onSelect}>
+    <ListItemButton onClick={onSelect}>
       <ListItemText primary={id} secondary={`${info.componentsCounts[PluginUsage.UI]} composants UI`} />
-    </ListItem>
+    </ListItemButton>
   );
 };

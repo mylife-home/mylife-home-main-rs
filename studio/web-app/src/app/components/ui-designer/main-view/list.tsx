@@ -3,9 +3,9 @@ import { useSelector } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
 
 import { Container, Title } from '../../lib/main-view-layout';
 import { WindowIcon, TemplateIcon } from '../../lib/icons';
@@ -49,16 +49,17 @@ const WindowItem: FunctionComponent<{ id: string }> = ({ id }) => {
   const window = useSelector((state: AppState) => getWindow(state, id));
 
   return (
-    <ListItem button onClick={() => select({ type: 'window', id })}>
-      <ListItemIcon>
-        <WindowIcon />
-      </ListItemIcon>
+    <ListItem
+      disablePadding
+      secondaryAction={<WindowActions id={id} />}
+    >
+      <ListItemButton onClick={() => select({ type: 'window', id })}>
+        <ListItemIcon>
+          <WindowIcon />
+        </ListItemIcon>
 
-      <ListItemText primary={window.windowId} />
-
-      <ListItemSecondaryAction>
-        <WindowActions id={id} />
-      </ListItemSecondaryAction>
+        <ListItemText primary={window.windowId} />
+      </ListItemButton>
     </ListItem>
   );
 };
@@ -90,16 +91,17 @@ const TemplateItem: FunctionComponent<{ id: string }> = ({ id }) => {
   const template = useSelector((state: AppState) => getTemplate(state, id));
 
   return (
-    <ListItem button onClick={() => select({ type: 'template', id })}>
-      <ListItemIcon>
-        <TemplateIcon />
-      </ListItemIcon>
+    <ListItem
+      disablePadding
+      secondaryAction={<TemplateActions id={id} />}
+    >
+      <ListItemButton onClick={() => select({ type: 'template', id })}>
+        <ListItemIcon>
+          <TemplateIcon />
+        </ListItemIcon>
 
-      <ListItemText primary={template.templateId} />
-
-      <ListItemSecondaryAction>
-        <TemplateActions id={id} />
-      </ListItemSecondaryAction>
+        <ListItemText primary={template.templateId} />
+      </ListItemButton>
     </ListItem>
   );
 };

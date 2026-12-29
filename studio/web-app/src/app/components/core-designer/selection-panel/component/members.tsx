@@ -252,9 +252,12 @@ const NewBindingSelector: FunctionComponent<{ className?: string; list: BindingH
           {...params}
           variant="outlined"
           label="Nouveau binding"
-          inputProps={{
-            ...params.inputProps,
-            autoComplete: 'new-password', // disable autocomplete and autofill
+          slotProps={{
+            ...params.slotProps,
+            htmlInput: {
+              ...params.slotProps.htmlInput,
+              autoComplete: 'new-password', // disable autocomplete and autofill
+            },
           }}
         />
       )}

@@ -59,7 +59,7 @@ export function useRemoveUsageConfirmDialog() {
     };
 
     return (
-      <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown}>
+      <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={cancel} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown}>
         <DialogTitle id="dialog-title">{title}</DialogTitle>
 
         <DialogContent dividers>

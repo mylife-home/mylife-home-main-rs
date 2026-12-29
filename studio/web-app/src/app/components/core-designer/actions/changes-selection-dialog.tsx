@@ -7,7 +7,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import Collapse from '@mui/material/Collapse';
@@ -222,7 +222,7 @@ export function useShowChangesDialog() {
       };
 
       return (
-        <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
+        <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={cancel} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Changements engendrés</DialogTitle>
 
           <DialogContent dividers>
@@ -615,13 +615,13 @@ const ChangeItem: FunctionComponent<ChangeItemProps> = ({
   const onCheck = () => onSetSelected(!selected);
 
   return (
-    <ListItem className={indentClass} button onClick={onCheck} disabled={disabled}>
+    <ListItemButton className={indentClass} onClick={onCheck} disabled={disabled}>
       <ListItemIcon>
         <Checkbox edge="start" color="primary" checked={selected} tabIndex={-1} />
       </ListItemIcon>
 
       <ListItemText disableTypography primary={<Typography variant="body1">{title}</Typography>} secondary={<div className={classes.changeDetailsContainer}>{children}</div>} />
-    </ListItem>
+    </ListItemButton>
   );
 };
 
@@ -650,7 +650,7 @@ const ItemWithChildren: FunctionComponent<{ indent: number; title: string; stats
 
   return (
     <>
-      <ListItem button onClick={handleClick} className={indentClass}>
+      <ListItemButton onClick={handleClick} className={indentClass}>
         {checked && onCheckChange && (
           <ListItemIcon>
             <Checkbox
@@ -668,7 +668,7 @@ const ItemWithChildren: FunctionComponent<{ indent: number; title: string; stats
 
         <ListItemText primary={title} secondary={formatStats(stats)} />
         {open ? <ExpandLess /> : <ExpandMore />}
-      </ListItem>
+      </ListItemButton>
 
       <Collapse in={open} timeout="auto" unmountOnExit>
         <List component="div">

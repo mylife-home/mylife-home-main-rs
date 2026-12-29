@@ -11,7 +11,7 @@ const Instance: FunctionComponent<{ id: string }> = ({ id }) => {
   const instance = useSelector((state: AppState) => getInstance(state, id));
 
   return (
-    <Box p={3}>
+    <Box sx={{ p: 3 }}>
       <Title type='instance' title={instance.display} />
       <Count value={instance.plugins.length} singular='plugin' plural='plugins' />
       <Count value={instance.components.length} singular='component' plural='components' />

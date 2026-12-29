@@ -19,7 +19,7 @@ const LevelSelector: FunctionComponent<LevelSelectorProps> = ({ value, onChange,
   };
 
   return (
-    <TextField {...props} select value={level ? level.id : ''} onChange={handleChange} inputProps={{ className: levelClass }}>
+    <TextField {...props} select value={level ? level.id : ''} onChange={handleChange} slotProps={{ htmlInput: { className: levelClass } }}>
       <MenuItem value={null}>{'-'}</MenuItem>
 
       {levels.map(level => (

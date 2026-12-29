@@ -6,7 +6,7 @@ import { Title } from './layout';
 
 const None: FunctionComponent = () => {
   return (
-    <Box p={3}>
+    <Box sx={{ p: 3 }}>
       <Title title='<Aucune sélection>' />
     </Box>
   );

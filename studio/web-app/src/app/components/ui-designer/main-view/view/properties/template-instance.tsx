@@ -12,7 +12,7 @@ import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import EditIcon from '@mui/icons-material/Edit';
 import FileCopyIcon from '@mui/icons-material/FileCopy';
 import SettingsInputComponentIcon from '@mui/icons-material/SettingsInputComponent';
@@ -280,7 +280,7 @@ const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hi
   };
 
   return (
-    <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel} maxWidth={false}>
+    <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={cancel} maxWidth={false}>
       <DialogTitle id="dialog-title">Pattern de sélection de bindings</DialogTitle>
     
       <DialogContent dividers className={classes.container}>
@@ -332,7 +332,7 @@ const BindingList: FunctionComponent<BindingListProps> = ({ exportData, bindings
             <Icon className={classes.bindingIcon} />
             <Typography className={classes.bindingId}>{exportId}</Typography>
             <Typography className={classes.bindingType} variant="overline">{valueType}</Typography>
-            <TextField className={classes.bindingValue} InputProps={{ readOnly: true }} variant="outlined" placeholder={bulkPattern} value={value} />
+            <TextField className={classes.bindingValue} slotProps={{ input: { readOnly: true } }} variant="outlined" placeholder={bulkPattern} value={value} />
           </div>
         );
       })}
@@ -347,11 +347,11 @@ const ComponentList: FunctionComponent<{ componentData: ComponentData; onClick: 
       {componentData.slice(0, 20).map(component => {
         const Icon = getMemberIcon(component.memberType);
         return (
-          <ListItem key={component.value} button className={classes.listItem} onClick={() => onClick(component.value)}>
+          <ListItemButton key={component.value} className={classes.listItem} onClick={() => onClick(component.value)}>
             <Icon className={classes.listItemIcon} />
             <Typography className={classes.listItemValue}>{component.value}</Typography>
             <Typography className={classes.listItemType} variant="overline">{component.valueType}</Typography>
-          </ListItem>
+          </ListItemButton>
         );
       })}
     </List>

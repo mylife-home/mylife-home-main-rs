@@ -203,9 +203,12 @@ const PropertySelector: FunctionComponent<{ className?: string; list: PropertyIt
         <TextField
           {...params}
           variant="outlined"
-          inputProps={{
-            ...params.inputProps,
-            autoComplete: 'new-password', // disable autocomplete and autofill
+          slotProps={{
+            ...params.slotProps,
+            htmlInput: {
+              ...params.slotProps.htmlInput,
+              autoComplete: 'new-password', // disable autocomplete and autofill
+            },
           }}
         />
       )}

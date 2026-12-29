@@ -50,14 +50,14 @@ export default ResourceSelector;
 
 const InputRenderer: FunctionComponent<{ params: AutocompleteRenderInputParams; value: string; label: string }> = ({ params, value, label }) => {
   const { classes } = useStyles();
-  const editorValue = (params.inputProps as { value: string })?.value;
+  const editorValue = (params.slotProps.htmlInput as { value: string })?.value;
   const showImage = label && editorValue === label; // do not show image while editing
 
-  params.InputProps.startAdornment = (
+  const startAdornment = (
     <InputAdornment position="start">{showImage ? <Image resource={value} className={classes.image} /> : <div className={classes.image} />}</InputAdornment>
   );
 
-  return <TextField {...params} variant="outlined" />;
+  return <TextField {...params} variant="outlined" slotProps={{ ...params.slotProps, input: { ...params.slotProps.input, startAdornment } }} />;
 };
 
 const OptionRenderer: FunctionComponent<{ id: string }> = ({ id }) => {

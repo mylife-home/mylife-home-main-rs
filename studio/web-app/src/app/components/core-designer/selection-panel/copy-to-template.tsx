@@ -115,9 +115,12 @@ const TemplateSelector: FunctionComponent<{ className?: string; list: string[]; 
           {...params}
           variant="outlined"
           label="Template"
-          inputProps={{
-            ...params.inputProps,
-            autoComplete: 'new-password', // disable autocomplete and autofill
+          slotProps={{
+            ...params.slotProps,
+            htmlInput: {
+              ...params.slotProps.htmlInput,
+              autoComplete: 'new-password', // disable autocomplete and autofill
+            },
           }}
         />
       )}

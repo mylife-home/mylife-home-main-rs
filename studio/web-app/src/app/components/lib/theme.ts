@@ -1,3 +1,4 @@
+import type {} from '@mui/x-tree-view/themeAugmentation';
 import { type Theme, createTheme, responsiveFontSizes } from '@mui/material/styles';
 import { blue, green, orange, pink, red } from '@mui/material/colors';
 
@@ -88,9 +89,14 @@ export const theme = responsiveFontSizes(createTheme({
     MuiInputBase: {
       styleOverrides: {
         root: { lineHeight: '1.1876em' },
-        input: { height: '1.1876em', padding: '6px 0 7px' },
-        inputSizeSmall: { paddingTop: 3 },
-        inputMultiline: { height: 'auto' },
+        input: {
+          height: '1.1876em',
+          padding: '6px 0 7px',
+          variants: [
+            { props: { size: 'small' }, style: { paddingTop: 3 } },
+            { props: { multiline: true }, style: { height: 'auto' } },
+          ],
+        },
       },
     },
     MuiInputLabel: {
@@ -115,11 +121,16 @@ export const theme = responsiveFontSizes(createTheme({
     MuiLink: {
       defaultProps: { underline: 'hover' },
     },
-    MuiListItem: {
+    MuiListItemButton: {
       styleOverrides: {
         root: ({ theme }) => ({
           '&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible': selected(theme),
         }),
+      },
+    },
+    MuiListItemIcon: {
+      styleOverrides: {
+        root: { minWidth: 56 },
       },
     },
     MuiMenu: {
@@ -136,7 +147,9 @@ export const theme = responsiveFontSizes(createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        inputSizeSmall: { paddingTop: 10.5, paddingBottom: 10.5 },
+        input: {
+          variants: [{ props: { size: 'small' }, style: { paddingTop: 10.5, paddingBottom: 10.5 } }],
+        },
       },
     },
     MuiRadio: {
@@ -147,6 +160,9 @@ export const theme = responsiveFontSizes(createTheme({
     },
     MuiSelect: {
       defaultProps: { variant: 'standard' },
+    },
+    MuiSimpleTreeView: {
+      defaultProps: { itemChildrenIndentation: 17 },
     },
     MuiSlider: {
       defaultProps: { size: 'small' },
@@ -184,6 +200,11 @@ export const theme = responsiveFontSizes(createTheme({
     },
     MuiToolbar: {
       defaultProps: { variant: 'dense' },
+    },
+    MuiTreeItem: {
+      styleOverrides: {
+        content: { paddingTop: 0, paddingBottom: 0 },
+      },
     },
     MuiTooltip: {
       defaultProps: { disableInteractive: true },

@@ -114,7 +114,7 @@ const RangeEditor: FunctionComponent<EditorProps> = ({ uniqueId, type, onExecute
   const { classes } = useStyles();
   return (
     <div className={classes.container}>
-      <TextField className={classes.editor} value={value} onChange={(e) => setValue(e.target.value)} type="number" inputProps={{ step: 1, min: range.min, max: range.max }} />
+      <TextField className={classes.editor} value={value} onChange={(e) => setValue(e.target.value)} type="number" slotProps={{ htmlInput: { step: 1, min: range.min, max: range.max } }} />
       <ExecuteButton onClick={execute} />
     </div>
   );

@@ -4,9 +4,9 @@ import SvgIcon from '@mui/material/SvgIcon';
 import List from '@mui/material/List';
 import Divider from '@mui/material/Divider';
 import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 
@@ -56,12 +56,12 @@ export const Section: FunctionComponent<SectionProps> = ({ title, icon, onClick 
   const Icon = icon;
 
   return (
-    <ListItem button className={classes.section} onClick={onClick}>
+    <ListItemButton className={classes.section} onClick={onClick}>
       <ListItemIcon>
         <Icon />
       </ListItemIcon>
-      <ListItemText primary={title} primaryTypographyProps={{ variant: 'h6' }} />
-    </ListItem>
+      <ListItemText primary={title} slotProps={{ primary: { variant: 'h6' } }} />
+    </ListItemButton>
   );
 };
 
@@ -71,20 +71,22 @@ export const Item: FunctionComponent<ItemProps> = ({ title, icon, onClick, secon
   const SecondaryIcon = secondary?.icon;
 
   return (
-    <ListItem button className={classes.item} onClick={onClick}>
-      <ListItemIcon>
-        <Icon />
-      </ListItemIcon>
-      <ListItemText primary={title} />
-      {secondary && (
-        <ListItemSecondaryAction>
-          <Tooltip title={secondary.tooltip}>
-            <IconButton edge="end" onClick={secondary.onClick}>
-              <SecondaryIcon />
-            </IconButton>
-          </Tooltip>
-        </ListItemSecondaryAction>
+    <ListItem
+      disablePadding
+      secondaryAction={secondary && (
+        <Tooltip title={secondary.tooltip}>
+          <IconButton edge="end" onClick={secondary.onClick}>
+            <SecondaryIcon />
+          </IconButton>
+        </Tooltip>
       )}
+    >
+      <ListItemButton className={classes.item} onClick={onClick}>
+        <ListItemIcon>
+          <Icon />
+        </ListItemIcon>
+        <ListItemText primary={title} />
+      </ListItemButton>
     </ListItem>
   );
 };

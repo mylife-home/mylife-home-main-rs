@@ -5,9 +5,9 @@ import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
 import Divider from '@mui/material/Divider';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
@@ -170,43 +170,47 @@ const ResourceItem: FunctionComponent<{ id: string; selected: boolean; onSelect:
   };
 
   return (
-    <ListItem button selected={selected} onClick={onSelect}>
-      <ListItemIcon>
-        <ResourceIcon />
-      </ListItemIcon>
-
-      <ListItemText primary={resource.resourceId} secondary={`${resource.mime} - ${formatBinaryLength(resource)}`} />
-
-      <ListItemSecondaryAction>
-        <Tooltip title="Renommer">
-          <IconButton onClick={onRename}>
-            <EditIcon />
-          </IconButton>
-        </Tooltip>
-
-        <Tooltip title="Télécharger">
-          <IconButton onClick={() => download(resource)}>
-            <CloudDownloadIcon />
-          </IconButton>
-        </Tooltip>
-
-        <Tooltip title="Remplacer">
-          <UploadButton className={classes.newButton} accept="image/*" onUploadFiles={onReplace}>
-            <CloudUploadIcon />
-          </UploadButton>
-        </Tooltip>
-
-
-        {usage.length === 0 ? (
-          <DeleteButton icon tooltip="Supprimer" onConfirmed={onRemove} />
-        ) : (
-          <Tooltip title="Supprimer">
-            <IconButton className={classes.deleteButton} onClick={onRemoveWithUsage}>
-              <DeleteIcon />
+    <ListItem
+      disablePadding
+      secondaryAction={
+        <>
+          <Tooltip title="Renommer">
+            <IconButton onClick={onRename}>
+              <EditIcon />
             </IconButton>
           </Tooltip>
-        )}
-      </ListItemSecondaryAction>
+
+          <Tooltip title="Télécharger">
+            <IconButton onClick={() => download(resource)}>
+              <CloudDownloadIcon />
+            </IconButton>
+          </Tooltip>
+
+          <Tooltip title="Remplacer">
+            <UploadButton className={classes.newButton} accept="image/*" onUploadFiles={onReplace}>
+              <CloudUploadIcon />
+            </UploadButton>
+          </Tooltip>
+
+          {usage.length === 0 ? (
+            <DeleteButton icon tooltip="Supprimer" onConfirmed={onRemove} />
+          ) : (
+            <Tooltip title="Supprimer">
+              <IconButton className={classes.deleteButton} onClick={onRemoveWithUsage}>
+                <DeleteIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+        </>
+      }
+    >
+      <ListItemButton selected={selected} onClick={onSelect}>
+        <ListItemIcon>
+          <ResourceIcon />
+        </ListItemIcon>
+
+        <ListItemText primary={resource.resourceId} secondary={`${resource.mime} - ${formatBinaryLength(resource)}`} />
+      </ListItemButton>
     </ListItem>
   );
 };

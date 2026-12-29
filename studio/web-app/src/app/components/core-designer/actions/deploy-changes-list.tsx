@@ -2,6 +2,7 @@ import React, { FunctionComponent, useCallback, useState, useMemo, useEffect } f
 import { makeStyles } from 'tss-react/mui';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
@@ -46,10 +47,10 @@ const InstanceItem: FunctionComponent<{ instance: Instance }> = ({ instance }) =
 
   return (
     <>
-      <ListItem button onClick={handleClick}>
+      <ListItemButton onClick={handleClick}>
         <ListItemText primary={`Instance '${instance.name}'`} secondary={detail} />
         {open ? <ExpandLess /> : <ExpandMore />}
-      </ListItem>
+      </ListItemButton>
 
       <Collapse in={open} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>

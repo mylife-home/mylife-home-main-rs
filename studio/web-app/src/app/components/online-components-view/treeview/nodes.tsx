@@ -48,7 +48,7 @@ const Instance: FunctionComponent<{ id: string }> = ({ id }) => {
 
   return (
     <TreeItem
-      nodeId={nodeId}
+      itemId={nodeId}
       label={
         <LabelContainer>
           <LabelIcon type="instance" />
@@ -70,7 +70,7 @@ const Plugin: FunctionComponent<{ id: string }> = ({ id }) => {
 
   return (
     <TreeItem
-      nodeId={nodeId}
+      itemId={nodeId}
       label={
         <LabelContainer>
           <LabelIcon type="plugin" />
@@ -92,7 +92,7 @@ const Component: FunctionComponent<{ id: string }> = ({ id }) => {
 
   return (
     <TreeItem
-      nodeId={nodeId}
+      itemId={nodeId}
       label={
         <LabelContainer>
           <LabelIcon type="component" />
@@ -114,7 +114,7 @@ const State: FunctionComponent<{ id: string }> = ({ id }) => {
 
   return (
     <TreeItem
-      nodeId={nodeId}
+      itemId={nodeId}
       label={
         <LabelContainer>
           <LabelIcon type="state" />

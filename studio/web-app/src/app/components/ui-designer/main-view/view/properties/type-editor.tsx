@@ -79,7 +79,7 @@ function useType(value: string) {
 const Unhandled: FunctionComponent<{ reason: string }> = ({ reason }) => {
   const { classes } = useComponentStyles();
   return (
-    <Box fontStyle="italic" className={classes.component}>
+    <Box sx={{ fontStyle: 'italic' }} className={classes.component}>
       ({reason})
     </Box>
   );
@@ -95,8 +95,8 @@ const RangeEditor: FunctionComponent<ItemProps & { min: number; max: number }> =
 
   return (
     <div className={cx(componentClasses.component, classes.floatEditorContainer)}>
-      <TextField label="min" value={format(item.min)} onChange={(e) => onChange({ min: parse(e.target.value, 'int') })} type="number" inputProps={{ min, max }} />
-      <TextField label="max" value={format(item.max)} onChange={(e) => onChange({ max: parse(e.target.value, 'int') })} type="number" inputProps={{ min, max }} />
+      <TextField label="min" value={format(item.min)} onChange={(e) => onChange({ min: parse(e.target.value, 'int') })} type="number" slotProps={{ htmlInput: { min, max } }} />
+      <TextField label="max" value={format(item.max)} onChange={(e) => onChange({ max: parse(e.target.value, 'int') })} type="number" slotProps={{ htmlInput: { min, max } }} />
       <Slider min={min} max={max} value={[item.min, item.max]} onChange={onSliderChange} />
     </div>
   );

@@ -51,7 +51,7 @@ export function useInputDialog() {
     };
 
     return (
-      <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel} scroll="paper" maxWidth="sm" fullWidth>
+      <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={cancel} scroll="paper" maxWidth="sm" fullWidth>
         {title && <DialogTitle id="dialog-title">{title}</DialogTitle>}
 
         <DialogContent dividers>

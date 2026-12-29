@@ -1,7 +1,6 @@
 import React, { FunctionComponent, createContext, useContext, useMemo } from 'react';
 import { Theme as MuiTheme, useTheme as useMuiTheme, darken, alpha } from '@mui/material/styles';
-import orange from '@mui/material/colors/orange';
-import teal from '@mui/material/colors/teal';
+import { orange, teal } from '@mui/material/colors';
 import { GRID_STEP_SIZE } from './defs';
 
 export interface CanvasTheme {
