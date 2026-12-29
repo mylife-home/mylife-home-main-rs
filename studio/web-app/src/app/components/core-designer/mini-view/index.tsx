@@ -1,9 +1,8 @@
 import React, { FunctionComponent, useState, useCallback } from 'react';
-import { useSelector } from 'react-redux';
 import { darken } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
 
-import { useTabPanelId } from '../../lib/tab-panel';
+import { useTabSelector } from '../../lib/use-tab-selector';
 import { LAYER_SIZE } from '../drawing/defs';
 import { Point } from '../drawing/types';
 import SquareBox from './square-box';
@@ -12,7 +11,6 @@ import Component from './component';
 import MainViewMark from './main-view-mark';
 import { usePosition } from '../drawing/viewport-manips';
 
-import { AppState } from '../../../store/types';
 import { getComponentIds } from '../../../store/core-designer/selectors';
 
 export interface MiniViewProps {
@@ -32,16 +30,13 @@ const MiniView: FunctionComponent<MiniViewProps> = ({ className }) => {
   const { classes, cx } = useStyles();
   const [size, setSize] = useState(1);
   const scale = size / LAYER_SIZE;
-  const { componentIds } = useConnect();
   const clickHandler = useClickHandler(scale);
 
   return (
     <SquareBox adjust='height' className={cx(classes.container, className)}>
       <Canvas size={size} scale={scale} onSizeChange={setSize} onClick={clickHandler}>
 
-        {componentIds.map((id) => (
-          <Component key={id} componentId={id} />
-        ))}
+        <Components />
 
         <MainViewMark scale={scale}/>
 
@@ -66,9 +61,11 @@ function useClickHandler(scale: number) {
   }, [scale, setLayerPosition]);
 }
 
-function useConnect() {
-  const tabId = useTabPanelId();
-  return {
-    componentIds: useSelector((state: AppState) => getComponentIds(state, tabId))
-  };
-}
+// The list is read inside the canvas, which is rendered after the rest of the page:
+// received from outside, it could still contain items deleted from the store
+const Components: FunctionComponent = () => {
+  const componentIds = useTabSelector(getComponentIds);
+  return componentIds.map(id => (
+    <Component key={id} componentId={id} />
+  ));
+};

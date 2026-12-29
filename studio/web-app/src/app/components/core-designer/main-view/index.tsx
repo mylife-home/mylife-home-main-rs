@@ -2,7 +2,6 @@ import React, { FunctionComponent, useCallback, useRef, useState, useMemo } from
 import { useSelector } from 'react-redux';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
-import { useTabPanelId } from '../../lib/tab-panel';
 import { useTabSelector } from '../../lib/use-tab-selector';
 import { useSelectComponents } from '../selection';
 import { Konva, Layer } from '../drawing/konva';
@@ -17,13 +16,11 @@ import { CanvasTheme, useCanvasTheme } from '../drawing/theme';
 import { computeComponentRect, computeMemberRect } from '../drawing/shapes';
 import { createBindingData, isBindingTarget } from '../binding-tools';
 
-import { AppState } from '../../../store/types';
 import { getComponentIds, getBindingIds, getComponentsMap, getComponentDefinitionPropertiesGetter } from '../../../store/core-designer/selectors';
 import * as types from '../../../store/core-designer/types';
 import { setBinding } from '../../../store/core-designer/actions';
 
 const MainView: FunctionComponent = () => {
-  const { componentIds, bindingIds } = useConnect();
   const stageRef = useRef<Konva.Stage>(null);
   const onDrop = useNewBinding();
 
@@ -33,17 +30,13 @@ const MainView: FunctionComponent = () => {
     <Canvas stageRef={stageRef} onMetaDrag={onMetaDrag}>
       <BindingDndProvider stage={stageRef.current} onDrop={onDrop}>
         <Layer name='bindings'>
-          {bindingIds.map(id => (
-            <Binding key={id} bindingId={id} />
-          ))}
+          <Bindings />
 
           <BindingDndMark />
         </Layer>
 
         <Layer name='components'>
-          {componentIds.map(id => (
-            <Component key={id} componentId={id} />  
-          ))}
+          <Components />
 
           {selectingRect && (
             <SelectingMark rect={selectingRect} />
@@ -56,13 +49,22 @@ const MainView: FunctionComponent = () => {
 
 export default MainView;
 
-function useConnect() {
-  const tabId = useTabPanelId();
-  return {
-    componentIds: useSelector(useCallback((state: AppState) => getComponentIds(state, tabId), [tabId])),
-    bindingIds: useSelector(useCallback((state: AppState) => getBindingIds(state, tabId), [tabId])),
-  };
-}
+// The lists are read inside the canvas, which is rendered after the rest of the page:
+// received from outside, they could still contain items deleted from the store
+
+const Bindings: FunctionComponent = () => {
+  const bindingIds = useTabSelector(getBindingIds);
+  return bindingIds.map(id => (
+    <Binding key={id} bindingId={id} />
+  ));
+};
+
+const Components: FunctionComponent = () => {
+  const componentIds = useTabSelector(getComponentIds);
+  return componentIds.map(id => (
+    <Component key={id} componentId={id} />
+  ));
+};
 
 function useNewBinding() {
   const theme = useCanvasTheme();
