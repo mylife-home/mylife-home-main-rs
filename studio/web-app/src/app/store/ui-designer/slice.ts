@@ -47,7 +47,7 @@ const slice = createSlice({
   reducers: {
     removeOpenedProject(state, action: PayloadAction<{ tabId: string; }>) {
       const { tabId } = action.payload;
-
+      removeProjectContent(state, state.openedProjects.byId[tabId]);
       tableRemove(state.openedProjects, tabId);
     },
 
@@ -76,6 +76,8 @@ const slice = createSlice({
       tableClear(state.styles);
       tableClear(state.windows);
       tableClear(state.templates);
+      tableClear(state.controls);
+      tableClear(state.templateInstances);
     },
 
     updateProject(state, action: PayloadAction<{ tabId: string; update: UpdateProjectNotification; }[]>) {
@@ -183,6 +185,23 @@ export const {
 } = slice.actions;
 export default slice.reducer;
 
+function removeProjectContent(state: UiDesignerState, openedProject: UiOpenedProject) {
+  const windows = openedProject.windows.map(id => state.windows.byId[id]);
+  const templates = openedProject.templates.map(id => state.templates.byId[id]);
+
+  for (const view of [...windows, ...templates]) {
+    tableRemoveAll(state.controls, view.controls);
+    tableRemoveAll(state.templateInstances, view.templates);
+  }
+
+  tableRemoveAll(state.windows, openedProject.windows);
+  tableRemoveAll(state.templates, openedProject.templates);
+  tableRemoveAll(state.components, openedProject.components);
+  tableRemoveAll(state.plugins, openedProject.plugins);
+  tableRemoveAll(state.resources, openedProject.resources);
+  tableRemoveAll(state.styles, openedProject.styles);
+}
+
 function applyProjectUpdate(state: UiDesignerState, openedProject: UiOpenedProject, update: UpdateProjectNotification) {
   switch (update.operation) {
     case 'set-name': {
@@ -192,12 +211,7 @@ function applyProjectUpdate(state: UiDesignerState, openedProject: UiOpenedProje
     }
 
     case 'reset': {
-      tableRemoveAll(state.components, openedProject.components);
-      tableRemoveAll(state.plugins, openedProject.plugins);
-      tableRemoveAll(state.resources, openedProject.resources);
-      tableRemoveAll(state.styles, openedProject.styles);
-      tableRemoveAll(state.windows, openedProject.windows);
-      tableRemoveAll(state.templates, openedProject.templates);
+      removeProjectContent(state, openedProject);
 
       openedProject.components = [];
       openedProject.plugins = [];

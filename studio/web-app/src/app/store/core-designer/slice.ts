@@ -20,11 +20,7 @@ const slice = createSlice({
   reducers: {
     removeOpenedProject(state, action: PayloadAction<{ tabId: string; }>) {
       const { tabId } = action.payload;
-      const openedProject = state.openedProjects.byId[tabId];
-      tableRemoveAll(state.instances, openedProject.instances);
-      tableRemoveAll(state.plugins, openedProject.plugins);
-      tableRemoveAll(state.components, openedProject.components);
-      tableRemoveAll(state.bindings, openedProject.bindings);
+      removeProjectContent(state, state.openedProjects.byId[tabId]);
       tableRemove(state.openedProjects, tabId);
     },
 
@@ -175,6 +171,19 @@ export const {
 } = slice.actions;
 export default slice.reducer;
 
+function removeProjectContent(state: CoreDesignerState, openedProject: CoreOpenedProject) {
+  const templates = openedProject.templates.map(id => state.templates.byId[id]);
+
+  for (const view of [openedProject, ...templates]) {
+    tableRemoveAll(state.components, view.components);
+    tableRemoveAll(state.bindings, view.bindings);
+  }
+
+  tableRemoveAll(state.templates, openedProject.templates);
+  tableRemoveAll(state.instances, openedProject.instances);
+  tableRemoveAll(state.plugins, openedProject.plugins);
+}
+
 function applyProjectUpdate(state: CoreDesignerState, openedProject: CoreOpenedProject, update: UpdateProjectNotification) {
   switch (update.operation) {
     case 'set-name': {
@@ -184,11 +193,7 @@ function applyProjectUpdate(state: CoreDesignerState, openedProject: CoreOpenedP
     }
 
     case 'reset': {
-      tableRemoveAll(state.instances, openedProject.instances);
-      tableRemoveAll(state.plugins, openedProject.plugins);
-      tableRemoveAll(state.templates, openedProject.templates);
-      tableRemoveAll(state.components, openedProject.components);
-      tableRemoveAll(state.bindings, openedProject.bindings);
+      removeProjectContent(state, openedProject);
 
       openedProject.activeTemplate = null;
       openedProject.viewSelection = null;
