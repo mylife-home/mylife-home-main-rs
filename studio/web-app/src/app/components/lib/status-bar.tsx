@@ -1,4 +1,4 @@
-import React, { forwardRef, FunctionComponent } from 'react';
+import React, { forwardRef, FunctionComponent, PropsWithChildren } from 'react';
 import { makeStyles } from 'tss-react/mui';
 
 import Toolbar from '@mui/material/Toolbar';
@@ -40,7 +40,7 @@ const useStyles = makeStyles()((theme) => ({
   }
 }));
 
-const StatusBar: FunctionComponent<{ className?: string }> = ({ className, children }) => {
+const StatusBar: FunctionComponent<PropsWithChildren<{ className?: string }>> = ({ className, children }) => {
   const { classes, cx } = useStyles();
 
   return (
@@ -96,7 +96,7 @@ export const StatusItemWithPopover: FunctionComponent<React.HTMLAttributes<HTMLD
   );
 };
 
-export const StatusButton: FunctionComponent<{ onClick?: () => void; }> = ({ onClick, children }) => {
+export const StatusButton: FunctionComponent<PropsWithChildren<{ onClick?: () => void; }>> = ({ onClick, children }) => {
   const { classes } = useStyles();
   return (
     <Button color="inherit" onClick={onClick} className={classes.button}>

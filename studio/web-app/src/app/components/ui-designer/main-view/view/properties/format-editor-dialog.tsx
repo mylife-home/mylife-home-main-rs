@@ -93,7 +93,7 @@ const FormatDialog: FunctionComponent<FormatDialogProps> = ({ open, hideModal, o
       <DialogTitle id="dialog-title">Format</DialogTitle>
     
       <DialogContent dividers classes={{ root: classes.content }}>
-        <SplitPane split="vertical" defaultSize={300} minSize={300}>
+        <SplitPane defaultSize={300} minSize={300}>
           <TestPanel format={format} context={context} updateTestValue={updateTestValue} />
           <CodeEditor value={format} onChange={setFormat} />
         </SplitPane>

@@ -1,4 +1,4 @@
-import React, { FunctionComponent, CSSProperties, useMemo } from 'react';
+import React, { FunctionComponent, PropsWithChildren, CSSProperties, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { darken } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
@@ -59,7 +59,7 @@ const useStyles = makeStyles()((theme) => ({
   }
 }));
 
-const Wrapper: FunctionComponent<{ style?: CSSProperties; noPadding?: boolean; selected: boolean }> = ({ style, children, noPadding = false, selected }) => {
+const Wrapper: FunctionComponent<PropsWithChildren<{ style?: CSSProperties; noPadding?: boolean; selected: boolean }>> = ({ style, children, noPadding = false, selected }) => {
   const { classes, cx } = useStyles();
 
   return <div className={cx(classes.wrapper, { [classes.wrapperNoPadding]: noPadding, [classes.wrapperSelected]: selected })} style={style}>{children}</div>;

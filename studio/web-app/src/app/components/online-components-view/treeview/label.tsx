@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import React, { FunctionComponent, PropsWithChildren } from 'react';
 import { keyframes } from 'tss-react';
 import { makeStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
@@ -42,7 +42,7 @@ const useLabelStyles = makeStyles()((theme) => ({
 
 }));
 
-export const LabelContainer: FunctionComponent = ({ children }) => {
+export const LabelContainer: FunctionComponent<PropsWithChildren> = ({ children }) => {
   const { classes } = useLabelStyles();
   return <div className={classes.container}>{children}</div>;
 };
@@ -54,7 +54,7 @@ export const LabelIcon: FunctionComponent<{ type: NodeType }> = ({ type }) => {
   return <Icon className={classes.icon} />;
 };
 
-export const LabelPart: FunctionComponent<{ flashing?: boolean; bold?: boolean }> = ({ flashing = false, bold = false, children }) => {
+export const LabelPart: FunctionComponent<PropsWithChildren<{ flashing?: boolean; bold?: boolean }>> = ({ flashing = false, bold = false, children }) => {
   const { classes, cx } = useLabelStyles();
   return <Typography className={cx(classes.part, { [classes.bold]: bold, [classes.flash]: flashing })}>{children}</Typography>;
 };

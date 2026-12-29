@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useCallback, useState, useMemo, createContext, useContext } from 'react';
+import React, { FunctionComponent, PropsWithChildren, useCallback, useState, useMemo, createContext, useContext } from 'react';
 import { useModal } from 'react-modal-hook';
 import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
@@ -602,7 +602,7 @@ interface ChangeItemProps {
   disabled?: boolean;
 }
 
-const ChangeItem: FunctionComponent<ChangeItemProps> = ({
+const ChangeItem: FunctionComponent<PropsWithChildren<ChangeItemProps>> = ({
   indent,
   title,
   disabled,
@@ -625,7 +625,7 @@ const ChangeItem: FunctionComponent<ChangeItemProps> = ({
   );
 };
 
-const ChangeDetailLine: FunctionComponent<{ highlight?: boolean }> = ({ children, highlight = false }) => {
+const ChangeDetailLine: FunctionComponent<PropsWithChildren<{ highlight?: boolean }>> = ({ children, highlight = false }) => {
   return (
     <Typography variant="body2" color={highlight ? 'error' : 'textSecondary'}>
       {children}
@@ -633,7 +633,7 @@ const ChangeDetailLine: FunctionComponent<{ highlight?: boolean }> = ({ children
   );
 };
 
-const ItemWithChildren: FunctionComponent<{ indent: number; title: string; stats: StatsItem; checked?: TriState; onCheckChange?: () => void }> = ({
+const ItemWithChildren: FunctionComponent<PropsWithChildren<{ indent: number; title: string; stats: StatsItem; checked?: TriState; onCheckChange?: () => void }>> = ({
   indent,
   title,
   stats,

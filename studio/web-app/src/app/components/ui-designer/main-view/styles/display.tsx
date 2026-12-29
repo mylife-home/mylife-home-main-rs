@@ -1,4 +1,4 @@
-import React, { ReactNode, FunctionComponent, useMemo, useState, useEffect, useCallback } from 'react';
+import React, { ReactNode, FunctionComponent, PropsWithChildren, useMemo, useState, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { darken } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
@@ -114,7 +114,7 @@ const DisplayEditor: FunctionComponent<{ id: string;  className?: string; onToVi
   );
 };
 
-const DisplayTemplate: FunctionComponent<{ id: string; className?: string; buttons: ReactNode; }> = ({ id, className, buttons, children }) => {
+const DisplayTemplate: FunctionComponent<PropsWithChildren<{ id: string; className?: string; buttons: ReactNode; }>> = ({ id, className, buttons, children }) => {
   const { classes, cx } = useStyles();
   const style = useSelector((state: AppState) => getStyle(state, id));
 

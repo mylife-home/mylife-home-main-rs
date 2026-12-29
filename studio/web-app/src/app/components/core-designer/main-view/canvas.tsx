@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useCallback, useLayoutEffect, MutableRefObject, useState } from 'react';
+import React, { FunctionComponent, PropsWithChildren, useCallback, useLayoutEffect, MutableRefObject, useState } from 'react';
 import useResizeObserver from '@react-hook/resize-observer';
 import { makeStyles } from 'tss-react/mui';
 
@@ -20,7 +20,7 @@ export interface MetaDragEvent {
   position: { x: number; y: number; };
 }
 
-const Canvas: FunctionComponent<{ stageRef: MutableRefObject<Konva.Stage>; onMetaDrag: (e: MetaDragEvent) => void; }> = ({ stageRef, onMetaDrag, children }) => {
+const Canvas: FunctionComponent<PropsWithChildren<{ stageRef: MutableRefObject<Konva.Stage>; onMetaDrag: (e: MetaDragEvent) => void; }>> = ({ stageRef, onMetaDrag, children }) => {
   const { classes } = useStyles();
   const ref = useDroppable(stageRef.current);
   const { viewInfo } = useViewInfo();

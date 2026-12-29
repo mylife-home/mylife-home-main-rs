@@ -1,4 +1,4 @@
-import React, { FunctionComponent, createContext, useState, useMemo, useContext, useCallback, useEffect } from 'react';
+import React, { FunctionComponent, PropsWithChildren, createContext, useState, useMemo, useContext, useCallback, useEffect } from 'react';
 import * as types from '../../../store/core-designer/types';
 import { Konva } from '../drawing/konva';
 import { useCursorPositionConverter } from '../drawing/viewport-manips';
@@ -41,7 +41,7 @@ export function useBindingDndInfo() {
   return value;
 }
 
-export const BindingDndProvider: FunctionComponent<{ stage: Konva.Stage, onDrop: (source: BindingSource, mousePosition: types.Position) => void }> = ({ children, stage, onDrop }) => {
+export const BindingDndProvider: FunctionComponent<PropsWithChildren<{ stage: Konva.Stage, onDrop: (source: BindingSource, mousePosition: types.Position) => void }>> = ({ children, stage, onDrop }) => {
   const [value, setValue] = useState<BindingDnd>(null);
   const convertCursorPosition = useCursorPositionConverter(stage);
   

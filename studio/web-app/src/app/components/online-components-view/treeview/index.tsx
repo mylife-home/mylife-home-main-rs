@@ -1,9 +1,9 @@
 import React, { FunctionComponent, useContext, useMemo, useEffect, useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
-import { AutoSizer } from 'react-virtualized';
 import Divider from '@mui/material/Divider';
 import { SimpleTreeView } from '@mui/x-tree-view/SimpleTreeView';
 
+import AutoSizer from '../../lib/auto-sizer';
 import { NodeType, Selection } from '../common';
 import { ConfigContext, makeNodeId, NodeRepository, NodeRepositoryContext, Type, Config } from './common';
 import TypeSelector from './type-selector';

@@ -1,4 +1,4 @@
-import React, { FunctionComponent, createContext, useState, useMemo, useContext, useCallback, useEffect } from 'react';
+import React, { FunctionComponent, PropsWithChildren, createContext, useState, useMemo, useContext, useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
 import { useSafeSelector } from './drawing/use-safe-selector';
@@ -21,7 +21,7 @@ interface ComponentMoveContextProps {
 
 export const ComponentMoveContext = createContext<ComponentMoveContextProps>(null);
 
-export const ComponentMoveProvider: FunctionComponent = ({ children }) => {
+export const ComponentMoveProvider: FunctionComponent<PropsWithChildren> = ({ children }) => {
   const componentsIds = useTabSelector(getSelectedComponents);
   const [delta, setDelta] = useState<types.Position>(null);
 

@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useRef, useLayoutEffect, useCallback } from 'react';
+import React, { FunctionComponent, PropsWithChildren, useRef, useLayoutEffect, useCallback } from 'react';
 import useResizeObserver from '@react-hook/resize-observer';
 
 import { Konva, Layer } from '../drawing/konva';
@@ -12,7 +12,7 @@ export interface CanvasProps {
   onClick: (pos: Point) => void;
 }
 
-const Canvas: FunctionComponent<CanvasProps> = ({ size, scale, onSizeChange, onClick, children }) => {
+const Canvas: FunctionComponent<PropsWithChildren<CanvasProps>> = ({ size, scale, onSizeChange, onClick, children }) => {
   const stageRef = useRef<Konva.Stage>(null);
   useStageContainerSize(stageRef, onSizeChange);
   const mouseMoveHandler = useMouseHandler(stageRef, onClick);

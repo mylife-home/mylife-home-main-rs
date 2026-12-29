@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import React, { FunctionComponent, PropsWithChildren, useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { alpha } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
@@ -74,7 +74,7 @@ const Toolbox: FunctionComponent<{ className?: string }> = ({ className }) => {
 
 export default Toolbox;
 
-const Hidden: FunctionComponent = ({ children }) => {
+const Hidden: FunctionComponent<PropsWithChildren> = ({ children }) => {
   const [open, setOpen] = useState(false);
 
   const handleClick = () => {

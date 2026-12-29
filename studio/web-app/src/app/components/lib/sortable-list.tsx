@@ -1,10 +1,12 @@
-import React, { FunctionComponent, Children, useRef, useMemo, createContext, useContext } from 'react';
+import React, { FunctionComponent, PropsWithChildren, Children, useRef, useMemo, createContext, useContext } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import { XYCoord } from 'dnd-core';
 import { useDrag, useDrop, DropTargetMonitor, ConnectDragSource } from 'react-dnd';
 import List, { ListProps } from '@mui/material/List';
 import ListItem, { ListItemProps } from '@mui/material/ListItem';
 import ImportExportIcon from '@mui/icons-material/ImportExport';
+
+import { useDndRef } from './use-dnd-ref';
 
 // see https://react-dnd.github.io/react-dnd/examples/sortable/simple
 // see https://react-dnd.github.io/react-dnd/examples/customize/handles-and-previews
@@ -29,10 +31,9 @@ const MoveHandleContext = createContext<MoveHandleContextProps>(null);
 
 interface DragItem {
   index: number;
-  type: string;
 }
 
-export const SortableListItem: FunctionComponent<ListItemProps & { useChildAsPreview?: boolean }> = ({ style, children, useChildAsPreview = false, ...props }) => {
+export const SortableListItem: FunctionComponent<PropsWithChildren<ListItemProps & { useChildAsPreview?: boolean }>> = ({ style, children, useChildAsPreview = false, ...props }) => {
   const dropRef = useRef<HTMLDivElement>(null);
   const { moveItem } = useContext(SortableListContext);
   const { index } = useContext(SortableListItemContext);
@@ -88,11 +89,14 @@ export const SortableListItem: FunctionComponent<ListItemProps & { useChildAsPre
   });
 
   const [{ isDragging }, drag, preview] = useDrag({
-    item: { type: sortableListSymbol, index },
+    type: sortableListSymbol,
+    item: { index },
     collect: (monitor: any) => ({
       isDragging: monitor.isDragging(),
     }),
   });
+
+  const previewRef = useDndRef(preview);
 
   drop(dropRef);
 
@@ -110,7 +114,7 @@ export const SortableListItem: FunctionComponent<ListItemProps & { useChildAsPre
     if (!React.isValidElement(child)) {
       throw new Error('Invalid child');
     }
-    const childWithRef = React.cloneElement(child, { ref: preview } as any);
+    const childWithRef = React.cloneElement(child, { ref: previewRef } as any);
 
     return (
       <MoveHandleContext.Provider value={moveHandleContext}>
@@ -146,16 +150,17 @@ const useHandleStyles = makeStyles()((theme) => ({
 export const SortableListMoveHandle: FunctionComponent<{ className?: string }> = ({ className }) => {
   const { classes, cx } = useHandleStyles();
   const { drag } = useContext(MoveHandleContext);
+  const dragRef = useDndRef(drag);
 
   return (
-    <div ref={drag} className={cx(classes.container, className)}>
+    <div ref={dragRef} className={cx(classes.container, className)}>
       <ImportExportIcon />
     </div>
   );
 };
 
 // Only works if children are an array of (indirect) items, i.e.: each child correspond to exactly one item
-export const SortableList: FunctionComponent<ListProps & { moveItem: (from: number, to: number) => void }> = ({ moveItem, children, ...props }) => {
+export const SortableList: FunctionComponent<PropsWithChildren<ListProps & { moveItem: (from: number, to: number) => void }>> = ({ moveItem, children, ...props }) => {
   const listContext: SortableListContextProps = useMemo(() => ({ moveItem }), [moveItem]);
 
   return (
@@ -169,7 +174,7 @@ export const SortableList: FunctionComponent<ListProps & { moveItem: (from: numb
   );
 };
 
-const SortableListItemWrapper: FunctionComponent<{ index: number }> = ({ index, children }) => {
+const SortableListItemWrapper: FunctionComponent<PropsWithChildren<{ index: number }>> = ({ index, children }) => {
   const itemContext: SortableListItemContextProps = useMemo(() => ({ index }), [index]);
   return <SortableListItemContext.Provider value={itemContext}>{children}</SortableListItemContext.Provider>;
 };

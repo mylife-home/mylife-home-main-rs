@@ -1,4 +1,4 @@
-import React, { FunctionComponent, createContext, useContext, useState, useMemo } from 'react';
+import React, { FunctionComponent, PropsWithChildren, createContext, useContext, useState, useMemo } from 'react';
 
 interface ContextProps {
   value: number;
@@ -7,7 +7,7 @@ interface ContextProps {
 
 const Context = createContext<ContextProps>(null);
 
-export const SnapContextProvider: FunctionComponent = ({ children}) => {
+export const SnapContextProvider: FunctionComponent<PropsWithChildren> = ({ children}) => {
   const [value, setValue] = useState<number>(1);
   const context = useMemo(() => ({ value, setValue }) as ContextProps, [value, setValue]);
 

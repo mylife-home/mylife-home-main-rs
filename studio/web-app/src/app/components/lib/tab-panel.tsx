@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useRef, createContext, useContext } from 'react';
+import React, { FunctionComponent, PropsWithChildren, useRef, createContext, useContext } from 'react';
 import { darken } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
 
@@ -42,7 +42,6 @@ const tabSymbol = Symbol('dnd-tab');
 
 interface DragItem {
   id: string;
-  type: string;
 }
 
 interface TabProps {
@@ -68,14 +67,17 @@ const Tab = ({ id, text, index, onClose, onMove, onSelect, ...props }: TabProps)
     canDrop: (item: DragItem) => {
       return item.id !== id;
     },
-    collect: (monitor: DropTargetMonitor) => ({
+    collect: (monitor: DropTargetMonitor<DragItem>) => ({
       isHovered: monitor.isOver() && monitor.getItem().id !== id
     })
   });
 
   const [, drag] = useDrag({
-    item: { type: tabSymbol, id },
-    begin: () => onSelect(id)
+    type: tabSymbol,
+    item: () => {
+      onSelect(id);
+      return { id };
+    }
   });
 
   drag(drop(ref));
@@ -133,7 +135,7 @@ interface TabsProps {
   onChange?: (event: React.ChangeEvent<{}>, value: any) => void;
 }
 
-const Tabs: FunctionComponent<TabsProps> = ({ value, onChange, children }) => {
+const Tabs: FunctionComponent<PropsWithChildren<TabsProps>> = ({ value, onChange, children }) => {
   const { classes } = useTabsStyles();
   return (
     <MuiTabs
@@ -164,7 +166,7 @@ export interface TabPanelProps {
   onClose: (id: string) => void;
   onMove: (id: string, position: number) => void;
   onSelect: (id: string) => void;
-  panelComponent: React.ReactType;
+  panelComponent: React.ElementType;
 }
 
 const useTabPanelStyles = makeStyles()((theme) => ({

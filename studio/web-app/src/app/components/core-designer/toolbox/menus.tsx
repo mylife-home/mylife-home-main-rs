@@ -1,4 +1,4 @@
-import React, { ReactNode, MouseEvent, FunctionComponent, forwardRef, useState, useCallback } from 'react';
+import React, { ReactNode, MouseEvent, FunctionComponent, PropsWithChildren, forwardRef, useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -81,7 +81,7 @@ export const TemplateMenuButton: FunctionComponent<{ id: string }> = ({ id }) =>
   );
 };
 
-const ButtonMenu: FunctionComponent = ({ children }) => {
+const ButtonMenu: FunctionComponent<PropsWithChildren> = ({ children }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement>(null);
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {

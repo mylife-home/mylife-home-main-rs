@@ -1,4 +1,4 @@
-import React, { FunctionComponent, Children } from 'react';
+import React, { FunctionComponent, PropsWithChildren, Children } from 'react';
 
 import { Konva, Rect, Group } from '../../drawing/konva';
 import { useCanvasTheme } from '../../drawing/theme';
@@ -105,7 +105,7 @@ export const Property: FunctionComponent<PropertyProps> = ({ yIndex, onDrag, ico
   );
 };
 
-export const BorderGroup: FunctionComponent<{ yIndex: number; }> = ({ yIndex, children }) =>  {
+export const BorderGroup: FunctionComponent<PropsWithChildren<{ yIndex: number; }>> = ({ yIndex, children }) =>  {
   const theme = useCanvasTheme();
 
   const childrenCount = Children.count(children);

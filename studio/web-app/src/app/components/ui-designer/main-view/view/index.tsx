@@ -40,7 +40,7 @@ export const Window: FunctionComponent<{ id: string }> = ({ id }) => {
     >
       <SnapContextProvider>
         <ViewStateProvider viewType='window' viewId={id}>
-          <SplitPane split="vertical" defaultSize={450} minSize={300} primary="second">
+          <SplitPane defaultSize={450} minSize={300} primary="second">
             <Canvas />
             <Toolbox />
           </SplitPane>
@@ -68,7 +68,7 @@ export const Template: FunctionComponent<{ id: string }> = ({ id }) => {
     >
       <SnapContextProvider>
         <ViewStateProvider viewType='template' viewId={id}>
-          <SplitPane split="vertical" defaultSize={450} minSize={300} primary="second">
+          <SplitPane defaultSize={450} minSize={300} primary="second">
             <Canvas />
             <Toolbox />
           </SplitPane>

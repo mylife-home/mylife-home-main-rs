@@ -1,5 +1,5 @@
 import { createSelector } from '@reduxjs/toolkit';
-import matcher from 'matcher';
+import { isMatch } from 'matcher';
 import { AppState } from '../types';
 import { getTabsCount } from '../tabs/selectors';
 import { TabType } from '../tabs/types';
@@ -28,21 +28,21 @@ export const makeGetFilteredItemsIds = () => createSelector(
     if (criteria.instance) {
       ids = ids.filter(id => {
         const instanceName = findInstanceName(table.byId[id]);
-        return matcher.isMatch(instanceName, criteria.instance);
+        return isMatch(instanceName, criteria.instance);
       });
     }
 
     if (criteria.component) {
       ids = ids.filter(id => {
         const componentId = findComponentId(table.byId[id]);
-        return componentId && matcher.isMatch(componentId, criteria.component);
+        return componentId && isMatch(componentId, criteria.component);
       });
     }
 
     if (criteria.state) {
       ids = ids.filter(id => {
         const stateName = findStateName(table.byId[id]);
-        return stateName && matcher.isMatch(stateName, criteria.state);
+        return stateName && isMatch(stateName, criteria.state);
       });
     }
 

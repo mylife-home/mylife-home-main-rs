@@ -36,7 +36,7 @@ const ResourceSelector: FunctionComponent<ResourceSelectorProps> = ({ nullable =
       options={resourcesIds}
       className={classes.component}
       getOptionLabel={id => resourcesMap[id]?.resourceId || ''}
-      renderOption={(props, option) => <li {...props}><OptionRenderer id={option} /></li>}
+      renderOption={({ key, ...props }, option) => <li key={key} {...props}><OptionRenderer id={option} /></li>}
       renderInput={(params) => <InputRenderer params={params} value={value} label={resourcesMap[value]?.resourceId} />}
       value={value}
       onChange={(event: any, newValue: string) => {

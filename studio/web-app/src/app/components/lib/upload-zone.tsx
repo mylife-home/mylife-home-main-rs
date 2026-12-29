@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import React, { FunctionComponent, PropsWithChildren } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { makeStyles } from 'tss-react/mui';
 
@@ -21,8 +21,8 @@ export interface UploadZoneProps {
   onUploadFiles: (uploadFiles: File[]) => void;
 }
 
-const UploadZone: FunctionComponent<UploadZoneProps> = ({ className, children, onUploadFiles, accept, multiple = false }) => {
-  const { getRootProps, getInputProps, isDragActive, isDragReject } = useDropzone({ accept, multiple, onDrop: onUploadFiles, noClick: true, noKeyboard: true });
+const UploadZone: FunctionComponent<PropsWithChildren<UploadZoneProps>> = ({ className, children, onUploadFiles, accept, multiple = false }) => {
+  const { getRootProps, getInputProps, isDragActive, isDragReject } = useDropzone({ accept: accept && { [accept]: [] }, multiple, onDrop: onUploadFiles, noClick: true, noKeyboard: true, noPaste: true });
   const { cx } = useStyles();
   const rootClasses = useRootClasses(isDragActive, isDragReject);
   const rootProps = getRootProps({ className: cx(rootClasses, className) });

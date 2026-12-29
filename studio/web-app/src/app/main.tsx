@@ -1,11 +1,6 @@
-import 'regenerator-runtime/runtime.js';
-
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 
 import Application from './components/root/application';
 
-ReactDOM.render(
-  <Application />,
-  document.getElementById('content')
-);
+createRoot(document.getElementById('content')).render(<Application />);

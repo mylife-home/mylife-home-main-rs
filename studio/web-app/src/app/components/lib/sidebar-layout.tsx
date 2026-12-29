@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import React, { FunctionComponent, PropsWithChildren } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import SvgIcon from '@mui/material/SvgIcon';
 import List from '@mui/material/List';
@@ -41,7 +41,7 @@ export interface ItemProps extends BaseItemProps {
   };
 }
 
-export const SideBarList: FunctionComponent<{ className?: string }> = ({ className, children }) => {
+export const SideBarList: FunctionComponent<PropsWithChildren<{ className?: string }>> = ({ className, children }) => {
   const { classes, cx } = useStyles();
   return <List className={cx(classes.list, className)}>{children}</List>;
 };

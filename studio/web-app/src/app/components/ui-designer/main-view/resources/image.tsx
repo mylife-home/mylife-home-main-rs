@@ -1,6 +1,7 @@
 import React, { SyntheticEvent, FunctionComponent, useState, useEffect, useCallback } from 'react';
-import { AutoSizer } from 'react-virtualized';
 import { makeStyles } from 'tss-react/mui';
+
+import AutoSizer from '../../../lib/auto-sizer';
 import { DisplayStyle } from './display';
 
 export type Size = { width: number; height: number; };

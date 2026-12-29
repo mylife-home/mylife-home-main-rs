@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useRef, useState, useLayoutEffect } from 'react';
+import React, { FunctionComponent, PropsWithChildren, useRef, useState, useLayoutEffect } from 'react';
 import useResizeObserver from '@react-hook/resize-observer';
 
 export interface SquareBoxProps {
@@ -6,7 +6,7 @@ export interface SquareBoxProps {
   adjust: 'width' | 'height';
 }
 
-const SquareBox: FunctionComponent<SquareBoxProps> = ({ adjust, className, children }) => {
+const SquareBox: FunctionComponent<PropsWithChildren<SquareBoxProps>> = ({ adjust, className, children }) => {
   const ref = useRef<HTMLDivElement>(null);
   const size = useSize(ref);
 

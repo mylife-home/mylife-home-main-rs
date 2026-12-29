@@ -1,4 +1,4 @@
-import React, { FunctionComponent, ReactNode } from 'react';
+import React, { FunctionComponent, PropsWithChildren, ReactNode } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import SvgIcon from '@mui/material/SvgIcon';
 import Typography from '@mui/material/Typography';
@@ -56,7 +56,7 @@ const useContainerStyles = makeStyles()((theme) => ({
   },
 }));
 
-export const Container: FunctionComponent<{ title: ReactNode }> = ({ title, children }) => {
+export const Container: FunctionComponent<PropsWithChildren<{ title: ReactNode }>> = ({ title, children }) => {
   const { classes } = useContainerStyles();
 
   return (

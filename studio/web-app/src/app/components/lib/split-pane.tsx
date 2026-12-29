@@ -1,78 +1,57 @@
-import React, { FunctionComponent } from 'react';
+import React, { FunctionComponent, ReactNode, useState } from 'react';
 import { darken } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
-import BaseSplitPane, { SplitPaneProps } from 'react-split-pane';
+import { SplitPane as BaseSplitPane, Pane, Size } from 'react-split-pane';
 
 const RESIZER_WIDTH = 5;
+const RESIZER_MARGIN = (RESIZER_WIDTH - 1) / 2;
 
-const useStyles = makeStyles()(theme => {
-  const backgroundColor = darken(theme.palette.background.paper, 0.1);
-  const backgroundColorHover = darken(theme.palette.background.paper, 0.2);
-  const marginSize = (RESIZER_WIDTH - 1) / 2;
+const useStyles = makeStyles()(theme => ({
+  resizer: {
+    backgroundColor: darken(theme.palette.background.paper, 0.1),
+    zIndex: 1,
+    boxSizing: 'border-box',
+    backgroundClip: 'padding-box',
 
-  return {
-    base: {
-      backgroundColor,
-      zIndex: 1,
-      boxSizing: 'border-box',
-      backgroundClip: 'padding-box',
+    marginLeft: -RESIZER_MARGIN,
+    marginRight: -RESIZER_MARGIN,
 
-      '&:hover': {
-        backgroundColor: backgroundColorHover,
-      }
-    },
-    horizontal: {
-      height: RESIZER_WIDTH,
+    borderLeft: `${RESIZER_MARGIN}px solid transparent`,
+    borderRight: `${RESIZER_MARGIN}px solid transparent`,
 
-      marginTop: -marginSize,
-      marginBottom: -marginSize,
-      marginLeft: 0,
-      marginRight: 0,
-
-      borderTopWidth: marginSize,
-      borderTopStyle: 'solid',
-      borderTopColor: 'transparent',
-      borderBottomWidth: marginSize,
-      borderBottomStyle: 'solid',
-      borderBottomColor: 'transparent',
-
-      cursor: 'row-resize',
-      width: '100%',
-    },
-    vertical: {
-      width: RESIZER_WIDTH,
-
-      marginTop: 0,
-      marginBottom: 0,
-      marginLeft: -marginSize,
-      marginRight: -marginSize,
-
-      borderLeftWidth: marginSize,
-      borderLeftStyle: 'solid',
-      borderLeftColor: 'transparent',
-      borderRightWidth: marginSize,
-      borderRightStyle: 'solid',
-      borderRightColor: 'transparent',
-
-      cursor: 'col-resize',
-      height: '100%',
-    },
-    disabled: {
-      cursor: 'not-allowed',
-
-      '&:hover': {
-        backgroundColor,
-      }
+    '&:hover': {
+      backgroundColor: darken(theme.palette.background.paper, 0.2),
     }
-  };
-});
+  },
+}));
 
-const SplitPane: FunctionComponent<SplitPaneProps> = ({ resizerClassName, split, allowResize = true, ...props }) => {
-  const { classes, cx } = useStyles();
-  const resizerClasses = cx(resizerClassName, classes.base, classes[split], !allowResize && classes.disabled);
+export interface SplitPaneProps {
+  // Pane which keeps its size when the container is resized, the other one fills the space left
+  primary?: 'first' | 'second';
+  defaultSize: Size;
+  minSize: Size;
+  children: [ReactNode, ReactNode];
+}
+
+// Two panes side by side
+const SplitPane: FunctionComponent<SplitPaneProps> = ({ primary = 'first', defaultSize, minSize, children }) => {
+  const { classes } = useStyles();
+  const [size, setSize] = useState(defaultSize);
+  const primaryIndex = primary === 'first' ? 0 : 1;
 
   return (
-    <BaseSplitPane split={split} allowResize={allowResize} resizerClassName={resizerClasses} {...props} />
+    <BaseSplitPane
+      style={{ position: 'absolute' }}
+      dividerClassName={classes.resizer}
+      dividerStyle={{ width: RESIZER_WIDTH }}
+      onResize={sizes => setSize(sizes[primaryIndex])}
+    >
+      {children.map((child, index) => (
+        <Pane key={index} style={{ overflow: 'visible' }} {...(index === primaryIndex && { size, minSize })}>
+          {child}
+        </Pane>
+      ))}
+    </BaseSplitPane>
   );
 };
 

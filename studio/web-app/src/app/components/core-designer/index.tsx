@@ -76,7 +76,7 @@ const CoreDesigner: FunctionComponent = () => {
     <CanvasThemeProvider>
       <ViewInfoProvider>
         <ComponentMoveProvider>
-          <SplitPane split="vertical" defaultSize={450} minSize={300}>
+          <SplitPane defaultSize={450} minSize={300}>
 
             <div className={classes.sideBar}>
 

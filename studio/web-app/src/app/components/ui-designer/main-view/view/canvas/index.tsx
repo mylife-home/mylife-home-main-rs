@@ -1,7 +1,7 @@
-import React, { FunctionComponent } from 'react';
-import { AutoSizer } from 'react-virtualized';
+import React, { FunctionComponent, PropsWithChildren } from 'react';
 import { makeStyles } from 'tss-react/mui';
 
+import AutoSizer from '../../../../lib/auto-sizer';
 import { useViewState, useControlState, useTemplateInstanceState } from '../view-state';
 import { useDroppable } from './dnd';
 import { CanvasContainerContextProvider, CanvasContainer } from './container';
@@ -52,7 +52,7 @@ const Canvas: FunctionComponent<{ className?: string }> = ({ className }) => {
 
 export default Canvas;
 
-const DropContainer: FunctionComponent<{ style?: React.CSSProperties, className?: string }> = ({ style, className, children }) => {
+const DropContainer: FunctionComponent<PropsWithChildren<{ style?: React.CSSProperties, className?: string }>> = ({ style, className, children }) => {
   // need to access useDroppable inner CanvasContainerContextProvider
   const drop = useDroppable();
 

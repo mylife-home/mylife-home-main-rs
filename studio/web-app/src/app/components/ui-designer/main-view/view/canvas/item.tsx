@@ -1,4 +1,4 @@
-import React, { FunctionComponent, forwardRef } from 'react';
+import React, { FunctionComponent, PropsWithChildren, forwardRef } from 'react';
 import { makeStyles } from 'tss-react/mui';
 
 import { useMoveable, useResizable } from './dnd';
@@ -28,7 +28,7 @@ const useStyles = makeStyles()((theme) => ({
   },
 }));
 
-const CanvasItem: FunctionComponent<CanvasItemProps> = ({ className, children, type = null, id = null, size, onResize = null, position, onMove, selected, onSelect }) => {
+const CanvasItem: FunctionComponent<PropsWithChildren<CanvasItemProps>> = ({ className, children, type = null, id = null, size, onResize = null, position, onMove, selected, onSelect }) => {
   const { classes } = useStyles();
 
   const onMouseDown = (e: { stopPropagation: () => void }) => {
@@ -82,7 +82,7 @@ interface ResizableItemProps extends React.DetailedHTMLProps<React.HTMLAttribute
   onResize: (size: Size) => void;
 }
 
-const ResizableItem: FunctionComponent<ResizableItemProps> = ({ id, size, onResize, className, children, ...props }) => {
+const ResizableItem: FunctionComponent<PropsWithChildren<ResizableItemProps>> = ({ id, size, onResize, className, children, ...props }) => {
   const { classes, cx } = useStyles();
   const right = useResizable(id, 'right', size, onResize);
   const bottom = useResizable(id, 'bottom', size, onResize);

@@ -1,7 +1,7 @@
 import React, { FunctionComponent, useMemo, useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
-import matcher from 'matcher';
+import { isMatch } from 'matcher';
 
 import { useAction } from '../lib/use-actions';
 import { downloadFile } from '../../store/online-logs/actions';
@@ -73,15 +73,15 @@ function useData(criteria: CriteriaDefinition) {
     let items = data;
 
     if (criteria.name) {
-      items = items.filter(item => matcher.isMatch(item.name, criteria.name));
+      items = items.filter(item => isMatch(item.name, criteria.name));
     }
 
     if (criteria.instance) {
-      items = items.filter(item => matcher.isMatch(item.instanceName, criteria.instance));
+      items = items.filter(item => isMatch(item.instanceName, criteria.instance));
     }
 
     if (criteria.message) {
-      items = items.filter(item => matcher.isMatch(item.msg, criteria.message));
+      items = items.filter(item => isMatch(item.msg, criteria.message));
     }
     
     if (criteria.error !== null) {

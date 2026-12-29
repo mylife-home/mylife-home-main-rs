@@ -42,6 +42,10 @@ export default defineConfig({
   build: {
     outDir: path.resolve(base, 'dist'),
     emptyOutDir: true,
+    rolldownOptions: {
+      // "use client" in the libraries only matters with server rendering
+      checks: { moduleLevelDirective: false },
+    },
     // rollupOptions: {
     //   // Seems side effects are dropped else
     //   // on Money changes size from 3.4Mb to 3.7Mb

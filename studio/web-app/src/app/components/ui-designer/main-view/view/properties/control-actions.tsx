@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useState } from 'react';
+import React, { FunctionComponent, PropsWithChildren, useState } from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import RadioGroup from '@mui/material/RadioGroup';
@@ -48,7 +48,7 @@ function mark(value: boolean) {
   return value ? ' *' : '';
 }
 
-const TabPanel: FunctionComponent<{ value: ActionType; currentValue: ActionType }> = ({ value, currentValue, children }) => (
+const TabPanel: FunctionComponent<PropsWithChildren<{ value: ActionType; currentValue: ActionType }>> = ({ value, currentValue, children }) => (
   <div role="tabpanel" hidden={currentValue !== value}>
     {currentValue === value && children}
   </div>

@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useRef, createContext, useContext, useMemo } from 'react';
+import React, { FunctionComponent, PropsWithChildren, useRef, createContext, useContext, useMemo } from 'react';
 import { darken } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
 import List from '@mui/material/List';
@@ -60,7 +60,7 @@ export interface ProjectListProps {
   onOpen: OpenCallback;
 }
 
-export const ProjectList: FunctionComponent<ProjectListProps> = ({ className, title, ids, onCreateNew, onDelete, onRename, onDuplicate, onOpen, children }) => {
+export const ProjectList: FunctionComponent<PropsWithChildren<ProjectListProps>> = ({ className, title, ids, onCreateNew, onDelete, onRename, onDuplicate, onOpen, children }) => {
   const { classes: layoutClasses } = useLayoutStyles();
   const { classes, cx } = useStyles();
   const contextProps = useMemo(() => ({ ids, onDelete, onRename, onDuplicate, onOpen }), [ids, onDelete, onRename, onDuplicate, onOpen]);

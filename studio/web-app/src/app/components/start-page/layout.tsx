@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import React, { FunctionComponent, PropsWithChildren } from 'react';
 import { makeStyles } from 'tss-react/mui';
 
 import Typography from '@mui/material/Typography';
@@ -21,12 +21,12 @@ export const useLayoutStyles = makeStyles()((theme) => ({
   },
 }));
 
-export const Container: FunctionComponent<{ className?: string }> = ({ className, children }) => {
+export const Container: FunctionComponent<PropsWithChildren<{ className?: string }>> = ({ className, children }) => {
   const { classes, cx } = useLayoutStyles();
   return <div className={cx(classes.container, className)}>{children}</div>;
 };
 
-export const Item: FunctionComponent<{ fullHeight?: boolean }> = ({ fullHeight = false, children }) => {
+export const Item: FunctionComponent<PropsWithChildren<{ fullHeight?: boolean }>> = ({ fullHeight = false, children }) => {
   const { classes, cx } = useLayoutStyles();
   return <div className={cx(classes.item, { [classes.fullHeight]: fullHeight })}>{children}</div>;
 };

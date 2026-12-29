@@ -1,9 +1,9 @@
-import React, { FunctionComponent, createContext, useRef, useContext, useCallback } from 'react';
+import React, { FunctionComponent, PropsWithChildren, createContext, useRef, useContext, useCallback } from 'react';
 
 const CanvasContainerContext = createContext<React.MutableRefObject<HTMLDivElement>>(null);
 
-export const CanvasContainerContextProvider: FunctionComponent = ({ children }) => {
-  const containerRef = useRef<HTMLDivElement>();
+export const CanvasContainerContextProvider: FunctionComponent<PropsWithChildren> = ({ children }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
 
   return (
     <CanvasContainerContext.Provider value={containerRef}>
@@ -12,7 +12,7 @@ export const CanvasContainerContextProvider: FunctionComponent = ({ children }) 
   );
 }
 
-export const CanvasContainer: FunctionComponent<{ className?: string; }> = ({ className, children }) => {
+export const CanvasContainer: FunctionComponent<PropsWithChildren<{ className?: string; }>> = ({ className, children }) => {
   const containerRef = useContext(CanvasContainerContext);
   return (
     <div ref={containerRef} className={className}>

@@ -1,4 +1,4 @@
-import React, { FunctionComponent, createContext, useContext, useCallback, useMemo, useState, useEffect } from 'react';
+import React, { FunctionComponent, PropsWithChildren, createContext, useContext, useCallback, useMemo, useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
 import { useAppDispatch } from '../../../lib/use-app-dispatch';
@@ -24,7 +24,7 @@ interface ContextProps {
 
 const Context = createContext<ContextProps>(null);
 
-export const ViewStateProvider: FunctionComponent<{ viewType: UiViewType; viewId: string; }> = ({ viewType, viewId, children }) => {
+export const ViewStateProvider: FunctionComponent<PropsWithChildren<{ viewType: UiViewType; viewId: string; }>> = ({ viewType, viewId, children }) => {
   const { selection, setSelection } = useSelectionFactory(viewType, viewId);
   const context: ContextProps = useMemo(() => ({ viewType, viewId, selection, setSelection }), [viewType, viewId, selection, setSelection]);
 

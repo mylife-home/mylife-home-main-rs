@@ -50,7 +50,7 @@ const ComponentMemberSelector: FunctionComponent<ComponentMemberSelectorProps> =
       className={classes.component}
       options={options}
       getOptionLabel={getOptionLabel}
-      renderOption={(props, option: Option) => <li {...props}><OptionRenderer option={option} /></li>}
+      renderOption={({ key, ...props }, option: Option) => <li key={key} {...props}><OptionRenderer option={option} /></li>}
       isOptionEqualToValue={isOptionEqualToValue}
       renderInput={(params) => <TextField {...params} variant="outlined" />}
       value={trimInput(value)}

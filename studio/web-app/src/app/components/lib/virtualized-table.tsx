@@ -1,7 +1,9 @@
-import React, { FunctionComponent, ReactElement } from 'react';
-import { AutoSizer, Column, Table, TableCellDataGetter } from 'react-virtualized';
+import React, { FunctionComponent, ReactElement, ReactNode } from 'react';
+import { Column, Table, TableCellDataGetter } from 'react-virtualized';
 import { TableCell } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
+
+import AutoSizer from './auto-sizer';
 
 const useStyles = makeStyles()(theme => ({
   container: {
@@ -113,7 +115,7 @@ function computeColumnWidth(tableWidth: number, columns: ColumnDefinition[]) {
   return Math.max(0, colWidth);
 }
 
-function runRenderer<T>(value: T | ((...args: any[]) => T), ...args: any[]) {
+function runRenderer(value: ReactNode | ((...args: any[]) => ReactNode), ...args: any[]) {
   value = runPropGetter(value, ...args);
 
   if(typeof value !== 'string') {

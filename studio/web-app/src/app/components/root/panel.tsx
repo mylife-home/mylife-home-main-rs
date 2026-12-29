@@ -63,7 +63,7 @@ const ErrorFallback: FunctionComponent<FallbackProps> = ({ error }) => {
   return (
     <div className={classes.errorContainer}>
       <div className={classes.errorWrapper}>
-        <DialogText value={error.stack} />
+        <DialogText value={error instanceof Error ? error.stack : String(error)} />
       </div>
     </div>
   );

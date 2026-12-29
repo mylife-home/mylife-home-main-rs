@@ -1,4 +1,4 @@
-import React, { FunctionComponent, ReactNode, useState } from 'react';
+import React, { FunctionComponent, PropsWithChildren, ReactNode, useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import SvgIcon from '@mui/material/SvgIcon';
 import Badge from '@mui/material/Badge';
@@ -30,7 +30,7 @@ export const ToolbarIconButton: FunctionComponent<ToolbarIconButtonProps> = ({ t
 
 type ToolbarMenuIconButtonProps = Omit<ToolbarIconButtonProps, 'onClick'>;
 
-export const ToolbarMenuIconButton: FunctionComponent<ToolbarMenuIconButtonProps> = ({ children, ...props }) => {
+export const ToolbarMenuIconButton: FunctionComponent<PropsWithChildren<ToolbarMenuIconButtonProps>> = ({ children, ...props }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {

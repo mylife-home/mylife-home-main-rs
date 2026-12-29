@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useDrop, useDrag } from 'react-dnd';
 import { useSelector } from 'react-redux';
 
+import { useDndRef } from '../lib/use-dnd-ref';
 import { Konva } from './drawing/konva';
 import { useCursorPositionConverter } from './drawing/viewport-manips';
 import { useCanvasTheme } from './drawing/theme';
@@ -13,28 +14,24 @@ import { computeComponentRect, lockSelectionPosition, posToGrid } from './drawin
 
 const ItemType = Symbol('dnd-canvas-create');
 
-interface DragItem {
-  type: typeof ItemType;
-}
-
 export function useDroppable(stage: Konva.Stage) {
   const convertCursorPosition = useCursorPositionConverter(stage);
-  const [, ref] = useDrop({
+  const [, drop] = useDrop({
     accept: ItemType,
     drop: (item, monitor) => {
       return convertCursorPosition(monitor.getClientOffset());
     },
   });
 
-  return ref;
+  return useDndRef(drop);
 }
 
 export function useCreatable(definition: ComponentDefinition, onCreate: (position: Position) => void) {
   const newComponentPosition = useNewComponentPosition(definition);
 
-  const [, ref, preview] = useDrag({
-    item: { type: ItemType },
-    end(item: DragItem, monitor) {
+  const [, drag] = useDrag({
+    type: ItemType,
+    end(item: unknown, monitor) {
       if (!monitor.didDrop()) {
         return;
       }
@@ -47,7 +44,7 @@ export function useCreatable(definition: ComponentDefinition, onCreate: (positio
 
   // TODO: improve preview
 
-  return { ref };
+  return { ref: useDndRef(drag) };
 }
 
 function useNewComponentPosition(definition: ComponentDefinition) {

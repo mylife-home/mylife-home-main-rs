@@ -1,4 +1,4 @@
-import React, { FunctionComponent, createRef } from 'react';
+import React, { FunctionComponent, PropsWithChildren, createRef } from 'react';
 import { ModalProvider } from 'react-modal-hook';
 import { SnackbarProvider, SnackbarKey } from 'notistack';
 import { TransitionGroup } from 'react-transition-group'; // used by material-ui
@@ -8,7 +8,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import ErrorDialog from './error';
 import ConnectingDialog from './connecting';
 
-const DialogProvider: FunctionComponent = ({ children }) => {
+const DialogProvider: FunctionComponent<PropsWithChildren> = ({ children }) => {
   return (
     <SnackbarCustomizedProvider>
       <ModalProvider rootComponent={TransitionGroup}>
@@ -22,7 +22,7 @@ const DialogProvider: FunctionComponent = ({ children }) => {
 
 export default DialogProvider;
 
-const SnackbarCustomizedProvider: FunctionComponent = ({ children }) => {
+const SnackbarCustomizedProvider: FunctionComponent<PropsWithChildren> = ({ children }) => {
   const { typography } = useTheme();
   const notistackRef = createRef<SnackbarProvider>();
 

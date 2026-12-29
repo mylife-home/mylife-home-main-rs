@@ -3,6 +3,7 @@ import { useDrop, useDrag, useDragLayer, ConnectDragPreview, XYCoord } from 'rea
 import { Identifier } from 'dnd-core';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 
+import { useDndRef } from '../../../../lib/use-dnd-ref';
 import { useSnapValue } from '../snap';
 import { useContainerRect } from './container';
 import { Position, ResizeDirection, Size } from './types';
@@ -78,16 +79,17 @@ export interface ResizeComponentData extends ComponentData {
 export function useDroppable() {
   const computeComponentData = useComputeComponentData();
 
-  const [, ref] = useDrop({
+  const [, drop] = useDrop({
     accept: [ItemTypes.CREATE_CONTROL, ItemTypes.CREATE_TEMPLATE_INSTANCE, ItemTypes.MOVE, ItemTypes.RESIZE],
     drop: computeComponentData,
   });
 
-  return ref;
+  return useDndRef(drop);
 }
 
 export function useControlCreatable(onCreate: (position: Position) => void) {
-  const [, ref, preview] = useDrag({
+  const [, drag, preview] = useDrag({
+    type: ItemTypes.CREATE_CONTROL,
     item: { type: ItemTypes.CREATE_CONTROL },
     end(item: CreateControlDragItem, monitor) {
       if (!monitor.didDrop()) {
@@ -101,11 +103,12 @@ export function useControlCreatable(onCreate: (position: Position) => void) {
 
   useHidePreview(preview);
 
-  return ref;
+  return useDndRef(drag);
 }
 
 export function useTemplateInstanceCreatable(size: Size, onCreate: (position: Position) => void) {
-  const [, ref, preview] = useDrag({
+  const [, drag, preview] = useDrag({
+    type: ItemTypes.CREATE_TEMPLATE_INSTANCE,
     item: { type: ItemTypes.CREATE_TEMPLATE_INSTANCE, size },
     end(item: CreateTemplateInstanceDragItem, monitor) {
       if (!monitor.didDrop()) {
@@ -119,11 +122,12 @@ export function useTemplateInstanceCreatable(size: Size, onCreate: (position: Po
 
   useHidePreview(preview);
 
-  return ref;
+  return useDndRef(drag);
 }
 
 export function useMoveable(elementType: 'control' | 'template-instance', elementId: string, position: Position, onMove: (newPosition: Position) => void) {
-  const [{ isDragging }, ref, preview] = useDrag({
+  const [{ isDragging }, drag, preview] = useDrag({
+    type: ItemTypes.MOVE,
     item: { type: ItemTypes.MOVE, elementType, elementId, position },
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
@@ -140,11 +144,12 @@ export function useMoveable(elementType: 'control' | 'template-instance', elemen
 
   useHidePreview(preview);
 
-  return { ref, isMoving: isDragging };
+  return { ref: useDndRef(drag), isMoving: isDragging };
 }
 
 export function useResizable(id: string, direction: ResizeDirection, size: Size, onResize: (newSize: Size) => void) {
-  const [{ isDragging }, resizerRef, preview] = useDrag({
+  const [{ isDragging }, drag, preview] = useDrag({
+    type: ItemTypes.RESIZE,
     item: { type: ItemTypes.RESIZE, id, direction, size },
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
@@ -161,7 +166,7 @@ export function useResizable(id: string, direction: ResizeDirection, size: Size,
 
   useHidePreview(preview);
 
-  return { resizerRef, isResizing: isDragging };
+  return { resizerRef: useDndRef(drag), isResizing: isDragging };
 }
 
 export function useCanvasDragLayer() {

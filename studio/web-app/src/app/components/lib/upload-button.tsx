@@ -8,7 +8,7 @@ export interface UploadButtonProps extends Omit<IconButtonProps, 'onClick'> {
 }
 
 const UploadButton = forwardRef<HTMLButtonElement, UploadButtonProps>(({ children, accept, multiple, onUploadFiles, ...props }, ref) => {
-  const inputRef = useRef<HTMLInputElement>();
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files);

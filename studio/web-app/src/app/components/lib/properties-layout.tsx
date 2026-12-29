@@ -1,4 +1,4 @@
-import React, { ReactNode, FunctionComponent, useState } from 'react';
+import React, { ReactNode, FunctionComponent, PropsWithChildren, useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
 import Collapse from '@mui/material/Collapse';
@@ -41,7 +41,7 @@ const useStyles = makeStyles({ name: 'properties-layout' })((theme) => ({
   }
 }));
 
-export const Group: FunctionComponent<{ title: ReactNode; collapse?: boolean; noTitleTypography?: boolean }> = ({ title, collapse, noTitleTypography = false, children }) => {
+export const Group: FunctionComponent<PropsWithChildren<{ title: ReactNode; collapse?: boolean; noTitleTypography?: boolean }>> = ({ title, collapse, noTitleTypography = false, children }) => {
   const { classes } = useStyles();
   const [open, setOpen] = useState(true);
 
@@ -72,7 +72,7 @@ export const Group: FunctionComponent<{ title: ReactNode; collapse?: boolean; no
   }
 };
 
-export const Item: FunctionComponent<{ title?: ReactNode; multiline?: boolean; noTitleTypography?: boolean }> = ({ title, multiline = false, noTitleTypography = false, children }) => {
+export const Item: FunctionComponent<PropsWithChildren<{ title?: ReactNode; multiline?: boolean; noTitleTypography?: boolean }>> = ({ title, multiline = false, noTitleTypography = false, children }) => {
   const { classes, cx } = useStyles();
   const titleClass = cx(classes.itemTitle, multiline && classes.multilineTitle);
 

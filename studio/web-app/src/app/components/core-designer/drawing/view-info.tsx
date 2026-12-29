@@ -1,4 +1,4 @@
-import React, { FunctionComponent, createContext, useState, useMemo, useContext, useCallback } from 'react';
+import React, { FunctionComponent, PropsWithChildren, createContext, useState, useMemo, useContext, useCallback } from 'react';
 import { LAYER_SIZE } from './defs';
 
 interface Viewport {
@@ -47,7 +47,7 @@ const DEFAULT: ViewInfo = {
   }
 };
 
-export const ViewInfoProvider: FunctionComponent = ({ children }) => {
+export const ViewInfoProvider: FunctionComponent<PropsWithChildren> = ({ children }) => {
   const [viewInfo, setViewInfo] = useState(DEFAULT);
 
   const updateViewport = useCallback((callback: ViewportUpdateCallback) => setViewInfo(viewInfo => {

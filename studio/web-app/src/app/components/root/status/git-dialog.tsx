@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useCallback, useState, useEffect, useMemo } from 'react';
+import React, { FunctionComponent, PropsWithChildren, useCallback, useState, useEffect, useMemo } from 'react';
 import { useModal } from 'react-modal-hook';
 import { useSelector } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
@@ -238,7 +238,7 @@ interface ListItemWithChildrenProps {
   onDiscardClick: () => void;
 }
 
-const ListItemWithChildren: FunctionComponent<ListItemWithChildrenProps> = ({ title, indent, initialOpened, staged, onMainClick, onDiscardClick, children }) => {
+const ListItemWithChildren: FunctionComponent<PropsWithChildren<ListItemWithChildrenProps>> = ({ title, indent, initialOpened, staged, onMainClick, onDiscardClick, children }) => {
   const [open, setOpen] = useState(initialOpened);
   const indentClass = useIndentClass(indent);
 
