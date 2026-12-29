@@ -75,11 +75,6 @@ export function useImportSelectionDialog(showProjectSelection: boolean, showImpo
       const ids = useSelector(getCoreProjectsIds);
       const [config, updateConfig] = useState(DEFAULT_CONFIG);
 
-      const close = () => {
-        hideModal();
-        onResult(null);
-      };
-
       const createSelectHandler = (projectId: string) => () => {
         updateConfig(config => ({ ...config, projectId }));
       };
@@ -114,7 +109,7 @@ export function useImportSelectionDialog(showProjectSelection: boolean, showImpo
       };
 
       return (
-        <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={close} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown}>
+        <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={cancel} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Sélection de projet</DialogTitle>
 
           <DialogContent dividers>
