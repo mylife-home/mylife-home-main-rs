@@ -19,7 +19,7 @@ import Radio from '@mui/material/Radio';
 import { ConfirmResult } from '../../dialogs/confirm';
 import { TransitionProps, DialogText } from '../../dialogs/common';
 import { AppState } from '../../../store/types';
-import { getCoreProjectsIds, getCoreProjectInfo } from '../../../store/projects-list/selectors';
+import { getCoreProjectsIds, getCoreProjectInfo, countCoreProjectComponents } from '../../../store/projects-list/selectors';
 import { ImportFromOnlineConfig, ImportFromProjectConfig } from '../../../store/core-designer/types';
 
 const useStyles = makeStyles()((theme) => ({
@@ -170,7 +170,7 @@ const ProjectItem: FunctionComponent<{ id: string; selected: boolean; onSelect: 
 
   return (
     <ListItemButton onClick={onSelect} selected={selected}>
-      <ListItemText primary={id} secondary={'TODO'} />
+      <ListItemText primary={id} secondary={`${info.pluginsCount} plugins, ${countCoreProjectComponents(info)} composants`} />
     </ListItemButton>
   );
 };

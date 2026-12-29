@@ -1,6 +1,7 @@
 import { AppState } from '../types';
 import { getTabsCount } from '../tabs/selectors';
 import { TabType } from '../tabs/types';
+import { CoreProjectItem } from './types';
 
 // projects list is used by start page
 export const hasStartPageTab = (state: AppState) => getTabsCount(state, TabType.START_PAGE) > 0;
@@ -10,6 +11,10 @@ export const getNotifierId = (state: AppState) => getProjectLists(state).notifie
 
 export const getCoreProjectsIds = (state: AppState) => getProjectLists(state).coreProjects.allIds;
 export const getCoreProjectInfo = (state: AppState, id: string) => getProjectLists(state).coreProjects.byId[id];
+
+export function countCoreProjectComponents({ componentsCounts }: CoreProjectItem) {
+  return Object.values(componentsCounts).reduce((acc, value) => acc + value, 0);
+}
 
 export const getUiProjectsIds = (state: AppState) => getProjectLists(state).uiProjects.allIds;
 export const getUiProjectInfo = (state: AppState, id: string) => getProjectLists(state).uiProjects.byId[id];

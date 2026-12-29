@@ -3,9 +3,8 @@ import { useSelector } from 'react-redux';
 
 import { useAction } from '../lib/use-actions';
 import { AppState } from '../../store/types';
-import { getCoreProjectsIds, getCoreProjectInfo } from '../../store/projects-list/selectors';
+import { getCoreProjectsIds, getCoreProjectInfo, countCoreProjectComponents } from '../../store/projects-list/selectors';
 import { createNewProject, duplicateProject, renameProject, deleteProject } from '../../store/projects-list/slice';
-import * as types from '../../store/projects-list/types';
 import { newCoreDesignerTab } from '../../store/tabs/slice';
 import { ProjectList, ProjectItem } from './project-list';
 
@@ -44,13 +43,9 @@ const CoreProjectItem: FunctionComponent<{ id: string }> = ({ id }) => {
     `${info.instancesCount} instances`,
     `${info.pluginsCount} plugins`,
     `${info.templatesCount} templates`,
-    `${getComponentsCount(info)} componsants`,
+    `${countCoreProjectComponents(info)} composants`,
     `${info.bindingsCount} bindings`,
   ], [info]);
 
   return <ProjectItem id={id} info={formattedInfo} />;
 };
-
-function getComponentsCount(info: types.CoreProjectItem) {
-  return Object.values(info.componentsCounts).reduce((acc, value) => acc + value, 0);
-}
