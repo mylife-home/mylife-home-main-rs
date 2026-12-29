@@ -1,11 +1,11 @@
 import React, { FunctionComponent } from 'react';
-import clsx from 'clsx';
-import { makeStyles, darken } from '@material-ui/core/styles';
+import { darken } from '@mui/material/styles';
+import { makeStyles } from 'tss-react/mui';
 import BaseSplitPane, { SplitPaneProps } from 'react-split-pane';
 
 const RESIZER_WIDTH = 5;
 
-const useStyles = makeStyles(theme => {
+const useStyles = makeStyles()(theme => {
   const backgroundColor = darken(theme.palette.background.paper, 0.1);
   const backgroundColorHover = darken(theme.palette.background.paper, 0.2);
   const marginSize = (RESIZER_WIDTH - 1) / 2;
@@ -68,8 +68,8 @@ const useStyles = makeStyles(theme => {
 });
 
 const SplitPane: FunctionComponent<SplitPaneProps> = ({ resizerClassName, split, allowResize = true, ...props }) => {
-  const classes = useStyles();
-  const resizerClasses = clsx(resizerClassName, classes.base, classes[split], !allowResize && classes.disabled);
+  const { classes, cx } = useStyles();
+  const resizerClasses = cx(resizerClassName, classes.base, classes[split], !allowResize && classes.disabled);
 
   return (
     <BaseSplitPane split={split} allowResize={allowResize} resizerClassName={resizerClasses} {...props} />

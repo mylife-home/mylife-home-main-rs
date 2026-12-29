@@ -1,15 +1,15 @@
 import React, { FunctionComponent, useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListSubheader from '@material-ui/core/ListSubheader';
-import EditIcon from '@material-ui/icons/Edit';
-import FileCopyIcon from '@material-ui/icons/FileCopy';
+import { makeStyles } from 'tss-react/mui';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import ListSubheader from '@mui/material/ListSubheader';
+import EditIcon from '@mui/icons-material/Edit';
+import FileCopyIcon from '@mui/icons-material/FileCopy';
 
 import DeleteButton from '../../../../lib/delete-button';
 import { useFireAsync } from '../../../../lib/use-error-handling';
@@ -28,7 +28,7 @@ import { AppState } from '../../../../../store/types';
 import { getControl, getWindowsIds, getTemplatesIds, getView } from '../../../../../store/ui-designer/selectors';
 import { UiViewType, UiWindow, UiTemplate } from '../../../../../store/ui-designer/types';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'properties-control' })((theme) => ({
   actions: {
     margin: theme.spacing(1),
     display: 'flex',
@@ -37,7 +37,7 @@ const useStyles = makeStyles((theme) => ({
   duplicateSelfViewItem: {
     fontWeight: 'bold',
   },
-}), { name: 'properties-control' });
+}));
 
 // A control can be selected before it actually exists, let's be safe
 
@@ -54,7 +54,7 @@ const PropertiesControl: FunctionComponent<{ className?: string; id: string }> =
 export default PropertiesControl;
 
 const UnsafePropertiesControl: FunctionComponent<{ className?: string; id: string }> = ({ className, id }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { control, update, rename, remove } = useControlState(id);
   const getExistingControlNames = useGetExistingControlNames();
   const snap = useSnapValue();
@@ -132,7 +132,6 @@ const DuplicateButton: FunctionComponent<{ id: string }> = ({ id }) => {
       </Tooltip>
 
       <Menu
-        getContentAnchorEl={null}
         anchorEl={anchorEl}
         open={!!anchorEl}
         onClose={handleClose}
@@ -149,7 +148,7 @@ const DuplicateButton: FunctionComponent<{ id: string }> = ({ id }) => {
 };
 
 const DuplicateMenuItem: FunctionComponent<{ id: string; viewType: UiViewType; viewId: string; isSelf: boolean; onClose: () => void; }> = ({ id, viewType, viewId, isSelf, onClose }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const duplicate = useControlDuplicate(id, viewType, viewId);
   const view = useSelector((state: AppState) => getView(state, viewType, viewId));
 

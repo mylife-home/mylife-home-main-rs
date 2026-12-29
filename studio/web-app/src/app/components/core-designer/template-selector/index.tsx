@@ -1,12 +1,11 @@
 import React, { FunctionComponent, useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
-import FormControl from '@material-ui/core/FormControl';
-import Select from '@material-ui/core/Select';
-import MenuItem from '@material-ui/core/MenuItem';
-import IconButton from '@material-ui/core/IconButton';
-import SettingsIcon from '@material-ui/icons/Settings';
+import { makeStyles } from 'tss-react/mui';
+import FormControl from '@mui/material/FormControl';
+import Select, { SelectChangeEvent } from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
+import IconButton from '@mui/material/IconButton';
+import SettingsIcon from '@mui/icons-material/Settings';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { useTabPanelId } from '../../lib/tab-panel';
@@ -15,7 +14,7 @@ import { activateView } from '../../../store/core-designer/actions';
 import { getTemplateIds, getTemplatesMap, getActiveTemplateId } from '../../../store/core-designer/selectors';
 import { useManagementDialog } from './management-dialog';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'template-selector' })((theme) => ({
   container: {
     display: 'flex',
     flexDirection: 'row',
@@ -27,24 +26,24 @@ const useStyles = makeStyles((theme) => ({
   },
   config: {
   },
-}), { name: 'template-selector' });
+}));
 
 // Note: this will not collide as template ids will be "projectId:templateId"
 const MAIN_VIEW = 'main';
 
 const TemplateSelector: FunctionComponent<{ className?: string; }> = ({ className }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const { templates, activeViewId, activateView } = useConnect();
   const showManagementDialog = useManagementDialog();
 
-  const handleChange = (e: React.ChangeEvent<{ value: string; }>) => {
+  const handleChange = (e: SelectChangeEvent) => {
     const { value } = e.target;
     const viewId = value === MAIN_VIEW ? null : value;
     activateView(viewId);
   };
 
   return (
-    <div className={clsx(className, classes.container)}>
+    <div className={cx(classes.container, className)}>
       <FormControl className={classes.select}>
         <Select
           value={activeViewId || MAIN_VIEW}

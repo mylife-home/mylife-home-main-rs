@@ -1,20 +1,20 @@
 import React, { FunctionComponent, useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import Button from '@material-ui/core/Button';
-import IconButton from '@material-ui/core/IconButton';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import Tooltip from '@material-ui/core/Tooltip';
-import AddIcon from '@material-ui/icons/Add';
-import EditIcon from '@material-ui/icons/Edit';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
+import Tooltip from '@mui/material/Tooltip';
+import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
 
 import { TransitionProps } from '../../dialogs/common';
 import { useRenameDialog } from '../../dialogs/rename';
@@ -45,7 +45,7 @@ export function useManagementDialog() {
   return showModal;
 }
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'template-management-dialog' })((theme) => ({
   dialog: {
   },
   content: {
@@ -57,7 +57,7 @@ const useStyles = makeStyles((theme) => ({
     height: 200,
     width: 500,
   }
-}), { name: 'template-management-dialog'});
+}));
 
 interface ManagementDialogProps {
   open: boolean;
@@ -66,10 +66,10 @@ interface ManagementDialogProps {
 }
 
 const ManagementDialog: FunctionComponent<ManagementDialogProps> = ({ open, hideModal, onExited }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   return (
-    <Dialog aria-labelledby="dialog-title" open={open} onExited={onExited} onClose={hideModal} classes={{ paper: classes.dialog }} scroll='paper'>
+    <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={hideModal} classes={{ paper: classes.dialog }} scroll='paper'>
       <DialogTitle id="dialog-title">
         Templates
         <NewTemplateButton />
@@ -87,7 +87,7 @@ const ManagementDialog: FunctionComponent<ManagementDialogProps> = ({ open, hide
 };
 
 const NewTemplateButton: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const tabId = useTabPanelId();
   const dispatch = useAppDispatch();
   const makeNewId = useMakeNewId();
@@ -105,7 +105,7 @@ const NewTemplateButton: FunctionComponent = () => {
 };
 
 const TemplateList: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const templateIds = useTabSelector(getTemplateIds);
 
   return (

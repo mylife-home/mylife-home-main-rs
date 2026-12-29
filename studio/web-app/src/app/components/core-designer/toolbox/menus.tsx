@@ -1,31 +1,31 @@
 import React, { ReactNode, MouseEvent, FunctionComponent, forwardRef, useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import IconButton from '@material-ui/core/IconButton';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import ListItem from '@material-ui/core/ListItem';
-import Typography from '@material-ui/core/Typography';
-import SvgIcon from '@material-ui/core/SvgIcon';
-import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
-import VisibilityIcon from '@material-ui/icons/Visibility';
-import VisibilityOffIcon from '@material-ui/icons/VisibilityOff';
-import DeleteIcon from '@material-ui/icons/Delete';
+import { makeStyles } from 'tss-react/mui';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import ListItem from '@mui/material/ListItem';
+import Typography from '@mui/material/Typography';
+import SvgIcon from '@mui/material/SvgIcon';
+import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { AppState } from '../../../store/types';
 import { getPlugin, getInstanceStats, getPluginStats, getTemplateStats } from '../../../store/core-designer/selectors';
 import { updateToolbox } from '../../../store/core-designer/actions';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   deleteIcon: {
     color: theme.palette.error.main,
   },
 }));
 
 export const InstanceMenuButton: FunctionComponent<{ id: string }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const stats = useSelector(useCallback((state: AppState) => getInstanceStats(state, id), [id]));
   const updateToolbox = useToolboxUpdateAction('instance', id);
 
@@ -46,7 +46,7 @@ export const InstanceMenuButton: FunctionComponent<{ id: string }> = ({ id }) =>
 };
 
 export const PluginMenuButton: FunctionComponent<{ id: string }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const plugin = useSelector(useCallback((state: AppState) => getPlugin(state, id), [id]));
   const stats = useSelector(useCallback((state: AppState) => getPluginStats(state, id), [id]));
   const updateToolbox = useToolboxUpdateAction('plugin', id);

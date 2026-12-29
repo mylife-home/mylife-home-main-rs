@@ -1,8 +1,8 @@
 import React, { FunctionComponent } from 'react';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import AddIcon from '@material-ui/icons/Add';
-import RemoveIcon from '@material-ui/icons/Remove';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import AddIcon from '@mui/icons-material/Add';
+import RemoveIcon from '@mui/icons-material/Remove';
 
 const Actions: FunctionComponent<{ className?: string; onCollapse: () => void; onExpand: () => void }> = ({ className, onCollapse, onExpand }) => (
   <div className={className}>

@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import { useAppDispatch } from '../lib/use-app-dispatch';
 import TabPanel from '../lib/tab-panel';
@@ -10,7 +10,7 @@ import Status from './status';
 import { closeTab, activateTab, moveTab } from '../../store/tabs/actions';
 import { getTabList, getSelectedTabId } from '../../store/tabs/selectors';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   root: {
     minHeight: '100vh',
     display: 'flex',
@@ -25,7 +25,7 @@ const useStyles = makeStyles((theme) => ({
 
 const Layout: FunctionComponent = () => {
   const { tabs, selectedId, closeTab, activateTab, moveTab } = useConnect();
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   return (
     <div className={classes.root}>

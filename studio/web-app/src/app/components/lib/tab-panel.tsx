@@ -1,18 +1,18 @@
 import React, { FunctionComponent, useRef, createContext, useContext } from 'react';
-import clsx from 'clsx';
-import { makeStyles, darken } from '@material-ui/core/styles';
+import { darken } from '@mui/material/styles';
+import { makeStyles } from 'tss-react/mui';
 
-import MuiTabs from '@material-ui/core/Tabs';
-import MuiTab from '@material-ui/core/Tab';
-import IconButton from '@material-ui/core/IconButton';
+import MuiTabs from '@mui/material/Tabs';
+import MuiTab from '@mui/material/Tab';
+import IconButton from '@mui/material/IconButton';
 
-import Close from '@material-ui/icons/Close';
+import Close from '@mui/icons-material/Close';
 
 import { useDrag, useDrop, DropTargetMonitor } from 'react-dnd';
 
 const TABS_HEIGHT = 36;
 
-const useTabStyles = makeStyles((theme) => ({
+const useTabStyles = makeStyles()((theme) => ({
   root: {
     borderLeftColor: theme.palette.background.paper,
     borderLeftStyle: 'solid',
@@ -21,16 +21,14 @@ const useTabStyles = makeStyles((theme) => ({
     borderRightStyle: 'solid',
     borderRightWidth: 1,
     minHeight: TABS_HEIGHT,
-    height: TABS_HEIGHT
+    height: TABS_HEIGHT,
+    flexDirection: 'row'
   },
   selected: {
     backgroundColor: theme.palette.background.paper
   },
   dropTarget: {
     backgroundColor: darken(theme.palette.background.paper, 0.1),
-  },
-  wrapper: {
-    flexDirection: 'row'
   },
   innerSpan: {
     flex: 1
@@ -57,7 +55,7 @@ interface TabProps {
   value: string; // used by MuiTabs on its children
 }
 
-const Tab: FunctionComponent<TabProps> = ({ id, text, index, onClose, onMove, onSelect, ...props }) => {
+const Tab = ({ id, text, index, onClose, onMove, onSelect, ...props }: TabProps) => {
   const ref = useRef<HTMLDivElement>(null);
 
   const [{ isHovered }, drop] = useDrop({
@@ -82,13 +80,13 @@ const Tab: FunctionComponent<TabProps> = ({ id, text, index, onClose, onMove, on
 
   drag(drop(ref));
 
-  const classes = useTabStyles();
+  const { classes, cx } = useTabStyles();
 
   return (
     <MuiTab 
       {...props} // must forward other props that are set by MuiTabs on its children (value, selected)
       disableRipple
-      classes={{ root: clsx(classes.root, { [classes.dropTarget]: isHovered }), selected: classes.selected, wrapper: classes.wrapper }}
+      classes={{ root: cx(classes.root, { [classes.dropTarget]: isHovered }), selected: isHovered ? classes.dropTarget : classes.selected }}
       ref={ref}
       component='div'
       onMouseDown={(e: React.MouseEvent) => {
@@ -119,7 +117,7 @@ const Tab: FunctionComponent<TabProps> = ({ id, text, index, onClose, onMove, on
   );
 };
 
-const useTabsStyles = makeStyles((theme) => ({
+const useTabsStyles = makeStyles()((theme) => ({
   indicator: {
     display: 'none'
   },
@@ -136,7 +134,7 @@ interface TabsProps {
 }
 
 const Tabs: FunctionComponent<TabsProps> = ({ value, onChange, children }) => {
-  const classes = useTabsStyles();
+  const { classes } = useTabsStyles();
   return (
     <MuiTabs
       value={value}
@@ -169,7 +167,7 @@ export interface TabPanelProps {
   panelComponent: React.ReactType;
 }
 
-const useTabPanelStyles = makeStyles((theme) => ({
+const useTabPanelStyles = makeStyles()((theme) => ({
   root: {
     display: 'flex',
     flexDirection: 'column',
@@ -188,13 +186,13 @@ export function useTabPanelId() {
 }
 
 const TabPanel: FunctionComponent<TabPanelProps> = ({ className, items, selectedId, onClose, onMove, onSelect, panelComponent }) => {
-  const classes = useTabPanelStyles();
+  const { classes, cx } = useTabPanelStyles();
   const PanelComponent = panelComponent;
 
   const handleTabChange = (event: React.ChangeEvent, newId: string) => onSelect(newId);
 
   return (
-    <div className={clsx(classes.root, className)}>
+    <div className={cx(classes.root, className)}>
       <Tabs value={selectedId} onChange={handleTabChange}>
         {items.map((item) => (
           <Tab 

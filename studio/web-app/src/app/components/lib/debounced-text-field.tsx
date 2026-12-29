@@ -1,5 +1,5 @@
 import React, { FunctionComponent } from 'react';
-import TextField, { StandardTextFieldProps } from '@material-ui/core/TextField';
+import TextField, { StandardTextFieldProps } from '@mui/material/TextField';
 import { useDebounced } from './use-debounced';
 
 // https://gist.github.com/krambertech/76afec49d7508e89e028fce14894724c

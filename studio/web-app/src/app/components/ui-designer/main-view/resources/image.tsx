@@ -1,11 +1,11 @@
 import React, { SyntheticEvent, FunctionComponent, useState, useEffect, useCallback } from 'react';
 import { AutoSizer } from 'react-virtualized';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { DisplayStyle } from './display';
 
 export type Size = { width: number; height: number; };
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   containerFit: {
     overflow: 'hidden',
   },
@@ -29,7 +29,7 @@ export interface ImageProps {
 }
 
 const Image: FunctionComponent<ImageProps> = ({ className, source, style, onLoad }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const containerClass = style === 'fit' ? classes.containerFit : classes.containerOriginal;
   const imageClass = style === 'fit' ? classes.imageFit : classes.imageOriginal;
 

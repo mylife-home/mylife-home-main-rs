@@ -1,9 +1,9 @@
 import React, { FunctionComponent, ReactElement } from 'react';
-import clsx from 'clsx';
 import { AutoSizer, Column, Table, TableCellDataGetter } from 'react-virtualized';
-import { TableCell, makeStyles } from '@material-ui/core';
+import { TableCell } from '@mui/material';
+import { makeStyles } from 'tss-react/mui';
 
-const useStyles = makeStyles(theme => ({
+const useStyles = makeStyles()(theme => ({
   container: {
     display: 'flex',
     alignItems: 'center',
@@ -16,7 +16,7 @@ const useStyles = makeStyles(theme => ({
     '&:hover': {
       cursor: 'pointer',
       backgroundColor:
-        theme.palette.type === 'light'
+        theme.palette.mode === 'light'
           ? 'rgba(0, 0, 0, 0.07)' // grey[200]
           : 'rgba(255, 255, 255, 0.14)',
     }
@@ -51,8 +51,8 @@ export interface VirtualizedTableProps {
 }
 
 const VirtualizedTable: FunctionComponent<VirtualizedTableProps> = ({ data, columns, rowClassName, headerHeight = 32, rowHeight = 32, onRowClick, ...props }) => {
-  const classes = useStyles();
-  const rowIndexClassName = (({ index }: { index: number }) => clsx(classes.container, classes.row, !!onRowClick && classes.clickableRow, runPropGetter(rowClassName, data[index], index)));
+  const { classes, cx } = useStyles();
+  const rowIndexClassName = (({ index }: { index: number }) => cx(classes.container, classes.row, !!onRowClick && classes.clickableRow, runPropGetter(rowClassName, data[index], index)));
   const rowGetter = ({ index }: { index: number }) => data[index];
 
   return (
@@ -70,12 +70,12 @@ const VirtualizedTable: FunctionComponent<VirtualizedTableProps> = ({ data, colu
                   key={dataKey}
                   dataKey={dataKey}
                   headerRenderer={() => (
-                    <TableCell component='div' className={clsx(classes.container, classes.cell, runPropGetter(headerClassName, dataKey))} variant='head' style={{ height: headerHeight }} {...runPropGetter(headerProps, dataKey)}>
+                    <TableCell component='div' className={cx(classes.container, classes.cell, runPropGetter(headerClassName, dataKey))} variant='head' style={{ height: headerHeight }} {...runPropGetter(headerProps, dataKey)}>
                       {runRenderer(headerRenderer, dataKey)}
                     </TableCell>
                   )}
                   cellRenderer={({ rowData, cellData, rowIndex }) => (
-                    <TableCell onClick={onRowClick && (() => onRowClick(rowData, rowIndex))} component='div' className={clsx(classes.container, classes.cell, runPropGetter(cellClassName, cellData, dataKey))} variant='body' style={{ height: rowHeight }} {...runPropGetter(cellProps, cellData, dataKey)}>
+                    <TableCell onClick={onRowClick && (() => onRowClick(rowData, rowIndex))} component='div' className={cx(classes.container, classes.cell, runPropGetter(cellClassName, cellData, dataKey))} variant='body' style={{ height: rowHeight }} {...runPropGetter(cellProps, cellData, dataKey)}>
                       {runRenderer(cellRenderer || identity, cellData, dataKey)}
                     </TableCell>
                   )}

@@ -1,9 +1,9 @@
 import React, { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Autocomplete, { AutocompleteRenderInputParams } from '@material-ui/lab/Autocomplete';
-import TextField from '@material-ui/core/TextField';
-import InputAdornment from '@material-ui/core/InputAdornment';
+import { makeStyles } from 'tss-react/mui';
+import Autocomplete, { AutocompleteRenderInputParams } from '@mui/material/Autocomplete';
+import TextField from '@mui/material/TextField';
+import InputAdornment from '@mui/material/InputAdornment';
 
 import { useTabSelector } from '../../../lib/use-tab-selector';
 import { AppState } from '../../../../store/types';
@@ -11,7 +11,7 @@ import { getResourcesIds, getResourcesMap, getResource } from '../../../../store
 import { useComponentStyles } from '../../../lib/properties-layout';
 import Image from './image';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   image: {
     width: 16,
     height: 16,
@@ -26,7 +26,7 @@ export interface ResourceSelectorProps {
 }
 
 const ResourceSelector: FunctionComponent<ResourceSelectorProps> = ({ nullable = false, value, onChange }) => {
-  const classes = useComponentStyles();
+  const { classes } = useComponentStyles();
   const resourcesIds = useTabSelector(getResourcesIds);
   const resourcesMap = useSelector(getResourcesMap);
 
@@ -36,7 +36,7 @@ const ResourceSelector: FunctionComponent<ResourceSelectorProps> = ({ nullable =
       options={resourcesIds}
       className={classes.component}
       getOptionLabel={id => resourcesMap[id]?.resourceId || ''}
-      renderOption={(option) => <OptionRenderer id={option} />}
+      renderOption={(props, option) => <li {...props}><OptionRenderer id={option} /></li>}
       renderInput={(params) => <InputRenderer params={params} value={value} label={resourcesMap[value]?.resourceId} />}
       value={value}
       onChange={(event: any, newValue: string) => {
@@ -49,7 +49,7 @@ const ResourceSelector: FunctionComponent<ResourceSelectorProps> = ({ nullable =
 export default ResourceSelector;
 
 const InputRenderer: FunctionComponent<{ params: AutocompleteRenderInputParams; value: string; label: string }> = ({ params, value, label }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const editorValue = (params.inputProps as { value: string })?.value;
   const showImage = label && editorValue === label; // do not show image while editing
 
@@ -61,7 +61,7 @@ const InputRenderer: FunctionComponent<{ params: AutocompleteRenderInputParams; 
 };
 
 const OptionRenderer: FunctionComponent<{ id: string }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const resource = useSelector((state: AppState) => getResource(state, id));
 
   return (

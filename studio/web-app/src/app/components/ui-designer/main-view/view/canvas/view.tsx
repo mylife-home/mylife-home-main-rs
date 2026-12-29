@@ -1,7 +1,7 @@
 import React, { FunctionComponent, CSSProperties, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import clsx from 'clsx';
-import { darken, makeStyles } from '@material-ui/core/styles';
+import { darken } from '@mui/material/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import Image from '../../common/image';
 import { useViewState, useControlState, useTemplateInstanceState } from '../view-state';
@@ -11,7 +11,7 @@ import { AppState } from '../../../../../store/types';
 import { getControl, getStylesMap, getTemplateInstance, getTemplate } from '../../../../../store/ui-designer/selectors';
 import { UiWindow } from '../../../../../store/ui-designer/types';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   wrapper: {
     height: '100%',
     width: '100%',
@@ -60,13 +60,13 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const Wrapper: FunctionComponent<{ style?: CSSProperties; noPadding?: boolean; selected: boolean }> = ({ style, children, noPadding = false, selected }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
 
-  return <div className={clsx(classes.wrapper, { [classes.wrapperNoPadding]: noPadding, [classes.wrapperSelected]: selected })} style={style}>{children}</div>;
+  return <div className={cx(classes.wrapper, { [classes.wrapperNoPadding]: noPadding, [classes.wrapperSelected]: selected })} style={style}>{children}</div>;
 };
 
 export const CanvasViewView = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { viewType, view, selected } = useViewState();
   const window = viewType === 'window' ? view as UiWindow : null;
   const style = useObjectStyle(window?.style || []);
@@ -101,7 +101,7 @@ const TextView: FunctionComponent<{ className?: string; text: UiControlTextData 
 }
 
 export const CanvasControlCreationView: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   return (
     <Wrapper selected>
@@ -111,7 +111,7 @@ export const CanvasControlCreationView: FunctionComponent = () => {
 }
 
 export const CanvasTemplateInstanceView: FunctionComponent<{ id: string }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { template, selected } = useTemplateInstanceState(id);
 
   return (
@@ -122,7 +122,7 @@ export const CanvasTemplateInstanceView: FunctionComponent<{ id: string }> = ({ 
 };
 
 const ControlItem: FunctionComponent<{ id: string }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const control = useSelector((state: AppState) => getControl(state, id));
   const style = useObjectStyle(control.style);
 
@@ -134,7 +134,7 @@ const ControlItem: FunctionComponent<{ id: string }> = ({ id }) => {
 };
 
 const ControlContent: FunctionComponent<{ id: string }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const control = useSelector((state: AppState) => getControl(state, id));
 
   return control.text ? (
@@ -145,23 +145,23 @@ const ControlContent: FunctionComponent<{ id: string }> = ({ id }) => {
 };
 
 const TemplateInstanceItem: FunctionComponent<{ id: string }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const templateInstance = useSelector((state: AppState) => getTemplateInstance(state, id));
   const template = useSelector((state: AppState) => getTemplate(state, templateInstance.templateId));
 
   return (
-    <div style={{ height: template.height, width: template.width, left: templateInstance.x, top: templateInstance.y }} className={clsx(classes.templateContainer, classes.templateElement)}>
+    <div style={{ height: template.height, width: template.width, left: templateInstance.x, top: templateInstance.y }} className={cx(classes.templateContainer, classes.templateElement)}>
       <TemplateContent id={templateInstance.templateId} />
     </div>
   );
 };
 
 const TemplateContent: FunctionComponent<{ className?: string; id: string }> = ({ className,id }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const template = useSelector((state: AppState) => getTemplate(state, id));
 
   return (
-    <div className={clsx(classes.templateContainer, className)}>
+    <div className={cx(classes.templateContainer, className)}>
       {template.templates.map(id => (
         <TemplateInstanceItem key={id} id={id} />
       ))}

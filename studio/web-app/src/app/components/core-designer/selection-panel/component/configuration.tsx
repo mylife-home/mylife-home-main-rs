@@ -1,10 +1,10 @@
 import React, { FunctionComponent, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Checkbox from '@material-ui/core/Checkbox';
-import TextField from '@material-ui/core/TextField';
-import FormControl from '@material-ui/core/FormControl';
-import FormHelperText from '@material-ui/core/FormHelperText';
+import { makeStyles } from 'tss-react/mui';
+import Checkbox from '@mui/material/Checkbox';
+import TextField from '@mui/material/TextField';
+import FormControl from '@mui/material/FormControl';
+import FormHelperText from '@mui/material/FormHelperText';
 
 import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import { Group, Item } from '../../../lib/properties-layout';
@@ -16,11 +16,11 @@ import { type ConfigItem, ConfigType, type Template } from '../../../../store/co
 import { configureComponent } from '../../../../store/core-designer/actions';
 import { getSelectedComponent, getActiveTemplate } from '../../../../store/core-designer/selectors';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'properties-component-configuration' })((theme) => ({
   editor: {
     width: '100%',
   },
-}), { name: 'properties-component-configuration' });
+}));
 
 const Configuration: FunctionComponent = () => {
   const { component, definition } = useComponentData();
@@ -87,7 +87,7 @@ const Editor: FunctionComponent<EditorProps> = (props) => {
 };
 
 const ExportedEditor: FunctionComponent<EditorProps> = ({ item }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <TextField
       className={classes.editor}
@@ -99,7 +99,7 @@ const ExportedEditor: FunctionComponent<EditorProps> = ({ item }) => {
 };
 
 const StringEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <TextField
       className={classes.editor}
@@ -111,7 +111,7 @@ const StringEditor: FunctionComponent<EditorProps> = ({ item, value, onChange })
 };
 
 const BoolEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <FormControl className={classes.editor}>
       <Checkbox color="primary" checked={value} onChange={() => onChange(!value)} />
@@ -121,7 +121,7 @@ const BoolEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }) =
 };
 
 const IntegerEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <TextField
       className={classes.editor}
@@ -135,7 +135,7 @@ const IntegerEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }
 };
 
 const FloatEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <TextField
       className={classes.editor}

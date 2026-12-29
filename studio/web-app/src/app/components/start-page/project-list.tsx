@@ -1,14 +1,14 @@
 import React, { FunctionComponent, useRef, createContext, useContext, useMemo } from 'react';
-import clsx from 'clsx';
-import { makeStyles, darken } from '@material-ui/core/styles';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import FileCopyIcon from '@material-ui/icons/FileCopy';
-import EditIcon from '@material-ui/icons/Edit';
+import { darken } from '@mui/material/styles';
+import { makeStyles } from 'tss-react/mui';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import FileCopyIcon from '@mui/icons-material/FileCopy';
+import EditIcon from '@mui/icons-material/Edit';
 
 import DeleteButton from '../lib/delete-button';
 import { useFireAsync } from '../lib/use-error-handling';
@@ -16,7 +16,7 @@ import { useInputDialog } from '../dialogs/input';
 
 import { useLayoutStyles, Container, Section, ItemLink } from './layout';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     minWidth: 500,
   },
@@ -61,17 +61,17 @@ export interface ProjectListProps {
 }
 
 export const ProjectList: FunctionComponent<ProjectListProps> = ({ className, title, ids, onCreateNew, onDelete, onRename, onDuplicate, onOpen, children }) => {
-  const layoutClasses = useLayoutStyles();
-  const classes = useStyles();
+  const { classes: layoutClasses } = useLayoutStyles();
+  const { classes, cx } = useStyles();
   const contextProps = useMemo(() => ({ ids, onDelete, onRename, onDuplicate, onOpen }), [ids, onDelete, onRename, onDuplicate, onOpen]);
 
   return (
-    <Container className={clsx(classes.container, className)}>
+    <Container className={cx(classes.container, className)}>
       <Section title={title} />
 
       <CreateNewLink ids={ids} onCreateNew={onCreateNew} />
 
-      <List className={clsx(classes.list, layoutClasses.item, layoutClasses.fullHeight)}>
+      <List className={cx(classes.list, layoutClasses.item, layoutClasses.fullHeight)}>
         <ListContext.Provider value={contextProps}>{children}</ListContext.Provider>
       </List>
     </Container>
@@ -84,7 +84,7 @@ export interface ProjectItemProps {
 }
 
 export const ProjectItem: FunctionComponent<ProjectItemProps> = ({ id, info }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { onDelete, onOpen } = useContext(ListContext);
   const handleDelete = () => onDelete(id);
   const handleOpen = () => onOpen(id);

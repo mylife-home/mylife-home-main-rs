@@ -1,8 +1,8 @@
 import React, { FunctionComponent } from 'react';
-import Toolbar from '@material-ui/core/Toolbar';
-import CheckIcon from '@material-ui/icons/Check';
-import PublishIcon from '@material-ui/icons/Publish';
-import GetAppIcon from '@material-ui/icons/GetApp';
+import Toolbar from '@mui/material/Toolbar';
+import CheckIcon from '@mui/icons-material/Check';
+import PublishIcon from '@mui/icons-material/Publish';
+import GetAppIcon from '@mui/icons-material/GetApp';
 
 import { ToolbarIconButton, IconWithBadge } from '../../lib/toolbar';
 import { InstanceIcon, ProjectIcon } from '../../lib/icons';

@@ -1,19 +1,19 @@
 import React, { ChangeEvent, FunctionComponent, useState } from 'react';
 import { useSelector } from 'react-redux';
-import clsx from 'clsx';
-import { makeStyles, darken } from '@material-ui/core/styles';
-import Toolbar from '@material-ui/core/Toolbar';
-import Radio from '@material-ui/core/Radio';
-import RadioGroup from '@material-ui/core/RadioGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Typography from '@material-ui/core/Typography';
+import { darken } from '@mui/material/styles';
+import { makeStyles } from 'tss-react/mui';
+import Toolbar from '@mui/material/Toolbar';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Typography from '@mui/material/Typography';
 
 import { AppState } from '../../../../store/types';
 import { getResource } from '../../../../store/ui-designer/selectors';
 import Image, { useImageSizeWithElement } from './image';
 import { makeDataUrl } from './utils';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     display: 'flex',
     flexDirection: 'column',
@@ -34,7 +34,7 @@ const useStyles = makeStyles((theme) => ({
 export type DisplayStyle = 'fit' | 'original';
 
 const Display : FunctionComponent<{ id: string; className?: string; }> = ({ id, className }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const resource = useSelector((state: AppState) => getResource(state, id));
   const url = makeDataUrl(resource);
   const [size, onLoad] = useImageSizeWithElement(url);
@@ -45,7 +45,7 @@ const Display : FunctionComponent<{ id: string; className?: string; }> = ({ id, 
   };
 
   return (
-    <div className={clsx(className, classes.container)}>
+    <div className={cx(classes.container, className)}>
 
       <Toolbar className={classes.toolbar}>
         <RadioGroup row value={style} onChange={handleChangeStyle}>

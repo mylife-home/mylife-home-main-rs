@@ -1,20 +1,20 @@
 import React, { FunctionComponent, useCallback, useEffect, useState, useMemo } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import FormControl from '@material-ui/core/FormControl';
-import IconButton from '@material-ui/core/IconButton';
-import FlashOnIcon from '@material-ui/icons/FlashOn';
-import Tooltip from '@material-ui/core/Tooltip';
-import Checkbox from '@material-ui/core/Checkbox';
-import TextField from '@material-ui/core/TextField';
-import Select from '@material-ui/core/Select';
-import MenuItem from '@material-ui/core/MenuItem';
+import { makeStyles } from 'tss-react/mui';
+import FormControl from '@mui/material/FormControl';
+import IconButton from '@mui/material/IconButton';
+import FlashOnIcon from '@mui/icons-material/FlashOn';
+import Tooltip from '@mui/material/Tooltip';
+import Checkbox from '@mui/material/Checkbox';
+import TextField from '@mui/material/TextField';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
 
 import { executeComponentAction } from '../../../store/online-components-view/actions';
 import { useReportError } from '../../lib/use-error-handling';
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { parseType, Type, Range, Enum } from '../../lib/member-types';
 
-const useStyles = makeStyles( (theme) => ({
+const useStyles = makeStyles({ name: 'execute-component-action' })((theme) => ({
   container: {
     display: 'flex',
     flexDirection: 'row',
@@ -23,7 +23,7 @@ const useStyles = makeStyles( (theme) => ({
   editor: {
     width: '200px',
   },
-}), { name: 'execute-component-action' });
+}));
 
 const ExecuteComponentAction: FunctionComponent<{ componentId: string; action: string; valueType: string }> = ({ componentId, action, valueType }) => {
   const execute = useActionConnect(componentId, action);
@@ -80,7 +80,7 @@ const BoolEditor: FunctionComponent<EditorProps> = ({ uniqueId, onExecute }) => 
   const [value, setValue] = useState(false);
   useEffect(() => setValue(false), [uniqueId]);
 
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <div className={classes.container}>
       <FormControl className={classes.editor}>
@@ -111,7 +111,7 @@ const RangeEditor: FunctionComponent<EditorProps> = ({ uniqueId, type, onExecute
     onExecute(rangeValue);
   };
 
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <div className={classes.container}>
       <TextField className={classes.editor} value={value} onChange={(e) => setValue(e.target.value)} type="number" inputProps={{ step: 1, min: range.min, max: range.max }} />
@@ -139,7 +139,7 @@ const FloatEditor: FunctionComponent<EditorProps> = ({ uniqueId, onExecute }) =>
     onExecute(floatValue);
   };
 
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <div className={classes.container}>
       <TextField className={classes.editor} value={value} onChange={(e) => setValue(e.target.value)} type="number" />
@@ -152,7 +152,7 @@ const TextEditor: FunctionComponent<EditorProps> = ({ uniqueId, onExecute }) => 
   const [value, setValue] = useState('');
   useEffect(() => setValue(''), [uniqueId]);
 
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <div className={classes.container}>
       <TextField className={classes.editor} value={value} onChange={(e) => setValue(e.target.value)} type="text" />
@@ -178,7 +178,7 @@ const DatetimeEditor: FunctionComponent<EditorProps> = ({ uniqueId, onExecute })
     onExecute(timestamp);
   };
 
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <div className={classes.container}>
       <TextField className={classes.editor} value={value} onChange={(e) => setValue(e.target.value)} type="datetime-local" />
@@ -207,10 +207,10 @@ const EnumEditor: FunctionComponent<EditorProps> = ({ uniqueId, type, onExecute 
     onExecute(value);
   };
 
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <div className={classes.container}>
-      <Select className={classes.editor} value={value} onChange={(e: React.ChangeEvent<{ value: unknown }>) => setValue(e.target.value as string)}>
+      <Select className={classes.editor} value={value} onChange={(e) => setValue(e.target.value)}>
         {enumType.values.map((value) => (
           <MenuItem key={value} value={value}>{value}</MenuItem>
         ))}

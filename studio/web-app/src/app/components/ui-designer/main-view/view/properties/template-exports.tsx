@@ -1,20 +1,19 @@
 import React, { FunctionComponent, useCallback, useMemo, useState, useEffect } from 'react';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useModal } from 'react-modal-hook';
-import IconButton from '@material-ui/core/IconButton';
-import Autocomplete from '@material-ui/lab/Autocomplete';
-import TextField from '@material-ui/core/TextField';
-import Typography from '@material-ui/core/Typography';
-import Tooltip from '@material-ui/core/Tooltip';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import Button from '@material-ui/core/Button';
-import AddIcon from '@material-ui/icons/Add';
-import DeleteIcon from '@material-ui/icons/Delete';
-import SettingsInputComponentIcon from '@material-ui/icons/SettingsInputComponent';
+import IconButton from '@mui/material/IconButton';
+import Autocomplete from '@mui/material/Autocomplete';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import Tooltip from '@mui/material/Tooltip';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import SettingsInputComponentIcon from '@mui/icons-material/SettingsInputComponent';
 
 import { TransitionProps } from '../../../../dialogs/common';
 import { StateIcon, ActionIcon } from '../../../../lib/icons';
@@ -27,7 +26,7 @@ import { MemberItem, makeGetTemplateCandidateExports, makeGetTemplateUsage } fro
 import { useTemplateState } from '../view-state';
 import { useRemoveUsageConfirmDialog } from '../../common/remove-usage-confirm-dialog';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'template-exports' })((theme) => ({
   newButton: {
     color: theme.palette.success.main,
   },
@@ -64,7 +63,7 @@ const useStyles = makeStyles((theme) => ({
   },
   dialogBulkPatternText: {
   },
-}), { name: 'template-exports' });
+}));
 
 const TemplateExports: FunctionComponent = () => {
   const { template, setBulkPatterns } = useTemplateState();
@@ -102,7 +101,7 @@ const TemplateExports: FunctionComponent = () => {
 export default TemplateExports;
 
 const ExportItem: FunctionComponent<{ id: string; }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const { template, clearExport } = useTemplateState();
   const { memberType, valueType } = template.exports[id];
   const Icon = getMemberIcon(memberType);
@@ -134,7 +133,7 @@ const ExportItem: FunctionComponent<{ id: string; }> = ({ id }) => {
         {id}
       </>
     }>
-      <div className={clsx(classes.target, classes.targetLabel)}>
+      <div className={cx(classes.target, classes.targetLabel)}>
         <Typography variant="overline" className={classes.targetType}>
           {valueType}
         </Typography>
@@ -163,7 +162,7 @@ function getMemberIcon(memberType: MemberType) {
 }
 
 const NewItem: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { template, setExport } = useTemplateState();
   const existingIds = useMemo(() => Object.keys(template.exports).sort(), [template.exports]);
   const getTemplateCandidateExports = useMemo(() => makeGetTemplateCandidateExports(), []);
@@ -220,7 +219,7 @@ const MemberSelector: FunctionComponent<{ className?: string; list: MemberItem[]
       }}
       options={list}
       getOptionLabel={(option: MemberItem) => `${option.memberType} - ${option.valueType}`}
-      getOptionSelected={getOptionSelected}
+      isOptionEqualToValue={isOptionEqualToValue}
       renderInput={(params) => (
         <TextField
           {...params}
@@ -235,7 +234,7 @@ const MemberSelector: FunctionComponent<{ className?: string; list: MemberItem[]
   );
 };
 
-function getOptionSelected(option: MemberItem, value: MemberItem) {
+function isOptionEqualToValue(option: MemberItem, value: MemberItem) {
   if (!option && !value) {
     return true;
   }
@@ -278,7 +277,7 @@ interface BulkPatternDialogProps {
 }
 
 const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hideModal, onExited, initialExports, onResult }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [bulkPatterns, setBulkPatterns] = useState<{ [exportId: string]: string; }>({});
 
   const exportData = useMemo(() => Object.keys(initialExports).sort().map(exportId => {
@@ -308,7 +307,7 @@ const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hi
   };
 
   return (
-    <Dialog aria-labelledby="dialog-title" open={open} onExited={onExited} onClose={cancel}>
+    <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel}>
       <DialogTitle id="dialog-title">Gestion des patterns de binding</DialogTitle>
     
       <DialogContent dividers>

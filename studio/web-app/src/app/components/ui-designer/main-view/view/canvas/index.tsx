@@ -1,7 +1,6 @@
 import React, { FunctionComponent } from 'react';
 import { AutoSizer } from 'react-virtualized';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import { useViewState, useControlState, useTemplateInstanceState } from '../view-state';
 import { useDroppable } from './dnd';
@@ -10,7 +9,7 @@ import DragLayer from './drag-layer';
 import CanvasItem from './item';
 import { CanvasViewView, CanvasControlView, CanvasTemplateInstanceView } from './view';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     overflow: 'auto',
   },
@@ -21,14 +20,14 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const Canvas: FunctionComponent<{ className?: string }> = ({ className }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const { view } = useViewState();
 
   return (
     <CanvasContainerContextProvider>
       <AutoSizer>
         {({ height, width }) => (
-          <DropContainer style={{ height, width }} className={clsx(classes.container, className)}>
+          <DropContainer style={{ height, width }} className={cx(classes.container, className)}>
             <CanvasContainer className={classes.wrapper}>
 
               <CanvasWindow />

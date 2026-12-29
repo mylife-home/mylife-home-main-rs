@@ -1,18 +1,18 @@
 import React, { FunctionComponent, useState, useMemo, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import Divider from '@material-ui/core/Divider';
-import CloudUploadIcon from '@material-ui/icons/CloudUpload';
-import CloudDownloadIcon from '@material-ui/icons/CloudDownload';
-import EditIcon from '@material-ui/icons/Edit';
-import DeleteIcon from '@material-ui/icons/Delete';
+import { makeStyles } from 'tss-react/mui';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
+import Divider from '@mui/material/Divider';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import DeleteButton from '../../../lib/delete-button';
@@ -33,7 +33,7 @@ import { useRemoveUsageConfirmDialog } from '../common/remove-usage-confirm-dial
 import Display from './display';
 import { formatBinaryLength, download } from './utils';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   newButton: {
     color: theme.palette.success.main,
   },
@@ -60,7 +60,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const Resources: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const fireAsync = useFireAsync();
   const resourcesIds = useTabSelector(getResourcesIds);
   const resourcesMap = useSelector(getResourcesMap);
@@ -119,7 +119,7 @@ const Resources: FunctionComponent = () => {
 export default Resources;
 
 const ResourceItem: FunctionComponent<{ id: string; selected: boolean; onSelect: () => void; }> = ({ id, selected, onSelect }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const getResourceUsage = useMemo(() => makeGetResourceUsage(), []);
   const resources = useTabSelector(getResourcesIds);
   const resource = useSelector((state: AppState) => getResource(state, id));

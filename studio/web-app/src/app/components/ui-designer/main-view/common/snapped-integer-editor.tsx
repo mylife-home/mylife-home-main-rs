@@ -1,5 +1,5 @@
 import React, { FunctionComponent } from 'react';
-import TextField from '@material-ui/core/TextField';
+import TextField from '@mui/material/TextField';
 import { useComponentStyles } from '../../../lib/properties-layout';
 
 export interface SnapedIntegerEditorProps {
@@ -10,7 +10,7 @@ export interface SnapedIntegerEditorProps {
 }
 
 const SnapedIntegerEditor: FunctionComponent<SnapedIntegerEditorProps> = ({ nullable = false, snap, value, onChange }) => {
-  const classes = useComponentStyles();
+  const { classes } = useComponentStyles();
   return (
     <TextField
       className={classes.component}

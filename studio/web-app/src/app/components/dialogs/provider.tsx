@@ -2,8 +2,8 @@ import React, { FunctionComponent, createRef } from 'react';
 import { ModalProvider } from 'react-modal-hook';
 import { SnackbarProvider, SnackbarKey } from 'notistack';
 import { TransitionGroup } from 'react-transition-group'; // used by material-ui
-import IconButton from '@material-ui/core/IconButton';
-import CloseIcon from '@material-ui/icons/Close';
+import IconButton from '@mui/material/IconButton';
+import CloseIcon from '@mui/icons-material/Close';
 import ErrorDialog from './error';
 import ConnectingDialog from './connecting';
 

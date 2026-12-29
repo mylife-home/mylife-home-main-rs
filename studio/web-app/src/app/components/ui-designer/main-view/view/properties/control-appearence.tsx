@@ -1,13 +1,13 @@
 import React, { FunctionComponent } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import RadioGroup from '@material-ui/core/RadioGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Radio from '@material-ui/core/Radio';
-import AddIcon from '@material-ui/icons/Add';
-import CodeIcon from '@material-ui/icons/Code';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import RadioGroup from '@mui/material/RadioGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Radio from '@mui/material/Radio';
+import AddIcon from '@mui/icons-material/Add';
+import CodeIcon from '@mui/icons-material/Code';
 
 import { AppState } from '../../../../../store/types';
 import { UiControl } from '../../../../../store/ui-designer/types';
@@ -27,17 +27,14 @@ import { useFormatEditorDialog } from './format-editor-dialog';
 
 type Mutable<T> = { -readonly[P in keyof T]: T[P]};
 
-const useStyles = makeStyles(
-  (theme) => ({
+const useStyles = makeStyles({ name: 'properties-control-appearence' })((theme) => ({
     newButton: {
       color: theme.palette.success.main,
     },
     spacer: {
       marginLeft: theme.spacing(3),
     },
-  }),
-  { name: 'properties-control-appearence' }
-);
+  }));
 
 type Appearence = 'display' | 'text';
 
@@ -100,7 +97,7 @@ function getAppearenceElement(appearence: Appearence, control: UiControl, templa
 }
 
 const PropertiesControlDisplay: FunctionComponent<{ display: UiControlDisplayData; templateId: string; update: (props: Partial<UiControlDisplayData>) => void }> = ({ display, templateId, update }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const memberValueType = useSelector((state: AppState) => getComponentMemberValueType(state, templateId, display.componentId, display.componentState));
   const { onNew, onRemove, onUpdate } = useArrayManager(display, update, 'map', createNewControlDisplayMapItem);
 
@@ -155,7 +152,7 @@ const PropertiesControlDisplay: FunctionComponent<{ display: UiControlDisplayDat
 };
 
 const PropertiesControlText: FunctionComponent<{ text: UiControlTextData; update: (props: Partial<UiControlTextData>) => void }> = ({ text, update }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { onNew, onRemove, onUpdate } = useArrayManager(text, update, 'context', createNewControlTextContextItem);
   const fireAsync = useFireAsync();
   const showFormatEditorDialog = useFormatEditorDialog();
@@ -204,7 +201,7 @@ const PropertiesControlText: FunctionComponent<{ text: UiControlTextData; update
 };
 
 const Spacer = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return <div className={classes.spacer} />;
 };
 

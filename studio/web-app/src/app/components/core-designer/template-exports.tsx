@@ -1,14 +1,13 @@
 import React, { FunctionComponent, useCallback, useMemo, useState } from 'react';
-import clsx from 'clsx';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import IconButton from '@material-ui/core/IconButton';
-import Autocomplete from '@material-ui/lab/Autocomplete';
-import TextField from '@material-ui/core/TextField';
-import Typography from '@material-ui/core/Typography';
-import Tooltip from '@material-ui/core/Tooltip';
-import SvgIcon from '@material-ui/core/SvgIcon';
-import AddIcon from '@material-ui/icons/Add';
+import { makeStyles } from 'tss-react/mui';
+import IconButton from '@mui/material/IconButton';
+import Autocomplete from '@mui/material/Autocomplete';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import Tooltip from '@mui/material/Tooltip';
+import SvgIcon from '@mui/material/SvgIcon';
+import AddIcon from '@mui/icons-material/Add';
 
 import { useAppDispatch } from '../lib/use-app-dispatch';
 import { StateIcon, ActionIcon } from '../lib/icons';
@@ -21,7 +20,7 @@ import { getActiveTemplateId, getTemplate, getComponent, PropertyItem, getTempla
 import { setTemplateExport } from '../../store/core-designer/actions';
 import { useClearTemplateExport } from './actions/behaviors';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'template-exports' })((theme) => ({
   button: {
     color: theme.palette.success.main,
   },
@@ -41,7 +40,7 @@ const useStyles = makeStyles((theme) => ({
   targetType: {
 
   }
-}), { name: 'template-exports' });
+}));
 
 const TemplateExports: FunctionComponent<{ className?: string; }> = ({ className }) => {
   const template = useActiveTemplate();
@@ -116,7 +115,7 @@ function getMemberIcon(memberType: MemberType) {
 }
 
 const ExportItem: FunctionComponent<{ id: string; description: string; icon?: typeof SvgIcon; text: string; type: string; exportType: 'config' | 'member'; }> = ({ id, description, icon, text, type, exportType }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const Icon = icon;
   const clear = useClearTemplateExport(exportType, id);
 
@@ -128,7 +127,7 @@ const ExportItem: FunctionComponent<{ id: string; description: string; icon?: ty
       </>
     }>
       <Tooltip title={description || ''}>
-        <div className={clsx(classes.target, classes.targetLabel)}>
+        <div className={cx(classes.target, classes.targetLabel)}>
           <Typography className={classes.targetText}>
             {text}
           </Typography>
@@ -145,7 +144,7 @@ const ExportItem: FunctionComponent<{ id: string; description: string; icon?: ty
 };
 
 const NewItem: FunctionComponent<{ existingIds: string[]; propertyList: PropertyItem[]; exportType: 'config' | 'member'; }> = ({ existingIds, propertyList, exportType }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [id, setId] = useState<string>('');
   const [property, setProperty] = useState<PropertyItem>(null);
   const { valid, reason } = useMemo(() => validateId(id, existingIds), [id, existingIds]);
@@ -199,7 +198,7 @@ const PropertySelector: FunctionComponent<{ className?: string; list: PropertyIt
       }}
       options={list}
       getOptionLabel={(option: PropertyItem) => `${option.componentName}.${option.propertyName}`}
-      getOptionSelected={getOptionSelected}
+      isOptionEqualToValue={isOptionEqualToValue}
       renderInput={(params) => (
         <TextField
           {...params}
@@ -214,7 +213,7 @@ const PropertySelector: FunctionComponent<{ className?: string; list: PropertyIt
   );
 };
 
-function getOptionSelected(option: PropertyItem, value: PropertyItem) {
+function isOptionEqualToValue(option: PropertyItem, value: PropertyItem) {
   if (!option && !value) {
     return true;
   }

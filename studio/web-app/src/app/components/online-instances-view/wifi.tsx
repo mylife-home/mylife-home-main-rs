@@ -1,17 +1,17 @@
 import React, { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import SignalWifi0BarIcon from '@material-ui/icons/SignalWifi0Bar';
-import SignalWifi1BarIcon from '@material-ui/icons/SignalWifi1Bar';
-import SignalWifi2BarIcon from '@material-ui/icons/SignalWifi2Bar';
-import SignalWifi3BarIcon from '@material-ui/icons/SignalWifi3Bar';
-import SignalWifi4BarIcon from '@material-ui/icons/SignalWifi4Bar';
+import { makeStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import SignalWifi0BarIcon from '@mui/icons-material/SignalWifi0Bar';
+import SignalWifi1BarIcon from '@mui/icons-material/SignalWifi1Bar';
+import SignalWifi2BarIcon from '@mui/icons-material/SignalWifi2Bar';
+import SignalWifi3BarIcon from '@mui/icons-material/SignalWifi3Bar';
+import SignalWifi4BarIcon from '@mui/icons-material/SignalWifi4Bar';
 
 import { AppState } from '../../store/types';
 import { getInstanceInfo } from '../../store/online-instances-view/selectors';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     display: 'flex',
   },
@@ -22,7 +22,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const Wifi: FunctionComponent<{ instanceName: string }> = ({ instanceName }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const instanceInfo = useInstanceInfo(instanceName)
   if (!instanceInfo || !instanceInfo.capabilities.includes('wifi-client')) {
     return null;

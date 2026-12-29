@@ -1,14 +1,14 @@
 import React, { FunctionComponent } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import SvgIcon from '@material-ui/core/SvgIcon';
-import Badge from '@material-ui/core/Badge';
-import ArrowRightIcon from '@material-ui/icons/ArrowRight';
-import ArrowLeftIcon from '@material-ui/icons/ArrowLeft';
+import { makeStyles } from 'tss-react/mui';
+import SvgIcon from '@mui/material/SvgIcon';
+import Badge from '@mui/material/Badge';
+import ArrowRightIcon from '@mui/icons-material/ArrowRight';
+import ArrowLeftIcon from '@mui/icons-material/ArrowLeft';
 
 import { InstanceIcon, ComponentIcon, StateIcon } from '../lib/icons';
 import { HistoryItemType } from '../../store/online-history/types';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   set: {
     color: theme.palette.success.main
   },
@@ -23,7 +23,7 @@ const BADGE_ICON_BY_MOVE = {
 };
 
 export const TypeIcon: FunctionComponent<{ type: HistoryItemType }> = ({ type }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { Icon, move } = getTypeInfos(type);
 
   if (move === 'none') {

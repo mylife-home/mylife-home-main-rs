@@ -1,16 +1,15 @@
 import React, { FunctionComponent, useCallback, useState, useMemo, useEffect } from 'react';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import Collapse from '@material-ui/core/Collapse';
-import ExpandLess from '@material-ui/icons/ExpandLess';
-import ExpandMore from '@material-ui/icons/ExpandMore';
+import { makeStyles } from 'tss-react/mui';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import Collapse from '@mui/material/Collapse';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import ExpandMore from '@mui/icons-material/ExpandMore';
 import { DeployChanges } from '../../../store/core-designer/types';
 import { ChangeType } from '../../../api/project-manager';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   list: {
     height: '50vh',
     overflowY: 'auto',
@@ -23,9 +22,9 @@ const useStyles = makeStyles((theme) => ({
 
 const DeployChangesList: FunctionComponent<{ className?: string; changes: DeployChanges; bindingsInstanceName?: string }> = ({ className, changes, bindingsInstanceName }) => {
   const data = useMemo(() => buildChanges(changes, bindingsInstanceName), [changes, bindingsInstanceName]);
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   return (
-    <List className={clsx(classes.list, className)}>
+    <List className={cx(classes.list, className)}>
       {data.map((instance) => (
         <InstanceItem key={instance.name} instance={instance} />
       ))}
@@ -75,7 +74,7 @@ const OBJECT_TYPE_LABELS = {
 };
 
 const ChangeItem: FunctionComponent<{ change: Change }> = ({ change }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   const operation = CHANGE_TYPE_LABELS[change.changeType];
   const objectType = OBJECT_TYPE_LABELS[change.objectType];

@@ -1,8 +1,8 @@
 import React, { FunctionComponent } from 'react';
-import Toolbar from '@material-ui/core/Toolbar';
-import RefreshIcon from '@material-ui/icons/Refresh';
-import CheckIcon from '@material-ui/icons/Check';
-import PublishIcon from '@material-ui/icons/Publish';
+import Toolbar from '@mui/material/Toolbar';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import CheckIcon from '@mui/icons-material/Check';
+import PublishIcon from '@mui/icons-material/Publish';
 
 import { ToolbarIconButton, IconWithBadge } from '../../lib/toolbar';
 import { useProjectValidation, useRefreshComponentsFromOnline, useRefreshComponentsFromCoreProject, useProjectDeploy } from './behaviors';

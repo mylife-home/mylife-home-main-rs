@@ -1,18 +1,18 @@
 import React, { FunctionComponent, useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import clsx from 'clsx';
-import { makeStyles, fade } from '@material-ui/core/styles';
-import orange from '@material-ui/core/colors/orange';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import Collapse from '@material-ui/core/Collapse';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import ExpandLess from '@material-ui/icons/ExpandLess';
-import ExpandMore from '@material-ui/icons/ExpandMore';
+import { alpha } from '@mui/material/styles';
+import { makeStyles } from 'tss-react/mui';
+import orange from '@mui/material/colors/orange';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
+import Collapse from '@mui/material/Collapse';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import ExpandMore from '@mui/icons-material/ExpandMore';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { ComponentIcon } from '../../lib/icons';
@@ -28,7 +28,7 @@ import { setComponent } from '../../../store/core-designer/actions';
 import { InstanceMenuButton, PluginMenuButton, TemplateMenuButton } from './menus';
 import { useSelectComponent } from '../selection';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   list: {
     overflowY: 'auto',
   },
@@ -47,16 +47,16 @@ const useStyles = makeStyles((theme) => ({
     opacity: 0.6,
   },
   external: {
-    backgroundColor: fade(orange[300], 0.1),
+    backgroundColor: alpha(orange[300], 0.1),
   },
 }));
 
 const Toolbox: FunctionComponent<{ className?: string }> = ({ className }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const instances = useTabSelector(getInstanceIds);
 
   return (
-    <List className={clsx(className, classes.list)}>
+    <List className={cx(classes.list, className)}>
       <Templates />
 
       {instances.map((id) => (
@@ -128,13 +128,13 @@ const Templates: FunctionComponent = () => {
 };
 
 const Template: FunctionComponent<{ id: string }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const template = useSelector(useCallback((state: AppState) => getTemplate(state, id), [id]));
   const definition: ComponentDefinition = useMemo(() => ({ type: 'template', id }), [id]);
   const stats = useSelector(useCallback((state: AppState) => getTemplateStats(state, id), [id]));
 
   return (
-    <ListItem className={clsx(classes.indent1, stats.use === 'unused' && classes.unused)}>
+    <ListItem className={cx(classes.indent1, stats.use === 'unused' && classes.unused)}>
       <ListItemIcon>
         <DragButton definition={definition} />
       </ListItemIcon>
@@ -150,7 +150,7 @@ const Template: FunctionComponent<{ id: string }> = ({ id }) => {
 }
 
 const Instance: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> = ({ id, display }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const [open, setOpen] = useState(true);
   const instance = useSelector(useCallback((state: AppState) => getInstance(state, id), [id]));
   const stats = useSelector(useCallback((state: AppState) => getInstanceStats(state, id), [id]));
@@ -178,7 +178,7 @@ const Instance: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> =
 
   return (
     <>
-      <ListItem button onClick={handleClick} className={clsx(displayClass, useClass)}>
+      <ListItem button onClick={handleClick} className={cx(displayClass, useClass)}>
         <ListItemIcon>{open ? <ExpandLess /> : <ExpandMore />}</ListItemIcon>
 
         <ListItemText primary={instance.instanceName} />
@@ -200,7 +200,7 @@ const Instance: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> =
 };
 
 const Plugin: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> = ({ id, display }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const plugin = useSelector(useCallback((state: AppState) => getPlugin(state, id), [id]));
   const stats = useSelector(useCallback((state: AppState) => getPluginStats(state, id), [id]));
   const definition: ComponentDefinition = useMemo(() => ({ type: 'plugin', id }), [id]);
@@ -213,7 +213,7 @@ const Plugin: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> = (
   const useClass = stats.use === 'used' ? null : classes[stats.use];
 
   return (
-    <ListItem className={clsx(displayClass, useClass)}>
+    <ListItem className={cx(displayClass, useClass)}>
       <ListItemIcon>
         <DragButton definition={definition} />
       </ListItemIcon>
@@ -228,7 +228,7 @@ const Plugin: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> = (
 };
 
 const DragButton: FunctionComponent<{ definition: ComponentDefinition }> = ({ definition }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const create = useCreate(definition);
   const { ref } = useCreatable(definition, create);
 

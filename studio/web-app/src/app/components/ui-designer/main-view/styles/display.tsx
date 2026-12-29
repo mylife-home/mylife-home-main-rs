@@ -1,13 +1,13 @@
 import React, { ReactNode, FunctionComponent, useMemo, useState, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import clsx from 'clsx';
-import { makeStyles, darken } from '@material-ui/core/styles';
-import Toolbar from '@material-ui/core/Toolbar';
-import Typography from '@material-ui/core/Typography';
-import IconButton from '@material-ui/core/IconButton';
-import EditIcon from '@material-ui/icons/Edit';
-import CheckIcon from '@material-ui/icons/Check';
-import ClearIcon from '@material-ui/icons/Clear';
+import { darken } from '@mui/material/styles';
+import { makeStyles } from 'tss-react/mui';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
+import IconButton from '@mui/material/IconButton';
+import EditIcon from '@mui/icons-material/Edit';
+import CheckIcon from '@mui/icons-material/Check';
+import ClearIcon from '@mui/icons-material/Clear';
 
 import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import { useTabPanelId } from '../../../lib/tab-panel';
@@ -16,7 +16,7 @@ import { getStyle } from '../../../../store/ui-designer/selectors';
 import { setStyle } from '../../../../store/ui-designer/actions';
 import JssEditor from './jss-editor';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     display: 'flex',
     flexDirection: 'column',
@@ -115,11 +115,11 @@ const DisplayEditor: FunctionComponent<{ id: string;  className?: string; onToVi
 };
 
 const DisplayTemplate: FunctionComponent<{ id: string; className?: string; buttons: ReactNode; }> = ({ id, className, buttons, children }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const style = useSelector((state: AppState) => getStyle(state, id));
 
   return (
-    <div className={clsx(className, classes.container)}>
+    <div className={cx(classes.container, className)}>
 
       <Toolbar className={classes.toolbar}>
         {buttons}

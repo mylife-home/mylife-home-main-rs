@@ -1,32 +1,31 @@
 import React, { FunctionComponent, useMemo } from 'react';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
-import TextField from '@material-ui/core/TextField';
-import Box from '@material-ui/core/Box';
-import Checkbox from '@material-ui/core/Checkbox';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Select from '@material-ui/core/Select';
-import MenuItem from '@material-ui/core/MenuItem';
-import Slider from '@material-ui/core/Slider';
+import { makeStyles } from 'tss-react/mui';
+import TextField from '@mui/material/TextField';
+import Box from '@mui/material/Box';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
+import Slider from '@mui/material/Slider';
 
 import { ControlDisplayMapItem } from '../../../../../api/ui-model';
 import { useComponentStyles } from '../../../../lib/properties-layout';
 import StringEditor from '../../common/string-editor';
 import { parseType, Range, Enum } from '../../../../lib/member-types';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'properties-type-editor' })((theme) => ({
   floatEditorContainer: {
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
 
-    '& > *': {
+    '&& > *': {
       flex: 1,
       marginLeft: theme.spacing(1),
       marginRight: theme.spacing(1),
     }
   },
-}), { name: 'properties-type-editor' });
+}));
 
 
 interface ItemProps {
@@ -78,7 +77,7 @@ function useType(value: string) {
 }
 
 const Unhandled: FunctionComponent<{ reason: string }> = ({ reason }) => {
-  const classes = useComponentStyles();
+  const { classes } = useComponentStyles();
   return (
     <Box fontStyle="italic" className={classes.component}>
       ({reason})
@@ -87,15 +86,15 @@ const Unhandled: FunctionComponent<{ reason: string }> = ({ reason }) => {
 };
 
 const RangeEditor: FunctionComponent<ItemProps & { min: number; max: number }> = ({ item, onChange, min, max }) => {
-  const componentClasses = useComponentStyles();
-  const classes = useStyles();
-  const onSliderChange = (event: React.ChangeEvent, newValue: number[]) => {
+  const { classes: componentClasses } = useComponentStyles();
+  const { classes, cx } = useStyles();
+  const onSliderChange = (event: Event, newValue: number[]) => {
     const [min, max] = newValue;
     onChange({ min, max });
   };
 
   return (
-    <div className={clsx(componentClasses.component, classes.floatEditorContainer)}>
+    <div className={cx(componentClasses.component, classes.floatEditorContainer)}>
       <TextField label="min" value={format(item.min)} onChange={(e) => onChange({ min: parse(e.target.value, 'int') })} type="number" inputProps={{ min, max }} />
       <TextField label="max" value={format(item.max)} onChange={(e) => onChange({ max: parse(e.target.value, 'int') })} type="number" inputProps={{ min, max }} />
       <Slider min={min} max={max} value={[item.min, item.max]} onChange={onSliderChange} />
@@ -108,10 +107,10 @@ const TextEditor: FunctionComponent<ItemProps> = ({ item, onChange }) => {
 };
 
 const FloatEditor: FunctionComponent<ItemProps> = ({ item, onChange }) => {
-  const componentClasses = useComponentStyles();
-  const classes = useStyles();
+  const { classes: componentClasses } = useComponentStyles();
+  const { classes, cx } = useStyles();
   return (
-    <div className={clsx(componentClasses.component, classes.floatEditorContainer)}>
+    <div className={cx(componentClasses.component, classes.floatEditorContainer)}>
       <TextField label="min" value={format(item.min)} onChange={(e) => onChange({ min: parse(e.target.value, 'float') })} type="number" />
       <TextField label="max" value={format(item.max)} onChange={(e) => onChange({ max: parse(e.target.value, 'float') })} type="number" />
     </div>
@@ -119,7 +118,7 @@ const FloatEditor: FunctionComponent<ItemProps> = ({ item, onChange }) => {
 };
 
 const BoolEditor: FunctionComponent<ItemProps> = ({ item, onChange }) => {
-  const classes = useComponentStyles();
+  const { classes } = useComponentStyles();
   return (
     <FormControlLabel
       className={classes.component}
@@ -131,7 +130,7 @@ const BoolEditor: FunctionComponent<ItemProps> = ({ item, onChange }) => {
 };
 
 const EnumEditor: FunctionComponent<ItemProps & { options: string[] }> = ({ options, item, onChange }) => {
-  const classes = useComponentStyles();
+  const { classes } = useComponentStyles();
   return (
     <Select className={classes.component} value={item.value as string} onChange={e => onChange({ value: e.target.value as string })}>
       {options.map(option => (

@@ -1,5 +1,5 @@
 import React, { FunctionComponent } from 'react';
-import Tooltip from '@material-ui/core/Tooltip';
+import Tooltip from '@mui/material/Tooltip';
 import { addLineBreaks } from '../lib/add-line-breaks';
 
 const Hardware: FunctionComponent<{ value: string | { [name: string]: string } }> = ({ value }) => {

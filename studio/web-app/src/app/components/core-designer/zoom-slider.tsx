@@ -1,7 +1,7 @@
 import React, { FunctionComponent } from 'react';
 
-import Slider from '@material-ui/core/Slider';
-import Tooltip from '@material-ui/core/Tooltip';
+import Slider from '@mui/material/Slider';
+import Tooltip from '@mui/material/Tooltip';
 
 import { useZoom } from './drawing/viewport-manips';
 
@@ -12,7 +12,7 @@ interface ZoomSliderProps {
 const ZoomSlider: FunctionComponent<ZoomSliderProps> = ({ className }) => {
   const { zoom, slideZoom } = useZoom();
   
-  const handleSlideZoom = (e: React.ChangeEvent, newZoom: number) => {
+  const handleSlideZoom = (e: Event, newZoom: number) => {
     if (newZoom !== zoom) {
       slideZoom(newZoom);
     }

@@ -1,4 +1,4 @@
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
 // https://github.com/trentm/node-bunyan#levels
 export interface Level {
@@ -40,7 +40,7 @@ function mapGet<Key, Value>(map: Map<Key, Value>, key: Key) {
   return value;
 }
 
-export const useLevelStyles = makeStyles((theme) => ({
+export const useLevelStyles = makeStyles()((theme) => ({
   default: {
   },
   fatal: {
@@ -70,7 +70,7 @@ export const useLevelStyles = makeStyles((theme) => ({
   },
 }));
 
-export function getLevelClass(classes: ReturnType<typeof useLevelStyles>, level: Level) {
+export function getLevelClass(classes: ReturnType<typeof useLevelStyles>['classes'], level: Level) {
   type Ids = 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace';
   return classes[level ? level.id as Ids : 'default'];
 }

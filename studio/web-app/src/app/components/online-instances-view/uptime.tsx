@@ -1,5 +1,5 @@
 import React, { FunctionComponent } from 'react';
-import Tooltip from '@material-ui/core/Tooltip';
+import Tooltip from '@mui/material/Tooltip';
 import { humanizeDuration } from '../lib/durations';
 
 const Uptime: FunctionComponent<{ value: number }> = ({ value }) => {

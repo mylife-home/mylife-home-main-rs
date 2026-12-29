@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useState, useEffect } from 'react';
 import humanizeDurationImpl from 'humanize-duration';
-import Tooltip from '@material-ui/core/Tooltip';
+import Tooltip from '@mui/material/Tooltip';
 import { useInterval } from './use-interval';
 
 export type HumanizeDurationOptions = humanizeDurationImpl.Options;

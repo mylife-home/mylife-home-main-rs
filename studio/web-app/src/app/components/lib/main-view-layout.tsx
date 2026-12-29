@@ -1,35 +1,34 @@
 import React, { FunctionComponent, ReactNode } from 'react';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
-import SvgIcon from '@material-ui/core/SvgIcon';
-import Typography from '@material-ui/core/Typography';
-import Divider from '@material-ui/core/Divider';
+import { makeStyles } from 'tss-react/mui';
+import SvgIcon from '@mui/material/SvgIcon';
+import Typography from '@mui/material/Typography';
+import Divider from '@mui/material/Divider';
 
-const useTitleStyles = makeStyles((theme) => ({
+const useTitleStyles = makeStyles()((theme) => ({
   container: {
     display: 'flex',
     alignItems: 'center',
     marginBottom: theme.spacing(3),
 
-    '& *': {
+    '&& *': {
       marginRight: theme.spacing(3),
     },
   },
 }));
 
 export const Title: FunctionComponent<{ className?: string; text: string; icon?: typeof SvgIcon }> = ({ className, text, icon }) => {
-  const classes = useTitleStyles();
+  const { classes, cx } = useTitleStyles();
   const Icon = icon || React.Fragment;
 
   return (
-    <div className={clsx(classes.container, className)}>
+    <div className={cx(classes.container, className)}>
       <Icon />
       <Typography variant="h6">{text}</Typography>
     </div>
   );
 };
 
-const useContainerStyles = makeStyles((theme) => ({
+const useContainerStyles = makeStyles()((theme) => ({
   container: {
     position: 'absolute',
     left: 0,
@@ -46,7 +45,7 @@ const useContainerStyles = makeStyles((theme) => ({
     alignItems: 'baseline',
     margin: theme.spacing(3),
 
-    '& > *': {
+    '&& > *': {
       marginRight: theme.spacing(8),
     },
   },
@@ -58,7 +57,7 @@ const useContainerStyles = makeStyles((theme) => ({
 }));
 
 export const Container: FunctionComponent<{ title: ReactNode }> = ({ title, children }) => {
-  const classes = useContainerStyles();
+  const { classes } = useContainerStyles();
 
   return (
     <div className={classes.container}>

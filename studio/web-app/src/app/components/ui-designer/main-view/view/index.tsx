@@ -1,6 +1,6 @@
 import React, { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import { Container, Title } from '../../../lib/main-view-layout';
 import { WindowIcon, TemplateIcon } from '../../../lib/icons';
@@ -14,7 +14,7 @@ import Canvas from './canvas';
 import Toolbox from './toolbox';
 import { SnapContextProvider } from './snap';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   titleActions: {
     display: 'flex',
     flexDirection: 'row',
@@ -23,7 +23,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 export const Window: FunctionComponent<{ id: string }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const window = useSelector((state: AppState) => getWindow(state, id));
 
   return (
@@ -51,7 +51,7 @@ export const Window: FunctionComponent<{ id: string }> = ({ id }) => {
 };
 
 export const Template: FunctionComponent<{ id: string }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const template = useSelector((state: AppState) => getTemplate(state, id));
 
   return (

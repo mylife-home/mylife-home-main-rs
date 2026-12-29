@@ -1,9 +1,9 @@
 import React, { FunctionComponent, useMemo } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { Transition } from 'react-transition-group'; // used by material-ui
-import Typography from '@material-ui/core/Typography';
+import Typography from '@mui/material/Typography';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   separator: {
     height: theme.spacing(8),
   },
@@ -25,7 +25,7 @@ export const DialogText: FunctionComponent<{ value?: string; }> = ({ value }) =>
 export type TransitionProps = Transition<HTMLElement>['props'];
 
 export const DialogSeparator: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <div className={classes.separator} />
   );

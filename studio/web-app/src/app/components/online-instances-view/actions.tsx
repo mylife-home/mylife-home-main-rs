@@ -1,24 +1,24 @@
 import React, { FunctionComponent, useCallback } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import SyncIcon from '@material-ui/icons/Sync';
-import SyncProblemIcon from '@material-ui/icons/SyncProblem';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import SyncIcon from '@mui/icons-material/Sync';
+import SyncProblemIcon from '@mui/icons-material/SyncProblem';
 
 import { useAppDispatch } from '../lib/use-app-dispatch';
 import { AppState } from '../../store/types';
 import { getInstanceInfo } from '../../store/online-instances-view/selectors';
 import { executeSystemRestart } from '../../store/online-instances-view/actions';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     display: 'flex'
   }
 }));
 
 const Actions: FunctionComponent<{ instanceName: string }> = ({ instanceName }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const instanceInfo = useInstanceInfo(instanceName)
   const executeSystemRestart = useExecuteSystemRestart(instanceName);
 

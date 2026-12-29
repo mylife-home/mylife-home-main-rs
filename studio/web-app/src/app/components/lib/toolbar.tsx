@@ -1,12 +1,12 @@
 import React, { FunctionComponent, ReactNode, useState } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import SvgIcon from '@material-ui/core/SvgIcon';
-import Badge from '@material-ui/core/Badge';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import Menu from '@material-ui/core/Menu';
+import { makeStyles } from 'tss-react/mui';
+import SvgIcon from '@mui/material/SvgIcon';
+import Badge from '@mui/material/Badge';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   badgeIcon: {
     color: theme.palette.primary.main,
   },
@@ -46,7 +46,6 @@ export const ToolbarMenuIconButton: FunctionComponent<ToolbarMenuIconButtonProps
       <ToolbarIconButton {...props} onClick={handleClick} />
 
       <Menu
-        getContentAnchorEl={null}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         keepMounted
@@ -62,7 +61,7 @@ export const ToolbarMenuIconButton: FunctionComponent<ToolbarMenuIconButtonProps
 };
 
 export const IconWithBadge: FunctionComponent<{ main: ReactNode, badge: ReactNode }> = ({ main, badge }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   return (
     <Badge badgeContent={badge} classes={{badge: classes.badgeIcon}}>

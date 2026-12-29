@@ -1,21 +1,21 @@
 import React, { FunctionComponent } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
-import Chip from '@material-ui/core/Chip';
+import Chip from '@mui/material/Chip';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   root: {
     display: 'flex',
     flexWrap: 'wrap',
     listStyle: 'none',
     padding: 0,
     margin: 0,
-    gap: theme.spacing(1) + 'px', // wait for https://github.com/cssinjs/jss/pull/1403
+    gap: theme.spacing(1),
   },
 }));
 
 const ChipArray: FunctionComponent<{ values: string[] }> = ({ values }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <ul className={classes.root}>
       {values.map((item, index) => (

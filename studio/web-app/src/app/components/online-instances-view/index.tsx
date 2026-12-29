@@ -1,14 +1,14 @@
 import React, { FunctionComponent, useMemo, useState } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
 
-import Table from '@material-ui/core/Table';
-import TableBody from '@material-ui/core/TableBody';
-import TableCell from '@material-ui/core/TableCell';
-import TableSortLabel from '@material-ui/core/TableSortLabel';
-import TableContainer from '@material-ui/core/TableContainer';
-import TableHead from '@material-ui/core/TableHead';
-import TableRow from '@material-ui/core/TableRow';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableSortLabel from '@mui/material/TableSortLabel';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
 
 import { NamedInstanceInfo } from '../../store/online-instances-view/types';
 import { getInstancesInfos } from '../../store/online-instances-view/selectors';
@@ -18,7 +18,7 @@ import ChipArray from './chip-array';
 import Wifi from './wifi';
 import Actions from './actions';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   root: {
     marginTop: theme.spacing(3),
     position: 'absolute',
@@ -36,7 +36,7 @@ interface Sort {
 }
 
 const OnlineInstancesView: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [sort, setSort] = useState<Sort>({ column: 'instanceName', direction: 'asc' });
   const data = useData(sort);
 

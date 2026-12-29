@@ -1,16 +1,16 @@
-import RouterIcon from '@material-ui/icons/Router';
-import ExtensionIcon from '@material-ui/icons/Extension';
-import WidgetsIcon from '@material-ui/icons/Widgets';
-import CategoryIcon from '@material-ui/icons/Category';
-import VisibilityIcon from '@material-ui/icons/Visibility';
-import InputIcon from '@material-ui/icons/Input';
-import SettingsIcon from '@material-ui/icons/Settings';
-import AccountTreeIcon from '@material-ui/icons/AccountTree';
-import DesktopWindowsIcon from '@material-ui/icons/DesktopWindows';
-import ImageIcon from '@material-ui/icons/Image';
-import BrushIcon from '@material-ui/icons/Brush';
-import TextFieldsIcon from '@material-ui/icons/TextFields';
-import PowerIcon from '@material-ui/icons/Power';
+import RouterIcon from '@mui/icons-material/Router';
+import ExtensionIcon from '@mui/icons-material/Extension';
+import WidgetsIcon from '@mui/icons-material/Widgets';
+import CategoryIcon from '@mui/icons-material/Category';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import InputIcon from '@mui/icons-material/Input';
+import SettingsIcon from '@mui/icons-material/Settings';
+import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import DesktopWindowsIcon from '@mui/icons-material/DesktopWindows';
+import ImageIcon from '@mui/icons-material/Image';
+import BrushIcon from '@mui/icons-material/Brush';
+import TextFieldsIcon from '@mui/icons-material/TextFields';
+import PowerIcon from '@mui/icons-material/Power';
 
 export const ProjectIcon = AccountTreeIcon;
 

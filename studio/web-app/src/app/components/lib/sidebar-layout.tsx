@@ -1,17 +1,16 @@
 import React, { FunctionComponent } from 'react';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
-import SvgIcon from '@material-ui/core/SvgIcon';
-import List from '@material-ui/core/List';
-import Divider from '@material-ui/core/Divider';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
+import { makeStyles } from 'tss-react/mui';
+import SvgIcon from '@mui/material/SvgIcon';
+import List from '@mui/material/List';
+import Divider from '@mui/material/Divider';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   list: {
     overflowY: 'auto',
     height: '100%',
@@ -43,17 +42,17 @@ export interface ItemProps extends BaseItemProps {
 }
 
 export const SideBarList: FunctionComponent<{ className?: string }> = ({ className, children }) => {
-  const classes = useStyles();
-  return <List className={clsx(classes.list, className)}>{children}</List>;
+  const { classes, cx } = useStyles();
+  return <List className={cx(classes.list, className)}>{children}</List>;
 };
 
 export const SideBarDivider: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return <Divider className={classes.divider} />;
 };
 
 export const Section: FunctionComponent<SectionProps> = ({ title, icon, onClick }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const Icon = icon;
 
   return (
@@ -67,7 +66,7 @@ export const Section: FunctionComponent<SectionProps> = ({ title, icon, onClick 
 };
 
 export const Item: FunctionComponent<ItemProps> = ({ title, icon, onClick, secondary }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const Icon = icon;
   const SecondaryIcon = secondary?.icon;
 

@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useCallback, useLayoutEffect, MutableRefObject, useState } from 'react';
 import useResizeObserver from '@react-hook/resize-observer';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import { Konva } from '../drawing/konva';
 import { useViewInfo } from '../drawing/view-info';
@@ -8,12 +8,12 @@ import BaseCanvas from '../drawing/canvas';
 import { useZoom, usePosition, useCursorPositionConverter } from '../drawing/viewport-manips';
 import { useDroppable } from '../component-creation-dnd';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'main-view-canvas' })((theme) => ({
   container: {
     height: '100%',
     width: '100%',
   }
-}), { name: 'main-view-canvas' });
+}));
 
 export interface MetaDragEvent {
   type: 'start' | 'move' | 'end';
@@ -21,7 +21,7 @@ export interface MetaDragEvent {
 }
 
 const Canvas: FunctionComponent<{ stageRef: MutableRefObject<Konva.Stage>; onMetaDrag: (e: MetaDragEvent) => void; }> = ({ stageRef, onMetaDrag, children }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const ref = useDroppable(stageRef.current);
   const { viewInfo } = useViewInfo();
 

@@ -1,13 +1,12 @@
 import React, { ReactNode, FunctionComponent, useState } from 'react';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Collapse from '@material-ui/core/Collapse';
-import IconButton from '@material-ui/core/IconButton';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import ExpandLessIcon from '@material-ui/icons/ExpandLess';
+import { makeStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Collapse from '@mui/material/Collapse';
+import IconButton from '@mui/material/IconButton';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'properties-layout' })((theme) => ({
   group: {
     margin: theme.spacing(3),
     display: 'flex',
@@ -18,7 +17,7 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: 'row',
     alignItems: 'center',
 
-    '& > :first-child': {
+    '&& > :not(:last-child)': {
       flex: 1,
     }
   },
@@ -40,10 +39,10 @@ const useStyles = makeStyles((theme) => ({
     display: 'flex',
     flexDirection: 'column',
   }
-}), { name: 'properties-layout' });
+}));
 
 export const Group: FunctionComponent<{ title: ReactNode; collapse?: boolean; noTitleTypography?: boolean }> = ({ title, collapse, noTitleTypography = false, children }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [open, setOpen] = useState(true);
 
   const titleNode = noTitleTypography ? title : (<Typography variant="h6">{title}</Typography>);
@@ -74,11 +73,12 @@ export const Group: FunctionComponent<{ title: ReactNode; collapse?: boolean; no
 };
 
 export const Item: FunctionComponent<{ title?: ReactNode; multiline?: boolean; noTitleTypography?: boolean }> = ({ title, multiline = false, noTitleTypography = false, children }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
+  const titleClass = cx(classes.itemTitle, multiline && classes.multilineTitle);
 
   return (
     <div className={classes.item}>
-      {getTitleElement(classes, title, multiline, noTitleTypography)}
+      {getTitleElement(titleClass, title, noTitleTypography)}
 
       {multiline ? (
         <div className={classes.multilineWrapper}>
@@ -89,16 +89,15 @@ export const Item: FunctionComponent<{ title?: ReactNode; multiline?: boolean; n
   );
 };
 
-function getTitleElement(classes: ReturnType<typeof useStyles>, title: ReactNode, multiline: boolean, noTitleTypography: boolean) {
+function getTitleElement(titleClass: string, title: ReactNode, noTitleTypography: boolean) {
   if (!title) {
     return null;
   }
 
-  const titleClass = clsx(classes.itemTitle, multiline && classes.multilineTitle);
   return noTitleTypography ? <div className={titleClass}>{title}</div> : <Typography className={titleClass}>{title}</Typography>
 }
 
-export const useComponentStyles = makeStyles((theme) => ({
+export const useComponentStyles = makeStyles()((theme) => ({
   component: {
     flex: 1,
   },

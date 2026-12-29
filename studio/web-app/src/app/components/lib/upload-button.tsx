@@ -1,15 +1,13 @@
-import React, { ReactNode, useRef, forwardRef } from 'react';
-import IconButton from '@material-ui/core/IconButton';
+import React, { useRef, forwardRef } from 'react';
+import IconButton, { type IconButtonProps } from '@mui/material/IconButton';
 
-export interface UploadButtonProps {
-  className?: string;
+export interface UploadButtonProps extends Omit<IconButtonProps, 'onClick'> {
   accept?: string;
   multiple?: boolean;
   onUploadFiles: (uploadFiles: File[]) => void;
-  children: ReactNode;
 }
 
-const UploadButton = forwardRef<HTMLButtonElement, UploadButtonProps>(({ className, children, accept, multiple, onUploadFiles }, ref) => {
+const UploadButton = forwardRef<HTMLButtonElement, UploadButtonProps>(({ children, accept, multiple, onUploadFiles, ...props }, ref) => {
   const inputRef = useRef<HTMLInputElement>();
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -21,7 +19,7 @@ const UploadButton = forwardRef<HTMLButtonElement, UploadButtonProps>(({ classNa
     <>
       <input ref={inputRef} type="file" accept={accept} hidden multiple={multiple} onChange={handleUpload} />
 
-      <IconButton ref={ref} className={className} onClick={() => inputRef.current.click()}>
+      <IconButton {...props} ref={ref} onClick={() => inputRef.current.click()}>
         {children}
       </IconButton>
     </>

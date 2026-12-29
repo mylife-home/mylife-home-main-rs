@@ -1,8 +1,8 @@
 import React, { FunctionComponent, useMemo, useCallback } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
-import Link from '@material-ui/core/Link';
-import Typography from '@material-ui/core/Typography';
+import Link from '@mui/material/Link';
+import Typography from '@mui/material/Typography';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import DeleteButton from '../../lib/delete-button';
@@ -19,16 +19,16 @@ import * as types from '../../../store/core-designer/types';
 import { getComponent, getBinding, getSelectedBinding, makeGetComponentDefinitionProperties } from '../../../store/core-designer/selectors';
 import { clearBinding } from '../../../store/core-designer/actions';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'properties-binding' })((theme) => ({
   actions: {
     margin: theme.spacing(1),
     display: 'flex',
     flexDirection: 'row',
   },
-}), { name: 'properties-binding' });
+}));
 
 const Binding: FunctionComponent<{ className?: string; }> = ({ className }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const selectComponent = useSelectComponent();
   const { binding, sourceComponent, sourceDefinition, targetComponent, targetDefinition, clear } = useConnect();
   const centerBindingPosition = useCenterBinding(binding, sourceComponent, sourceDefinition, targetComponent, targetDefinition);

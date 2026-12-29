@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { Container, Title } from '../../lib/main-view-layout';
@@ -13,7 +13,7 @@ import { type DefaultWindow } from '../../../api/ui-model';
 import WindowSelector from './common/window-selector';
 import { Group, Item } from '../../lib/properties-layout';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   wrapper: {
     position: 'absolute',
     left: 0,
@@ -26,12 +26,12 @@ const useStyles = makeStyles((theme) => ({
   },
   button: {
     margin: theme.spacing(2),
-    padding: `${theme.spacing(2)}px ${theme.spacing(3)}px`,
+    padding: theme.spacing(2, 3),
   },
 }));
 
 const Project: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { defaultWindow, updateDefaultWindow } = useProjectConnect();
 
   return (

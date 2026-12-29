@@ -1,16 +1,15 @@
 import React, { FunctionComponent, useState } from 'react';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
-import Button from '@material-ui/core/Button';
-import IconButton from '@material-ui/core/IconButton';
-import Tooltip from '@material-ui/core/Tooltip';
-import Popper from '@material-ui/core/Popper';
-import ClickAwayListener from '@material-ui/core/ClickAwayListener';
-import Paper from '@material-ui/core/Paper';
-import Typography from '@material-ui/core/Typography';
-import DeleteIcon from '@material-ui/icons/Delete';
+import { makeStyles } from 'tss-react/mui';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import Popper from '@mui/material/Popper';
+import ClickAwayListener from '@mui/material/ClickAwayListener';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
+import DeleteIcon from '@mui/icons-material/Delete';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   iconButton: {
     color: theme.palette.error.main,
   },
@@ -23,7 +22,7 @@ const useStyles = makeStyles((theme) => ({
   },
   paper: {
     padding: theme.spacing(2),
-    '& > *': {
+    '&& > *': {
       margin: theme.spacing(2),
     },
   },
@@ -50,7 +49,7 @@ const DeleteButton: FunctionComponent<DeleteButtonProps> = ({
   className,
   disablePortal,
 }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const [anchorEl, setAnchorEl] = useState<HTMLElement>(null);
   const [tooltipOpen, setTooltipOpen] = useState(false);
 
@@ -66,11 +65,11 @@ const DeleteButton: FunctionComponent<DeleteButtonProps> = ({
   const isTooltipOpen = tooltipOpen && !anchorEl; // do not show tooltip when popup is shown
 
   let button = text ? (
-    <Button variant="contained" disabled={disabled} className={clsx(classes.button, className)} onClick={handleButtonClick} startIcon={icon ? <DeleteIcon /> : null}>
+    <Button variant="contained" disabled={disabled} className={cx(classes.button, className)} onClick={handleButtonClick} startIcon={icon ? <DeleteIcon /> : null}>
       {text}
     </Button>
   ) : (
-    <IconButton disabled={disabled} className={clsx(classes.iconButton, className)} onClick={handleButtonClick}>
+    <IconButton disabled={disabled} className={cx(classes.iconButton, className)} onClick={handleButtonClick}>
       <DeleteIcon />
     </IconButton>
   );

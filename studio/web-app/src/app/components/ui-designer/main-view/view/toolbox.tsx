@@ -1,17 +1,16 @@
 import React, { FunctionComponent, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import Slider, { Mark } from '@material-ui/core/Slider';
-import Typography from '@material-ui/core/Typography';
-import Divider from '@material-ui/core/Divider';
-import Menu from '@material-ui/core/Menu';
-import MenuItem from '@material-ui/core/MenuItem';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListSubheader from '@material-ui/core/ListSubheader';
+import { makeStyles } from 'tss-react/mui';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import Slider, { SliderProps } from '@mui/material/Slider';
+import Typography from '@mui/material/Typography';
+import Divider from '@mui/material/Divider';
+import Menu from '@mui/material/Menu';
+import ListItem from '@mui/material/ListItem';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import ListSubheader from '@mui/material/ListSubheader';
 
 import { ImageIcon, TextIcon, TemplateIcon } from '../../../lib/icons';
 import QuickAccess from '../../../lib/quick-access';
@@ -27,8 +26,7 @@ import { AppState } from '../../../../store/types';
 import { UiViewType } from '../../../../store/ui-designer/types';
 import { getTemplatesIds, getTemplate } from '../../../../store/ui-designer/selectors';
 
-const useStyles = makeStyles(
-  (theme) => ({
+const useStyles = makeStyles({ name: 'window-toolbox' })((theme) => ({
     container: {
       position: 'absolute',
       left: 0,
@@ -44,6 +42,10 @@ const useStyles = makeStyles(
       display: 'flex',
       flexDirection: 'row',
       alignItems: 'center',
+    },
+    menuItem: {
+      paddingTop: 6,
+      paddingBottom: 6,
     },
     newElement: {
       color: theme.palette.success.main,
@@ -74,17 +76,15 @@ const useStyles = makeStyles(
       flex: 1,
       overflowY: 'auto',
     },
-  }),
-  { name: 'window-toolbox' }
-);
+  }));
 
 const Toolbox: FunctionComponent<{ className?: string }> = ({ className }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const { type, id } = useSelection();
   const viewType = useViewType();
 
   return (
-    <div className={clsx(classes.container, className)}>
+    <div className={cx(classes.container, className)}>
       <Elements />
       <Divider />
       {getProperties(viewType, type, id, classes.properties)}
@@ -95,7 +95,7 @@ const Toolbox: FunctionComponent<{ className?: string }> = ({ className }) => {
 export default Toolbox;
 
 const Elements: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { elementsList, selectElement } = useSelectableElementList();
 
   return (
@@ -108,7 +108,7 @@ const Elements: FunctionComponent = () => {
 };
 
 const NewElement: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const templatesIds = useTabSelector(getTemplatesIds);
   const viewType = useViewType();
@@ -162,12 +162,12 @@ const NewElement: FunctionComponent = () => {
 };
 
 const NewControlMenuItem: FunctionComponent<{ type: 'display' | 'text'; onClose: () => void; }> = ({ type, onClose }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const onCreate = useCreateControl(type);
   const ref = useControlCreatable(onCreate);
 
   return (
-    <MenuItem button={false}>
+    <ListItem className={classes.menuItem}>
       <ListItemIcon>
         <Tooltip title="Drag and drop sur la fenêtre pour ajouter un contrôle">
           <IconButton disableRipple className={classes.dndCreate} ref={ref} onMouseDown={onClose}>
@@ -190,12 +190,12 @@ const NewControlMenuItem: FunctionComponent<{ type: 'display' | 'text'; onClose:
           <>Type texte</>
         )}
       </ListItemText>
-    </MenuItem>
+    </ListItem>
   );
 };
 
 const NewTemplateInstanceMenuItem: FunctionComponent<{ templateId: string; onClose: () => void; }> = ({ templateId, onClose }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const onCreate = useCreateTemplateInstance(templateId);
   const template = useSelector((state: AppState) => getTemplate(state, templateId));
 
@@ -207,7 +207,7 @@ const NewTemplateInstanceMenuItem: FunctionComponent<{ templateId: string; onClo
   const ref = useTemplateInstanceCreatable(size, onCreate);
 
   return (
-    <MenuItem button={false}>
+    <ListItem className={classes.menuItem}>
       <ListItemIcon>
         <Tooltip title="Drag and drop sur la fenêtre pour ajouter un template">
           <IconButton disableRipple className={classes.dndCreate} ref={ref} onMouseDown={onClose}>
@@ -218,14 +218,16 @@ const NewTemplateInstanceMenuItem: FunctionComponent<{ templateId: string; onClo
       <ListItemText>
         {template.templateId}
       </ListItemText>
-    </MenuItem>
+    </ListItem>
   );
 };
+
+type Mark = Extract<SliderProps['marks'], readonly unknown[]>[number];
 
 const MARKS = buildMarks();
 
 const SnapEditor: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { value, setValue } = useSnapEditor();
 
   return (

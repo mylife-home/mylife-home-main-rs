@@ -1,7 +1,6 @@
 import React, { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import { AppState } from '../../../store/types';
 import { getGitDiffChunk } from '../../../store/git/selectors';
@@ -9,7 +8,7 @@ import { GitDiffChange } from '../../../store/git/types';
 
 // https://github.com/olahol/viewdiff/blob/master/client.js
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   table: {
     fontFamily: `Consolas, 'Liberation Mono', Menlo, Courier, monospace;`,
     borderCollapse: 'collapse',
@@ -52,7 +51,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const DiffView: FunctionComponent<{ chunks: string[]; }> = ({ chunks }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   return (
     <table className={classes.table}>
@@ -66,14 +65,14 @@ const DiffView: FunctionComponent<{ chunks: string[]; }> = ({ chunks }) => {
 export default DiffView;
 
 const ChunkView: FunctionComponent<{ chunkId: string }> = ({ chunkId }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const chunk = useSelector((store: AppState) => getGitDiffChunk(store, chunkId));
 
   return (
     <tbody>
       <tr className={classes.chunk}>
-        <td className={clsx(classes.noStretch, classes.chunkTd)}>---</td>
-        <td className={clsx(classes.noStretch, classes.chunkTd)}>+++</td>
+        <td className={cx(classes.noStretch, classes.chunkTd)}>---</td>
+        <td className={cx(classes.noStretch, classes.chunkTd)}>+++</td>
         <td className={classes.td}>{chunk.content}</td>
       </tr>
       {chunk.changes.map((change, index) => (
@@ -84,16 +83,16 @@ const ChunkView: FunctionComponent<{ chunkId: string }> = ({ chunkId }) => {
 };
 
 const Change: FunctionComponent<{ change: GitDiffChange }> = ({ change }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const ln1 = change.type === 'normal' ? change.ln1 : change.ln;
   const ln2 = change.type === 'normal' ? change.ln2 : change.ln;
 
   return (
     <tr className={classes[change.type]}>
-      <td className={clsx(classes.noStretch, classes.td)}>
+      <td className={cx(classes.noStretch, classes.td)}>
         {change.type !== 'add' && ln1}
       </td>
-      <td className={clsx(classes.noStretch, classes.td)}>
+      <td className={cx(classes.noStretch, classes.td)}>
         {change.type !== 'del' && ln2}
       </td>
       <td className={classes.td}>

@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import Button from '@material-ui/core/Button';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 
 import { TransitionProps, DialogText } from '../../../dialogs/common';
 import { ConfirmResult } from '../../../dialogs/confirm';
@@ -20,7 +20,7 @@ interface DialogOptions {
   usage: Usage;
 }
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   list: {
     maxHeight: '50vh',
     overflowY: 'auto',
@@ -29,7 +29,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 export function useRemoveUsageConfirmDialog() {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [options, setOptions] = useState<DialogOptions>();
   const [onResult, setOnResult] = useState<(value: ConfirmResult) => void>();
 
@@ -59,7 +59,7 @@ export function useRemoveUsageConfirmDialog() {
     };
 
     return (
-      <Dialog aria-labelledby="dialog-title" open={open} onExited={onExited} onClose={cancel} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown}>
+      <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown}>
         <DialogTitle id="dialog-title">{title}</DialogTitle>
 
         <DialogContent dividers>

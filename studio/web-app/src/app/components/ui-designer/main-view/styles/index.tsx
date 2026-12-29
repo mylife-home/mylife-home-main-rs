@@ -1,17 +1,17 @@
 import React, { FunctionComponent, useState, useMemo, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import Divider from '@material-ui/core/Divider';
-import EditIcon from '@material-ui/icons/Edit';
-import DeleteIcon from '@material-ui/icons/Delete';
-import AddIcon from '@material-ui/icons/Add';
+import { makeStyles } from 'tss-react/mui';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
+import Divider from '@mui/material/Divider';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import AddIcon from '@mui/icons-material/Add';
 
 import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import DeleteButton from '../../../lib/delete-button';
@@ -29,7 +29,7 @@ import { UiStyle } from '../../../../store/ui-designer/types';
 import { useRemoveUsageConfirmDialog } from '../common/remove-usage-confirm-dialog';
 import Display from './display';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   newButton: {
     color: theme.palette.success.main,
   },
@@ -56,7 +56,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const Styles: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const fireAsync = useFireAsync();
   const { setStyle } = useStylesActions();
   const stylesIds = useTabSelector(getStylesIds);
@@ -105,7 +105,7 @@ const Styles: FunctionComponent = () => {
 export default Styles;
 
 const StyleItem: FunctionComponent<{ id: string; selected: boolean; onSelect: () => void; }> = ({ id, selected, onSelect }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const getStyleUsage = useMemo(() => makeGetStyleUsage(), []);
   const styles = useTabSelector(getStylesIds);
   const style = useSelector((state: AppState) => getStyle(state, id));

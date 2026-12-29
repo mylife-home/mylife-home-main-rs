@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useContext, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import TreeItem from '@material-ui/lab/TreeItem';
+import { TreeItem } from '@mui/x-tree-view/TreeItem';
 
 import { AppState } from '../../../store/types';
 import { getInstancesIds, getInstance, getPluginsIds, getPlugin, getComponentsIds, getComponent, getState } from '../../../store/online-components-view/selectors';

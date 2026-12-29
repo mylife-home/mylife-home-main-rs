@@ -1,7 +1,7 @@
 import React, { FunctionComponent, useCallback } from 'react';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import CenterFocusStrongIcon from '@material-ui/icons/CenterFocusStrong';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import CenterFocusStrongIcon from '@mui/icons-material/CenterFocusStrong';
 
 import { Point } from '../drawing/types';
 import { usePosition } from '../drawing/viewport-manips';

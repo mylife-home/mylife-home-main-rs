@@ -1,14 +1,14 @@
 import React, { FunctionComponent, useMemo } from 'react';
 
-import TextField, { StandardTextFieldProps } from '@material-ui/core/TextField';
-import MenuItem from '@material-ui/core/MenuItem';
+import TextField, { StandardTextFieldProps } from '@mui/material/TextField';
+import MenuItem from '@mui/material/MenuItem';
 
 import { levels, useLevelStyles, getLevelClass, findLevelByValue, getLevelById } from './levels';
 
 type LevelSelectorProps = Omit<StandardTextFieldProps, 'children' | 'onChange' | 'value'> & { label: string, value: number, onChange: (value: number) => void };
 
 const LevelSelector: FunctionComponent<LevelSelectorProps> = ({ value, onChange, ...props }) => {
-  const classes = useLevelStyles();
+  const { classes } = useLevelStyles();
 
   // seems that TextField with Select can only handle string value
   const level = useMemo(() => findLevelByValue(value), [value]);

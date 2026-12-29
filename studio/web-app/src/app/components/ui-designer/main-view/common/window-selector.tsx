@@ -1,7 +1,7 @@
 import React, { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import Autocomplete from '@material-ui/lab/Autocomplete';
-import TextField from '@material-ui/core/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
+import TextField from '@mui/material/TextField';
 
 import { useTabSelector } from '../../../lib/use-tab-selector';
 import { getWindowsIds, getWindowsMap } from '../../../../store/ui-designer/selectors';
@@ -14,7 +14,7 @@ export interface WindowSelectorProps {
 }
 
 const WindowSelector: FunctionComponent<WindowSelectorProps> = ({ nullable = false, value, onChange }) => {
-  const classes = useComponentStyles();
+  const { classes } = useComponentStyles();
   const windowsIds = useTabSelector(getWindowsIds);
   const windowsMap = useSelector(getWindowsMap);
 

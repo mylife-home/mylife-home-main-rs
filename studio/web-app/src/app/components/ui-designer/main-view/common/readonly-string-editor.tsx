@@ -1,5 +1,5 @@
 import React, { FunctionComponent } from 'react';
-import TextField from '@material-ui/core/TextField';
+import TextField from '@mui/material/TextField';
 import { useComponentStyles } from '../../../lib/properties-layout';
 
 export interface ReadonlyStringEditorProps {
@@ -7,7 +7,7 @@ export interface ReadonlyStringEditorProps {
 }
 
 const ReadonlyStringEditor: FunctionComponent<ReadonlyStringEditorProps> = ({ value }) => {
-  const classes = useComponentStyles();
+  const { classes } = useComponentStyles();
   return (
     <TextField
       disabled

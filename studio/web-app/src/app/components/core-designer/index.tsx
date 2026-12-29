@@ -1,9 +1,9 @@
 import React, { FunctionComponent, useState, useEffect } from 'react';
 
-import { makeStyles } from '@material-ui/core/styles';
-import Tabs from '@material-ui/core/Tabs';
-import Tab from '@material-ui/core/Tab';
-import Divider from '@material-ui/core/Divider';
+import { makeStyles } from 'tss-react/mui';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import Divider from '@mui/material/Divider';
 
 import { ComponentMoveProvider } from './component-move';
 import { ViewInfoProvider } from './drawing/view-info';
@@ -20,7 +20,7 @@ import TemplateExports from './template-exports';
 import Actions from './actions';
 import { getActiveTemplateId } from '../../store/core-designer/selectors';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   sideBar: {
     display: 'flex',
     flexDirection: 'column',
@@ -56,7 +56,7 @@ const enum SideBarTabValues {
 };
 
 const CoreDesigner: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [sideBarTab, setSideBarTab] = useState(SideBarTabValues.SELECTION);
   const activeViewId = useTabSelector(getActiveTemplateId);
   const showExports = !!activeViewId;

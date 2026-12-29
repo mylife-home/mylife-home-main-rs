@@ -1,25 +1,25 @@
 import React, { FunctionComponent, useCallback, useState, useMemo } from 'react';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import Button from '@material-ui/core/Button';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import Typography from '@material-ui/core/Typography';
-import ErrorIcon from '@material-ui/icons/Error';
-import WarningIcon from '@material-ui/icons/Warning';
-import InfoOutlinedIcon from '@material-ui/icons/InfoOutlined';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import Typography from '@mui/material/Typography';
+import ErrorIcon from '@mui/icons-material/Error';
+import WarningIcon from '@mui/icons-material/Warning';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 import { TransitionProps, DialogText, DialogSeparator } from '../../dialogs/common';
 import { ConfirmResult } from '../../dialogs/confirm';
 import { coreValidation } from '../../../store/core-designer/types';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   list: {
     maxHeight: '50vh',
     overflowY: 'auto',
@@ -49,7 +49,7 @@ export function useShowValidationDialog({ isConfirm = false }: { isConfirm?: boo
 
   const [showModal, hideModal] = useModal(
     ({ in: open, onExited }: TransitionProps) => {
-      const classes = useStyles();
+      const { classes } = useStyles();
 
       const cancel = () => {
         hideModal();
@@ -78,7 +78,7 @@ export function useShowValidationDialog({ isConfirm = false }: { isConfirm?: boo
       };
 
       return (
-        <Dialog aria-labelledby="dialog-title" open={open} onExited={onExited} onClose={cancel} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
+        <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Problèmes de validation</DialogTitle>
     
           <DialogContent dividers>
@@ -139,7 +139,7 @@ interface ValidationDisplay {
 }
 
 const ValidationItem: FunctionComponent<{ item: coreValidation.Item }> = ({ item }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { title, details } = useMemo(() => getValidationDisplay(item), [item]);
 
   return (
@@ -163,7 +163,7 @@ const ValidationItem: FunctionComponent<{ item: coreValidation.Item }> = ({ item
 };
 
 const SeverityIcon: FunctionComponent<{ severity: coreValidation.Severity }> = ({ severity }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   switch(severity) {
     case 'error':

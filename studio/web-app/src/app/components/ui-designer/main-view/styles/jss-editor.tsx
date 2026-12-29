@@ -4,9 +4,9 @@ import 'codemirror/mode/javascript/javascript.js';
 import React, { FunctionComponent } from 'react';
 import { Controlled as CodeMirror } from 'react-codemirror2';
 import { EditorConfiguration } from 'codemirror';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'properties-code-editor' })((theme) => ({
   component: {
     fontSize: 12,
 
@@ -16,7 +16,7 @@ const useStyles = makeStyles((theme) => ({
     top: 0,
     bottom: 0,
   },
-}), { name: 'properties-code-editor'});
+}));
 
 const options: EditorConfiguration = {
   mode: { name: 'javascript', json: true },
@@ -25,7 +25,7 @@ const options: EditorConfiguration = {
 };
 
 const JssEditor: FunctionComponent<{ value: string; onChange?: (newValue: string) => void; }> = ({ value, onChange }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   const finalOptions = { ...options, readonly: !onChange};
 

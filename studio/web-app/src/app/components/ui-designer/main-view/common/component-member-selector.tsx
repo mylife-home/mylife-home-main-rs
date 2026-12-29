@@ -1,9 +1,9 @@
 import React, { FunctionComponent, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Autocomplete from '@material-ui/lab/Autocomplete';
-import TextField from '@material-ui/core/TextField';
-import Typography from '@material-ui/core/Typography';
+import { makeStyles } from 'tss-react/mui';
+import Autocomplete from '@mui/material/Autocomplete';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 
 import { type AppState } from '../../../../store/types';
 import { type Member, MemberType } from '../../../../api/component-model';
@@ -32,7 +32,7 @@ export interface ComponentMemberSelectorProps {
 }
 
 const ComponentMemberSelector: FunctionComponent<ComponentMemberSelectorProps> = ({ nullable = false, memberType, filter = defaultFilter, value, onChange }) => {
-  const classes = useComponentStyles();
+  const { classes } = useComponentStyles();
   const options = useOptions(memberType, filter);
   const componentsMap = useSelector(getComponentsMap);
 
@@ -50,8 +50,8 @@ const ComponentMemberSelector: FunctionComponent<ComponentMemberSelectorProps> =
       className={classes.component}
       options={options}
       getOptionLabel={getOptionLabel}
-      renderOption={(option: Option) => <OptionRenderer option={option} />}
-      getOptionSelected={getOptionSelected}
+      renderOption={(props, option: Option) => <li {...props}><OptionRenderer option={option} /></li>}
+      isOptionEqualToValue={isOptionEqualToValue}
       renderInput={(params) => <TextField {...params} variant="outlined" />}
       value={trimInput(value)}
       onChange={(event: any, newValue: Option) => {
@@ -63,17 +63,17 @@ const ComponentMemberSelector: FunctionComponent<ComponentMemberSelectorProps> =
 
 export default ComponentMemberSelector;
 
-const useOptionStyles = makeStyles((theme) => ({
+const useOptionStyles = makeStyles({ name: 'component-member-selector-options' })((theme) => ({
   icon: {
     marginRight: theme.spacing(1),
   },
   text: {
     flex: 1
   },
-}), { name: 'component-member-selector-options' });
+}));
 
 const OptionRenderer: FunctionComponent<{ option: Option }> = ({ option }) => {
-  const classes = useOptionStyles();
+  const { classes } = useOptionStyles();
   const component = useSelector((state: AppState) => getComponent(state, option.component));
   const text = option.component ? `${component.componentId}.${option.member}` : option.member;
 
@@ -124,7 +124,7 @@ function useOptions(memberType: MemberType, filter: (name: string, member: Membe
   }, [componentsAndPlugins, memberType, filter]);
 }
 
-function getOptionSelected(option: Option, value: ComponentAndMember) {
+function isOptionEqualToValue(option: Option, value: ComponentAndMember) {
   if (!option && !value) {
     return true;
   }

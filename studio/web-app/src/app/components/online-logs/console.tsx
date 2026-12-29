@@ -1,12 +1,12 @@
 import React, { FunctionComponent } from 'react';
-import { makeStyles, darken } from '@material-ui/core/styles';
-import clsx from 'clsx';
+import { darken } from '@mui/material/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import { addLineBreaks } from '../lib/add-line-breaks';
 import { LogItem, LogError } from '../../store/online-logs/types';
 import { findLevelByValue, useLevelStyles, getLevelClass } from './levels';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   list: {
     overflowY: 'auto',
   },
@@ -36,10 +36,10 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const Console: FunctionComponent<{ className?: string; data: LogItem[]; }> = ({ className, data }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
 
   return (
-    <div className={clsx(className, classes.list)}>
+    <div className={cx(classes.list, className)}>
       {data.map(item => (
         <span key={item.id} className={classes.row}>
           <Timestamp value={item.time} />
@@ -65,7 +65,7 @@ const Console: FunctionComponent<{ className?: string; data: LogItem[]; }> = ({ 
 export default Console;
 
 const Timestamp: FunctionComponent<{ value: Date }> = ({ value }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <span className={classes.timestamp}>
       {value.toLocaleString('fr-FR')}
@@ -74,21 +74,21 @@ const Timestamp: FunctionComponent<{ value: Date }> = ({ value }) => {
 };
 
 const Level: FunctionComponent<{ value: number }> = ({ value }) => {
-  const classes = useStyles();
-  const levelClasses = useLevelStyles();
+  const { classes } = useStyles();
+  const { classes: levelClasses, cx } = useLevelStyles();
   const level = findLevelByValue(value);
   const levelClass = getLevelClass(levelClasses, level);
   const levelDisplay = level ? level.id.toUpperCase() : `${value}`;
 
   return (
-    <span className={clsx(classes.level, levelClass)}>
+    <span className={cx(classes.level, levelClass)}>
       {levelDisplay}
     </span>
   );
 };
 
 const Location: FunctionComponent<{ instanceName: string; name: string; }> = ({ instanceName, name }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <span className={classes.location}>
       {`${name}@${instanceName}`}
@@ -97,7 +97,7 @@ const Location: FunctionComponent<{ instanceName: string; name: string; }> = ({ 
 };
 
 const Message: FunctionComponent<{ value: string }> = ({ value }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <span className={classes.message}>
       {value}
@@ -106,7 +106,7 @@ const Message: FunctionComponent<{ value: string }> = ({ value }) => {
 };
 
 const Error: FunctionComponent<{ value: LogError }> = ({ value }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <span className={classes.error}>
       {addLineBreaks(value.stack)}

@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useMemo, useState } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
 import matcher from 'matcher';
 
@@ -10,7 +10,7 @@ import Criteria, { CriteriaDefinition } from './criteria';
 import Console from './console';
 import Table from './table';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     position: 'absolute',
     left: 0,
@@ -38,7 +38,7 @@ const defaultCriteria: CriteriaDefinition = {
 };
 
 const OnlineLogs: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [criteria, setCriteria] = useState(defaultCriteria);
   const data = useData(criteria);
   const download = useAction(downloadFile);

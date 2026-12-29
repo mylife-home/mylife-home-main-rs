@@ -1,12 +1,11 @@
 import React, { FunctionComponent } from 'react';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import UiProjectList from './ui-project-list';
 import CoreProjectList from './core-project-list';
 import Online from './online';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     position: 'absolute',
     left: 0,
@@ -24,7 +23,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const StartPage: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   return (
     <div className={classes.container}>
       <CoreProjectList className={classes.column} />

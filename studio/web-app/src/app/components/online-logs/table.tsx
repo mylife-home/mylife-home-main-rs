@@ -1,11 +1,11 @@
 import React, { FunctionComponent } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Tooltip from '@material-ui/core/Tooltip';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogContentText from '@material-ui/core/DialogContentText';
-import SearchIcon from '@material-ui/icons/Search';
+import { makeStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Tooltip from '@mui/material/Tooltip';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import SearchIcon from '@mui/icons-material/Search';
 
 import { addLineBreaks } from '../lib/add-line-breaks';
 import VirtualizedTable, { ColumnDefinition } from '../lib/virtualized-table';
@@ -42,7 +42,7 @@ const Table: FunctionComponent<{ className?: string; data: LogItem[]; }> = ({ cl
 export default Table;
 
 const Level: FunctionComponent<{ value: number }> = ({ value }) => {
-  const classes = useLevelStyles();
+  const { classes } = useLevelStyles();
   const level = findLevelByValue(value);
   const levelClass = getLevelClass(classes, level);
   const levelDisplay = level ? level.id.toUpperCase() : `${value}`;
@@ -54,7 +54,7 @@ const Level: FunctionComponent<{ value: number }> = ({ value }) => {
   );
 };
 
-const useRendererStyles = makeStyles((theme) => ({
+const useRendererStyles = makeStyles()((theme) => ({
   tooltip: {
     backgroundColor: theme.palette.common.white,
     color: 'rgba(0, 0, 0, 0.87)',
@@ -64,7 +64,7 @@ const useRendererStyles = makeStyles((theme) => ({
 }));
 
 const Message: FunctionComponent<{ value: string }> = ({ value }) => {
-  const classes = useRendererStyles();
+  const { classes } = useRendererStyles();
 
   return (
     <Tooltip classes={{ tooltip: classes.tooltip }} title={
@@ -84,7 +84,7 @@ const Message: FunctionComponent<{ value: string }> = ({ value }) => {
 };
 
 const Error: FunctionComponent<{ value: LogError }> = ({ value }) => {
-  const classes = useRendererStyles();
+  const { classes } = useRendererStyles();
 
   if(!value) {
     return null;

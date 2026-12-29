@@ -1,7 +1,7 @@
 import React, { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
 
-import Box from '@material-ui/core/Box';
+import Box from '@mui/material/Box';
 
 import { AppState } from '../../../store/types';
 import { getInstance } from '../../../store/online-components-view/selectors';

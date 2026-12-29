@@ -1,21 +1,21 @@
 import React, { useCallback, useState } from 'react';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import Button from '@material-ui/core/Button';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
 
 import { ConfirmResult } from '../../dialogs/confirm';
 import { TransitionProps, DialogText, DialogSeparator } from '../../dialogs/common';
 import { UiBreakingOperation } from '../../../api/project-manager';
 import ElementPathBreadcrumbs from '../main-view/common/element-path-breadcrumbs';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   list: {
     maxHeight: '50vh',
     overflowY: 'auto',
@@ -34,7 +34,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 export function useShowBreakingOperationsDialog() {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [breakingOperations, setBreakingOperations] = useState<UiBreakingOperation[]>();
   const [onResult, setOnResult] = useState<(value: ConfirmResult) => void>();
 
@@ -64,7 +64,7 @@ export function useShowBreakingOperationsDialog() {
       };
   
       return (
-        <Dialog aria-labelledby="dialog-title" open={open} onExited={onExited} onClose={cancel} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
+        <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Changements engendrés</DialogTitle>
 
           <DialogContent dividers>

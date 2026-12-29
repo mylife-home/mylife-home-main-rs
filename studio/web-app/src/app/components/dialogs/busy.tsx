@@ -1,13 +1,13 @@
 import React, { FunctionComponent } from 'react';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import Typography from '@material-ui/core/Typography';
-import HourglassEmptyIcon from '@material-ui/icons/HourglassEmpty';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import Typography from '@mui/material/Typography';
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import { TransitionProps } from './common';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   title: {
     display: 'flex',
     alignItems: 'center',
@@ -20,11 +20,11 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 export const BusyDialog: FunctionComponent<{title: string; open?: boolean; }> = ({ title, open = true }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   return (
     <Dialog aria-labelledby="dialog-title" open={open} scroll="paper" maxWidth="xs">
-      <DialogTitle id="dialog-title" className={classes.title} disableTypography>
+      <DialogTitle component="div" id="dialog-title" className={classes.title}>
         <HourglassEmptyIcon />
         <Typography component="h2" variant="h6">{title}</Typography>
       </DialogTitle>

@@ -1,10 +1,10 @@
 import React, { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import CloseIcon from '@material-ui/icons/Close';
-import CheckIcon from '@material-ui/icons/Check';
-import HourglassEmptyIcon from '@material-ui/icons/HourglassEmpty';
+import { makeStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import CloseIcon from '@mui/icons-material/Close';
+import CheckIcon from '@mui/icons-material/Check';
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 
 import { name } from '../../../../../package.json';
 import { isOnline, getRunningRequestsIds } from '../../../store/status/selectors';
@@ -12,7 +12,7 @@ import { isTransportConnected } from '../../../store/online-status/selectors';
 import StatusBar, { StatusSeparator, StatusItem } from '../../lib/status-bar';
 import Git from './git';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   errorIcon: {
     color: theme.palette.error.main,
   },
@@ -46,7 +46,7 @@ const Version: FunctionComponent = () => {
 };
 
 const Connection: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const online = useSelector(isOnline);
 
   return (
@@ -58,7 +58,7 @@ const Connection: FunctionComponent = () => {
 };
 
 const TransportConnection: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const online = useSelector(isTransportConnected);
 
   return (
@@ -70,7 +70,7 @@ const TransportConnection: FunctionComponent = () => {
 };
 
 const RunningRequests: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const ids = useSelector(getRunningRequestsIds);
   // TODO: popup with requests detail (when it becomes relevant)
 

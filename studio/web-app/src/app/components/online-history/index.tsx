@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useMemo, useState } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
 
 import { AppState } from '../../store/types';
@@ -8,7 +8,7 @@ import { makeGetFilteredItemsIds } from '../../store/online-history/selectors';
 import Criteria from './criteria';
 import List from './list';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     position: 'absolute',
     left: 0,
@@ -33,7 +33,7 @@ const defaultCriteria: CriteriaDefinition = {
 };
 
 const OnlineHistory: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [criteria, setCriteria] = useState(defaultCriteria);
   const itemsIds = useData(criteria);
 

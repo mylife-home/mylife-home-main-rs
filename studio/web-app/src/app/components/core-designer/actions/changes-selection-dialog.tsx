@@ -1,23 +1,23 @@
 import React, { FunctionComponent, useCallback, useState, useMemo, createContext, useContext } from 'react';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import Button from '@material-ui/core/Button';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import Collapse from '@material-ui/core/Collapse';
-import Checkbox from '@material-ui/core/Checkbox';
-import Typography from '@material-ui/core/Typography';
-import RadioGroup from '@material-ui/core/RadioGroup';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Radio from '@material-ui/core/Radio';
-import ExpandLess from '@material-ui/icons/ExpandLess';
-import ExpandMore from '@material-ui/icons/ExpandMore';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import Collapse from '@mui/material/Collapse';
+import Checkbox from '@mui/material/Checkbox';
+import Typography from '@mui/material/Typography';
+import RadioGroup from '@mui/material/RadioGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Radio from '@mui/material/Radio';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import ExpandMore from '@mui/icons-material/ExpandMore';
 
 import { ConfirmResult } from '../../dialogs/confirm';
 import { TransitionProps, DialogText } from '../../dialogs/common';
@@ -88,7 +88,7 @@ interface TreeContextProps {
 
 const TreeContext = createContext<TreeContextProps>(null);
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   list: {
     height: '50vh',
     overflowY: 'auto',
@@ -120,7 +120,7 @@ type ChangesDialogResult = ConfirmResult & { selection?: string[] };
 type TriState = 'unchecked' | 'checked' | 'indeterminate';
 
 export function useShowChangesDialog() {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [changes, setChanges] = useState<coreImportData.ObjectChange[]>();
   const [onResult, setOnResult] = useState<(value: ChangesDialogResult) => void>();
 
@@ -222,7 +222,7 @@ export function useShowChangesDialog() {
       };
 
       return (
-        <Dialog aria-labelledby="dialog-title" open={open} onExited={onExited} onClose={cancel} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
+        <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Changements engendrés</DialogTitle>
 
           <DialogContent dividers>
@@ -610,7 +610,7 @@ const ChangeItem: FunctionComponent<ChangeItemProps> = ({
   onSetSelected,
   children,
 }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const indentClass = useIndentClass(indent);
   const onCheck = () => onSetSelected(!selected);
 
@@ -680,7 +680,7 @@ const ItemWithChildren: FunctionComponent<{ indent: number; title: string; stats
 };
 
 function useIndentClass(indent: number) {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   switch (indent) {
     case 0:

@@ -1,7 +1,7 @@
 import React, { FunctionComponent, useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles, darken } from '@material-ui/core/styles';
-import clsx from 'clsx';
+import { darken } from '@mui/material/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import { useTabPanelId } from '../../lib/tab-panel';
 import { LAYER_SIZE } from '../drawing/defs';
@@ -19,7 +19,7 @@ export interface MiniViewProps {
   className?: string;
 }
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     borderWidth: 1,
     borderStyle: 'solid',
@@ -29,14 +29,14 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const MiniView: FunctionComponent<MiniViewProps> = ({ className }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const [size, setSize] = useState(1);
   const scale = size / LAYER_SIZE;
   const { componentIds } = useConnect();
   const clickHandler = useClickHandler(scale);
 
   return (
-    <SquareBox adjust='height' className={clsx(classes.container, className)}>
+    <SquareBox adjust='height' className={cx(classes.container, className)}>
       <Canvas size={size} scale={scale} onSizeChange={setSize} onClick={clickHandler}>
 
         {componentIds.map((id) => (

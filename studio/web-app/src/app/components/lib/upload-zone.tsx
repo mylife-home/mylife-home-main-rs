@@ -1,9 +1,8 @@
 import React, { FunctionComponent } from 'react';
 import { useDropzone } from 'react-dropzone';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   idle: {
     border: `2px solid transparent`,
   },
@@ -24,8 +23,9 @@ export interface UploadZoneProps {
 
 const UploadZone: FunctionComponent<UploadZoneProps> = ({ className, children, onUploadFiles, accept, multiple = false }) => {
   const { getRootProps, getInputProps, isDragActive, isDragReject } = useDropzone({ accept, multiple, onDrop: onUploadFiles, noClick: true, noKeyboard: true });
+  const { cx } = useStyles();
   const rootClasses = useRootClasses(isDragActive, isDragReject);
-  const rootProps = getRootProps({ className: clsx(rootClasses, className) });
+  const rootProps = getRootProps({ className: cx(rootClasses, className) });
 
   return (
     <div {...rootProps}>
@@ -38,7 +38,7 @@ const UploadZone: FunctionComponent<UploadZoneProps> = ({ className, children, o
 export default UploadZone;
 
 function useRootClasses(isDragActive: boolean, isDragReject: boolean) {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   if (!isDragActive) {
     return classes.idle;

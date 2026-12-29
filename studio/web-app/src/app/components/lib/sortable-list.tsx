@@ -1,11 +1,10 @@
 import React, { FunctionComponent, Children, useRef, useMemo, createContext, useContext } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import clsx from 'clsx';
+import { makeStyles } from 'tss-react/mui';
 import { XYCoord } from 'dnd-core';
 import { useDrag, useDrop, DropTargetMonitor, ConnectDragSource } from 'react-dnd';
-import List, { ListProps } from '@material-ui/core/List';
-import ListItem, { ListItemProps } from '@material-ui/core/ListItem';
-import ImportExportIcon from '@material-ui/icons/ImportExport';
+import List, { ListProps } from '@mui/material/List';
+import ListItem, { ListItemProps } from '@mui/material/ListItem';
+import ImportExportIcon from '@mui/icons-material/ImportExport';
 
 // see https://react-dnd.github.io/react-dnd/examples/sortable/simple
 // see https://react-dnd.github.io/react-dnd/examples/customize/handles-and-previews
@@ -136,7 +135,7 @@ export const SortableListItem: FunctionComponent<ListItemProps & { useChildAsPre
   }
 };
 
-const useHandleStyles = makeStyles((theme) => ({
+const useHandleStyles = makeStyles()((theme) => ({
   container: {
     border: `solid 1px ${theme.palette.divider}`,
     display: 'inline-flex',
@@ -145,11 +144,11 @@ const useHandleStyles = makeStyles((theme) => ({
 }));
 
 export const SortableListMoveHandle: FunctionComponent<{ className?: string }> = ({ className }) => {
-  const classes = useHandleStyles();
+  const { classes, cx } = useHandleStyles();
   const { drag } = useContext(MoveHandleContext);
 
   return (
-    <div ref={drag} className={clsx(classes.container, className)}>
+    <div ref={drag} className={cx(classes.container, className)}>
       <ImportExportIcon />
     </div>
   );

@@ -1,11 +1,11 @@
 import React, { FunctionComponent, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Accordion from '@material-ui/core/Accordion';
-import AccordionSummary from '@material-ui/core/AccordionSummary';
-import AccordionDetails from '@material-ui/core/AccordionDetails';
-import Typography from '@material-ui/core/Typography';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
+import { makeStyles } from 'tss-react/mui';
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import Typography from '@mui/material/Typography';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import { Container, Title } from '../../lib/main-view-layout';
 import { ComponentIcon, StateIcon, ActionIcon } from '../../lib/icons';
@@ -14,7 +14,7 @@ import { AppState } from '../../../store/types';
 import { getComponentsIds, getComponentAndPlugin } from '../../../store/ui-designer/selectors';
 import { type Member, MemberType } from '../../../api/component-model';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   list: {
     width: 500,
     overflowY: 'auto',
@@ -49,7 +49,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const Components: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const componentsIds = useTabSelector(getComponentsIds);
   const [selection, setSelection] = useState<string>(null);
   
@@ -75,7 +75,7 @@ const Components: FunctionComponent = () => {
 export default Components;
 
 const ComponentItem: FunctionComponent<{ id: string; selected: boolean; select: () => void; }> = ({ id, selected, select }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { component, plugin } = useSelector((state: AppState) => getComponentAndPlugin(state, id));
   const text = plugin.description ? `${plugin.module}:${plugin.name} - ${plugin.description}` : `${plugin.module}:${plugin.name}`;
 
@@ -104,7 +104,7 @@ const MEMBER_ICON = {
 };
 
 const ComponentMember: FunctionComponent<{ id: string, member: Member }> = ({ id, member }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const Icon = MEMBER_ICON[member.memberType];
   return (
     <div className={classes.memberContainer}>

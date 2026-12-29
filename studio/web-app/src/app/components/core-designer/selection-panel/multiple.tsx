@@ -1,7 +1,7 @@
 import React, { FunctionComponent, useMemo, useCallback } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
-import Link from '@material-ui/core/Link';
+import Link from '@mui/material/Link';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import DeleteButton from '../../lib/delete-button';
@@ -18,16 +18,16 @@ import { AppState } from '../../../store/types';
 import { getComponentsMap, getSelectedComponentsArray, getComponent, makeGetExportedComponentIds, getComponentDefinitionPropertiesGetter } from '../../../store/core-designer/selectors';
 import { clearComponents } from '../../../store/core-designer/actions';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'properties-multiple' })((theme) => ({
   actions: {
     margin: theme.spacing(1),
     display: 'flex',
     flexDirection: 'row',
   },
-}), { name: 'properties-multiple' });
+}));
 
 const Multiple: FunctionComponent<{ className?: string; }> = ({ className }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const componentsIds = useTabSelector(getSelectedComponentsArray);
   const { clearAll } = useActionsConnect(componentsIds);
   const centerPosition = useCenterPosition(componentsIds);

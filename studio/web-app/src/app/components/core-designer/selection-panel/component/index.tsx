@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import Typography from '@material-ui/core/Typography';
+import Typography from '@mui/material/Typography';
 import { Group, Item } from '../../../lib/properties-layout';
 import Actions from './actions';
 import Configuration from './configuration';

@@ -1,7 +1,6 @@
 import React, { FunctionComponent, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import { useTabSelector } from '../../lib/use-tab-selector';
 import QuickAccess from '../../lib/quick-access';
@@ -11,7 +10,7 @@ import Binding from './binding';
 import Multiple from './multiple';
 import { getComponentIds, getComponentsMap, getSelectionType } from '../../../store/core-designer/selectors';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'selection-panel' })((theme) => ({
   container: {
     display: 'flex',
     flexDirection: 'column',
@@ -23,10 +22,10 @@ const useStyles = makeStyles((theme) => ({
   componentSelector: {
     margin: theme.spacing(2),
   },
-}), { name: 'selection-panel' });
+}));
 
 const SelectionPanel: FunctionComponent<{ className?: string; }> = ({ className }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
   const selectComponent = useSelectComponent();
   const componentsIds = useTabSelector(getComponentIds);
   const componentsMap = useSelector(getComponentsMap);
@@ -37,7 +36,7 @@ const SelectionPanel: FunctionComponent<{ className?: string; }> = ({ className 
   }), [componentsIds, componentsMap]);
 
   return (
-    <div className={clsx(classes.container, className)}>
+    <div className={cx(classes.container, className)}>
       <QuickAccess className={classes.componentSelector} list={list} onSelect={selectComponent} />
       <DisplayDispatcher className={classes.display} />
     </div>

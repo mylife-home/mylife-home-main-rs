@@ -1,25 +1,25 @@
 import React, { FunctionComponent, useCallback, useState, useEffect, useMemo } from 'react';
 import { useModal } from 'react-modal-hook';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import Button from '@material-ui/core/Button';
-import TextField from '@material-ui/core/TextField';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
-import Collapse from '@material-ui/core/Collapse';
-import IconButton from '@material-ui/core/IconButton';
-import ExpandMore from '@material-ui/icons/ExpandMore';
-import NavigateNextIcon from '@material-ui/icons/NavigateNext';
-import AddIcon from '@material-ui/icons/Add';
-import RemoveIcon from '@material-ui/icons/Remove';
-import UndoIcon from '@material-ui/icons/Undo';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
+import Collapse from '@mui/material/Collapse';
+import IconButton from '@mui/material/IconButton';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
+import AddIcon from '@mui/icons-material/Add';
+import RemoveIcon from '@mui/icons-material/Remove';
+import UndoIcon from '@mui/icons-material/Undo';
 
 import { TransitionProps } from '../../dialogs/common';
 import { useSnackbar } from '../../dialogs/snackbar';
@@ -31,7 +31,7 @@ import { gitCommit, gitRestore, gitDiff, gitDiffDataClear, gitDiffStage } from '
 import { getGitAppUrl, makeGetGitStagingFeatures, makeGetGitStagingFiles, getGitDiffFeature, getGitDiffFile, hasGitDiffStaging, makeGetGitDiffDiscardFiles } from '../../../store/git/selectors';
 import DiffView from './git-diff-view';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   commitPanel: {
     width: '100%',
     display: 'flex',
@@ -78,7 +78,7 @@ export function useShowGitDialog() {
       };
 
       return (
-        <Dialog aria-labelledby="dialog-title" open={open} onExited={onExited} onClose={close} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
+        <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={close} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Git</DialogTitle>
     
           <GitDialogContent />
@@ -130,7 +130,7 @@ const GitDialogContent: FunctionComponent = () => {
 };
 
 const CommitPanel: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const { enqueueSnackbar } = useSnackbar();
@@ -168,7 +168,7 @@ const CommitPanel: FunctionComponent = () => {
 };
 
 const FeatureList: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   return (
     <List className={classes.list}>
@@ -275,7 +275,7 @@ const ListItemWithChildren: FunctionComponent<ListItemWithChildrenProps> = ({ ti
 }
 
 function useIndentClass(indent: 0 | 1 | 2) {
-  const classes = useStyles();
+  const { classes } = useStyles();
 
   switch (indent) {
     case 0:

@@ -1,7 +1,7 @@
 import React, { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import Autocomplete from '@material-ui/lab/Autocomplete';
-import TextField from '@material-ui/core/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
+import TextField from '@mui/material/TextField';
 
 import { useTabSelector } from '../../../lib/use-tab-selector';
 import { getTemplatesIds, getTemplatesMap } from '../../../../store/ui-designer/selectors';
@@ -14,7 +14,7 @@ export interface TemplateSelectorProps {
 }
 
 const TemplateSelector: FunctionComponent<TemplateSelectorProps> = ({ nullable = false, value, onChange }) => {
-  const classes = useComponentStyles();
+  const { classes } = useComponentStyles();
   const templatesIds = useTabSelector(getTemplatesIds);
   const templatesMap = useSelector(getTemplatesMap);
 

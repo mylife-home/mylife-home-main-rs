@@ -1,12 +1,12 @@
 import React, { FunctionComponent, useCallback, useMemo } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import AddIcon from '@material-ui/icons/Add';
-import EditIcon from '@material-ui/icons/Edit';
-import FileCopyIcon from '@material-ui/icons/FileCopy';
-import DeleteIcon from '@material-ui/icons/Delete';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
+import FileCopyIcon from '@mui/icons-material/FileCopy';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import DeleteButton from '../../../lib/delete-button';
@@ -19,7 +19,7 @@ import { newWindow, cloneWindow, clearWindow, renameWindow } from '../../../../s
 import { getWindowsIds, getWindow, getWindowsMap, makeGetWindowUsage } from '../../../../store/ui-designer/selectors';
 import { useRemoveUsageConfirmDialog } from './remove-usage-confirm-dialog';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   newButton: {
     color: theme.palette.success.main,
   },
@@ -29,7 +29,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 export const WindowsActions: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { newWindow } = useWindowsConnect();
   const fireAsync = useFireAsync();
   const showNewNameDialog = useNewNameDialog();
@@ -52,7 +52,7 @@ export const WindowsActions: FunctionComponent = () => {
 };
 
 export const WindowActions: FunctionComponent<{ id: string }> = ({ id }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { duplicate, rename, remove, usage, window } = useWindowConnect(id);
   const fireAsync = useFireAsync();
   const showNewNameDialog = useNewNameDialog();

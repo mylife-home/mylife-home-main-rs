@@ -1,9 +1,9 @@
 import React, { FunctionComponent, useMemo, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import EditIcon from '@material-ui/icons/Edit';
+import { makeStyles } from 'tss-react/mui';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import EditIcon from '@mui/icons-material/Edit';
 
 import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import DeleteButton from '../../../lib/delete-button';
@@ -21,16 +21,16 @@ import * as types from '../../../../store/core-designer/types';
 import { getComponentIds, getComponentsMap, getComponent, getSelectedComponent, makeGetExportedComponentIds, makeGetComponentDefinitionProperties } from '../../../../store/core-designer/selectors';
 import { clearComponents, renameComponent } from '../../../../store/core-designer/actions';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'properties-component-actions' })((theme) => ({
   container: {
     margin: theme.spacing(1),
     display: 'flex',
     flexDirection: 'row',
   },
-}), { name: 'properties-component-actions' });
+}));
 
 const Actions: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { componentIds, component, definition, clear, rename } = useActionsConnect();
   const componentCenterPosition = useCenterComponent(component, definition);
   const fireAsync = useFireAsync();

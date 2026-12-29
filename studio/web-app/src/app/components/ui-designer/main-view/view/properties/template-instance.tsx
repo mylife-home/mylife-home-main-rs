@@ -1,21 +1,21 @@
 import React, { FunctionComponent, useMemo, useState, useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 import { useModal } from 'react-modal-hook';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import Button from '@material-ui/core/Button';
-import TextField from '@material-ui/core/TextField';
-import Typography from '@material-ui/core/Typography';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import EditIcon from '@material-ui/icons/Edit';
-import FileCopyIcon from '@material-ui/icons/FileCopy';
-import SettingsInputComponentIcon from '@material-ui/icons/SettingsInputComponent';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import EditIcon from '@mui/icons-material/Edit';
+import FileCopyIcon from '@mui/icons-material/FileCopy';
+import SettingsInputComponentIcon from '@mui/icons-material/SettingsInputComponent';
 
 import { TransitionProps } from '../../../../dialogs/common';
 import { ActionIcon, StateIcon } from '../../../../lib/icons';
@@ -35,13 +35,13 @@ import type { AppState } from '../../../../../store/types';
 import { MemberType, type UiTemplateExport, type UiTemplateInstanceBinding } from '../../../../../store/ui-designer/types';
 import { getComponentsMap, getTemplateInstance, makeGetComponentsAndPlugins } from '../../../../../store/ui-designer/selectors';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'properties-template-instance' })((theme) => ({
   actions: {
     margin: theme.spacing(1),
     display: 'flex',
     flexDirection: 'row',
   },
-}), { name: 'properties-template-instance' });
+}));
 
 // A templateInstance can be selected before it actually exists, let's be safe
 
@@ -58,7 +58,7 @@ const PropertiesTemplateInstance: FunctionComponent<{ className?: string; id: st
 export default PropertiesTemplateInstance;
 
 const UnsafePropertiesTemplateInstance: FunctionComponent<{ className?: string; id: string }> = ({ className, id }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { templateInstance, template, move, setTemplate, setBindings, duplicate, rename, remove } = useTemplateInstanceState(id);
   const getExistingTemplateInstanceNames = useGetExistingTemplateInstanceNames();
   const snap = useSnapValue();
@@ -180,7 +180,7 @@ function useBulkPatternEditor() {
   }), [setExportData, setOnResult, showModal]);
 }
 
-const useDialogStyles = makeStyles((theme) => ({
+const useDialogStyles = makeStyles({ name: 'properties-template-instance-bulk-pattern-dialog' })((theme) => ({
   container: {
     display: 'flex',
     flexDirection: 'row',
@@ -243,7 +243,7 @@ const useDialogStyles = makeStyles((theme) => ({
   listItemType: {
     width: 100
   }
-}), { name: 'properties-template-instance-bulk-pattern-dialog' });
+}));
 
 interface BulkPatternDialogProps {
   open: boolean;
@@ -254,7 +254,7 @@ interface BulkPatternDialogProps {
 }
 
 const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hideModal, onExited, exportData, onResult }) => {
-  const classes = useDialogStyles();
+  const { classes } = useDialogStyles();
   const [pattern, setPattern] = useState<string>('');
   const componentData = useComponentData();
   const bindings = useBindingsMatcher(componentData, exportData, pattern);
@@ -280,7 +280,7 @@ const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hi
   };
 
   return (
-    <Dialog aria-labelledby="dialog-title" open={open} onExited={onExited} onClose={cancel} maxWidth={false}>
+    <Dialog aria-labelledby="dialog-title" open={open} TransitionProps={{ onExited }} onClose={cancel} maxWidth={false}>
       <DialogTitle id="dialog-title">Pattern de sélection de bindings</DialogTitle>
     
       <DialogContent dividers className={classes.container}>
@@ -315,7 +315,7 @@ interface BindingListProps {
 }
 
 const BindingList: FunctionComponent<BindingListProps> = ({ exportData, bindings }) => {
-  const classes = useDialogStyles();
+  const { classes } = useDialogStyles();
   const componentMap = useSelector(getComponentsMap);
   const exportIds = useMemo(() => Object.entries(exportData).filter(([, value]) => value.bulkPattern).map(([key]) => key).sort(), [exportData]);
 
@@ -341,7 +341,7 @@ const BindingList: FunctionComponent<BindingListProps> = ({ exportData, bindings
 };
 
 const ComponentList: FunctionComponent<{ componentData: ComponentData; onClick: (value: string) => void; }> = ({ componentData, onClick }) => {
-  const classes = useDialogStyles();
+  const { classes } = useDialogStyles();
   return (
     <List className={classes.list} dense>
       {componentData.slice(0, 20).map(component => {

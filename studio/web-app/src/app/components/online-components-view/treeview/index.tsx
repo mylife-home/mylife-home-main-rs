@@ -1,11 +1,10 @@
 import React, { FunctionComponent, useContext, useMemo, useEffect, useState } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
-import clsx from 'clsx';
+import { makeStyles } from 'tss-react/mui';
 import { AutoSizer } from 'react-virtualized';
-import Divider from '@material-ui/core/Divider';
-import MuiTreeView from '@material-ui/lab/TreeView';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import ChevronRightIcon from '@material-ui/icons/ChevronRight';
+import Divider from '@mui/material/Divider';
+import { TreeView as MuiTreeView } from '@mui/x-tree-view/TreeView';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
 import { NodeType, Selection } from '../common';
 import { ConfigContext, makeNodeId, NodeRepository, NodeRepositoryContext, Type, Config } from './common';
@@ -21,7 +20,7 @@ export interface TreeViewProps {
   onSelect: (selection: Selection) => void;
 }
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     position: 'absolute',
     left: 0,
@@ -48,15 +47,15 @@ const TreeView: FunctionComponent<TreeViewProps> = ({ className, selection, onSe
   const config = useMemo(() => buildConfig(type), [type]);
   const nodeRepository = useMemo(() => new Map<string, { type: string; id: string }>() as NodeRepository, []);
 
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
 
-  const handleToggle = (event: React.ChangeEvent, nodeIds: string[]) => {
+  const handleToggle = (event: React.SyntheticEvent, nodeIds: string[]) => {
     setExpanded(nodeIds);
   };
 
   const selected = selection ? makeNodeId(selection.type, selection.id) : null;
 
-  const handleSelect = (event: React.ChangeEvent, nodeId: string) => {
+  const handleSelect = (event: React.SyntheticEvent, nodeId: string) => {
     const { type, id } = nodeRepository.get(nodeId);
     onSelect({ type, id });
   };
@@ -77,7 +76,7 @@ const TreeView: FunctionComponent<TreeViewProps> = ({ className, selection, onSe
   }, [type]);
 
   return (
-    <div className={clsx(classes.container, className)}>
+    <div className={cx(classes.container, className)}>
       <TypeSelector type={type} setType={setType} className={classes.typeSelector} />
       <Actions className={classes.actions} onCollapse={handleCollapse} onExpand={handleExpand} />
 
@@ -90,6 +89,7 @@ const TreeView: FunctionComponent<TreeViewProps> = ({ className, selection, onSe
               <NodeRepositoryContext.Provider value={nodeRepository}>
                 <MuiTreeView
                   style={{ height, width }}
+                  multiSelect={false}
                   defaultCollapseIcon={<ExpandMoreIcon />}
                   defaultExpandIcon={<ChevronRightIcon />}
                   expanded={expanded}

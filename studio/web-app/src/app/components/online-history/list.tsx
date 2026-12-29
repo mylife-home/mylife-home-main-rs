@@ -1,7 +1,7 @@
 import React, { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
 import { TableCellDataGetterParams } from 'react-virtualized';
-import Tooltip from '@material-ui/core/Tooltip';
+import Tooltip from '@mui/material/Tooltip';
 
 import { humanizeDuration } from '../lib/durations';
 import VirtualizedTable, { ColumnDefinition } from '../lib/virtualized-table';

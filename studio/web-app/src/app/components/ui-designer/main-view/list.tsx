@@ -1,11 +1,11 @@
 import React, { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import List from '@material-ui/core/List';
-import ListItem from '@material-ui/core/ListItem';
-import ListItemText from '@material-ui/core/ListItemText';
-import ListItemIcon from '@material-ui/core/ListItemIcon';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
+import { makeStyles } from 'tss-react/mui';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction';
 
 import { Container, Title } from '../../lib/main-view-layout';
 import { WindowIcon, TemplateIcon } from '../../lib/icons';
@@ -16,14 +16,14 @@ import { useSelection } from '../selection';
 import { WindowsActions, WindowActions } from './common/window-actions';
 import { TemplatesActions, TemplateActions } from './common/template-actions';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   list: {
     width: 900,
   },
 }));
 
 export const Windows: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const windowsIds = useTabSelector(getWindowsIds);
 
   return (
@@ -64,7 +64,7 @@ const WindowItem: FunctionComponent<{ id: string }> = ({ id }) => {
 };
 
 export const Templates: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const templatesIds = useTabSelector(getTemplatesIds);
 
   return (

@@ -1,17 +1,16 @@
 import React, { FunctionComponent, useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
-import Link from '@material-ui/core/Link';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import Popover from '@material-ui/core/Popover';
-import TextField from '@material-ui/core/TextField';
-import Autocomplete from '@material-ui/lab/Autocomplete';
-import AddIcon from '@material-ui/icons/Add';
-import ArrowBackIcon from '@material-ui/icons/ArrowBack';
-import ArrowForwardIcon from '@material-ui/icons/ArrowForward';
+import { makeStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
+import Link from '@mui/material/Link';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import Popover from '@mui/material/Popover';
+import TextField from '@mui/material/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
+import AddIcon from '@mui/icons-material/Add';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
 import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import { useTabSelector } from '../../../lib/use-tab-selector';
@@ -25,11 +24,11 @@ import { setBinding } from '../../../../store/core-designer/actions';
 import { getBinding, getNewBindingHalfList, BindingHalf, getSelectedComponent, getComponentsMap } from '../../../../store/core-designer/selectors';
 import { useComponentData } from './common';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'properties-component-members' })((theme) => ({
   newButton: {
     alignSelf: 'flex-start',
   },
-}), { name: 'properties-component-members' });
+}));
 
 const Members: FunctionComponent = () => {
   const { definition } = useComponentData();
@@ -50,7 +49,7 @@ const Members: FunctionComponent = () => {
 export default Members;
 
 const Member: FunctionComponent<{ name: string }> = ({ name }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { component, definition } = useComponentData();
   const member = definition.members[name];
   const bindings = component.bindings[name];
@@ -75,7 +74,7 @@ const Member: FunctionComponent<{ name: string }> = ({ name }) => {
   );
 };
 
-const useTitleStyles = makeStyles((theme) => ({
+const useTitleStyles = makeStyles({ name: 'properties-component-member-title' })((theme) => ({
   container: {
     display: 'flex',
     flexDirection: 'column',
@@ -86,10 +85,10 @@ const useTitleStyles = makeStyles((theme) => ({
   icon: {
     marginRight: theme.spacing(1),
   },
-}), { name: 'properties-component-member-title' });
+}));
 
 const MemberTitle: FunctionComponent<{ memberType: types.MemberType; name: string; description: string; }> = ({ memberType, name, description }) => {
-  const classes = useTitleStyles();
+  const { classes } = useTitleStyles();
   const MemberIcon = getMemberIcon(memberType);
 
   return (
@@ -113,14 +112,14 @@ function getMemberIcon(memberType: types.MemberType) {
   }
 }
 
-const useBindingStyles = makeStyles((theme) => ({
+const useBindingStyles = makeStyles({ name: 'properties-component-binding' })((theme) => ({
   bindingLink: {
     display: 'flex',
   }
-}), { name: 'properties-component-binding' });
+}));
 
 const MemberBinding: FunctionComponent<{ id: string; memberType: types.MemberType }> = ({ id, memberType }) => {
-  const classes = useBindingStyles();
+  const { classes } = useBindingStyles();
   const selectBinding = useSelectBinding();
   const select = useCallback(() => selectBinding(id), [selectBinding, id]);
   const BindingIcon = getBindingIcon(memberType);
@@ -158,7 +157,7 @@ function getBindingDisplay(binding: types.Binding, componentsMap: { [id: string]
   }
 }
 
-const useNewBindingStyles = makeStyles((theme) => ({
+const useNewBindingStyles = makeStyles({ name: 'properties-component-new-binding' })((theme) => ({
   button: {
     color: theme.palette.success.main,
     padding: theme.spacing(0.5),
@@ -170,10 +169,10 @@ const useNewBindingStyles = makeStyles((theme) => ({
   selector: {
     width: 300
   }
-}), { name: 'properties-component-new-binding' });
+}));
 
 const NewBindingButton: FunctionComponent<{ className?: string; memberName: string; }> = ({ className, memberName }) => {
-  const classes = useNewBindingStyles();
+  const { classes, cx } = useNewBindingStyles();
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -188,7 +187,7 @@ const NewBindingButton: FunctionComponent<{ className?: string; memberName: stri
     <>
 
       <Tooltip title="Nouveau binding">
-        <IconButton className={clsx(className, classes.button)} onClick={handleClick}>
+        <IconButton className={cx(classes.button, className)} onClick={handleClick}>
           <AddIcon />
         </IconButton>
       </Tooltip>
@@ -213,7 +212,7 @@ const NewBindingButton: FunctionComponent<{ className?: string; memberName: stri
 };
 
 const NewBindingPopoverContent: FunctionComponent<{ memberName: string; onClose: () => void; }> = ({ memberName, onClose }) => {
-  const classes = useNewBindingStyles();
+  const { classes } = useNewBindingStyles();
   const componentId = useTabSelector(getSelectedComponent);
   const list = useTabSelector((state, tabId) => getNewBindingHalfList(state, tabId, componentId, memberName));
   const newBinding = useNewBinding(memberName);
@@ -247,7 +246,7 @@ const NewBindingSelector: FunctionComponent<{ className?: string; list: BindingH
       }}
       options={list}
       getOptionLabel={(option: BindingHalf) => `${option.componentName}.${option.memberName}`}
-      getOptionSelected={getOptionSelected}
+      isOptionEqualToValue={isOptionEqualToValue}
       renderInput={(params) => (
         <TextField
           {...params}
@@ -263,7 +262,7 @@ const NewBindingSelector: FunctionComponent<{ className?: string; list: BindingH
   );
 };
 
-function getOptionSelected(option: BindingHalf, value: BindingHalf) {
+function isOptionEqualToValue(option: BindingHalf, value: BindingHalf) {
   if (!option && !value) {
     return true;
   }
@@ -286,15 +285,15 @@ function useNewBinding(memberName: string) {
   }, [dispatch, component.id, memberName]);
 }
 
-const useSeparatorStyles = makeStyles((theme) => ({
+const useSeparatorStyles = makeStyles({ name: 'properties-component-separator' })((theme) => ({
   main: {
     width: '100%',
     height: theme.spacing(5),
   }
-}), { name: 'properties-component-separator' });
+}));
 
 const Separator: FunctionComponent = () => {
-  const classes = useSeparatorStyles();
+  const { classes } = useSeparatorStyles();
   return (
     <div className={classes.main} />
   );

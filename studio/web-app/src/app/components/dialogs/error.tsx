@@ -1,25 +1,25 @@
 import React, { FunctionComponent, useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Dialog from '@material-ui/core/Dialog';
-import DialogTitle from '@material-ui/core/DialogTitle';
-import DialogContent from '@material-ui/core/DialogContent';
-import DialogActions from '@material-ui/core/DialogActions';
-import Button from '@material-ui/core/Button';
-import Collapse from '@material-ui/core/Collapse';
-import Divider from '@material-ui/core/Divider';
-import IconButton from '@material-ui/core/IconButton';
-import Typography from '@material-ui/core/Typography';
-import ErrorIcon from '@material-ui/icons/Error';
-import ExpandLess from '@material-ui/icons/ExpandLess';
-import ExpandMore from '@material-ui/icons/ExpandMore';
+import { makeStyles } from 'tss-react/mui';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import Collapse from '@mui/material/Collapse';
+import Divider from '@mui/material/Divider';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import ErrorIcon from '@mui/icons-material/Error';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import ExpandMore from '@mui/icons-material/ExpandMore';
 
 import { useAction } from '../lib/use-actions';
 import { DialogText } from './common';
 import { getError } from '../../store/status/selectors';
 import { clearError } from '../../store/status/actions';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   title: {
     display: 'flex',
     alignItems: 'center',
@@ -44,11 +44,15 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const ErrorDialog: FunctionComponent = () => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const error = useSelector(getError);
   const close = useAction(clearError);
 
-  const onClose = useCallback(() => close(), [close]);
+  const onClose = useCallback((event: object, reason: string) => {
+    if (reason !== 'backdropClick') {
+      close();
+    }
+  }, [close]);
 
   if (!error) {
     return null;
@@ -64,8 +68,8 @@ const ErrorDialog: FunctionComponent = () => {
   };
 
   return (
-    <Dialog aria-labelledby="dialog-title" open={true} onClose={onClose} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown} disableBackdropClick>
-      <DialogTitle id="dialog-title" className={classes.title} disableTypography>
+    <Dialog aria-labelledby="dialog-title" open={true} onClose={onClose} scroll="paper" maxWidth="sm" fullWidth onKeyDown={handleKeyDown}>
+      <DialogTitle component="div" id="dialog-title" className={classes.title}>
         <ErrorIcon />
         <Typography component="h2" variant="h6">{`Erreur`}</Typography>
       </DialogTitle>
@@ -73,7 +77,7 @@ const ErrorDialog: FunctionComponent = () => {
       <Content error={error} />
 
       <DialogActions>
-        <Button color="primary" onClick={onClose}>
+        <Button color="primary" onClick={() => close()}>
           OK
         </Button>
       </DialogActions>
@@ -84,7 +88,7 @@ const ErrorDialog: FunctionComponent = () => {
 export default ErrorDialog;
 
 const Content: FunctionComponent<{ error: Error }> = ({ error }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const [open, setOpen] = useState(false);
   const handleClick = () => setOpen(value => !value);
 

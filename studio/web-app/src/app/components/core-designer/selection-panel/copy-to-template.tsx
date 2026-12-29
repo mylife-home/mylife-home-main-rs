@@ -1,12 +1,12 @@
 import React, { FunctionComponent, useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Tooltip from '@material-ui/core/Tooltip';
-import IconButton from '@material-ui/core/IconButton';
-import Popover from '@material-ui/core/Popover';
-import TextField from '@material-ui/core/TextField';
-import Autocomplete from '@material-ui/lab/Autocomplete';
-import FileCopyIcon from '@material-ui/icons/FileCopy';
+import { makeStyles } from 'tss-react/mui';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import Popover from '@mui/material/Popover';
+import TextField from '@mui/material/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
+import FileCopyIcon from '@mui/icons-material/FileCopy';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { useFireAsync } from '../../lib/use-error-handling';
@@ -66,17 +66,17 @@ const CopyToTemplateButton: FunctionComponent<CopyToTemplateButtonProps> = ({ co
   );
 };
 
-const useTemplateSelectorStyles = makeStyles((theme) => ({
+const useTemplateSelectorStyles = makeStyles({ name: 'properties-component-new-binding' })((theme) => ({
   container: {
     padding: theme.spacing(2),
   },
   selector: {
     width: 300
   }
-}), { name: 'properties-component-new-binding' });
+}));
 
 const TemplateSelectorPopoverContent: FunctionComponent<{ componentsIds: string[]; onClose: () => void; }> = ({ componentsIds, onClose }) => {
-  const classes = useTemplateSelectorStyles();
+  const { classes } = useTemplateSelectorStyles();
   const list = useTabSelector((state, tabId) => getTemplateIds(state, tabId));
   const copyToTemplate = useCopyToTemplate();
 

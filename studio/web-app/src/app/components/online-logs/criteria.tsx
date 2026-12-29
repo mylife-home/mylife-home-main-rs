@@ -1,25 +1,24 @@
 import React, { FunctionComponent, useCallback, useState } from 'react';
-import clsx from 'clsx';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
-import Checkbox from '@material-ui/core/Checkbox';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Radio from '@material-ui/core/Radio';
-import RadioGroup from '@material-ui/core/RadioGroup';
-import IconButton from '@material-ui/core/IconButton';
-import GetAppIcon from '@material-ui/icons/GetApp';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import IconButton from '@mui/material/IconButton';
+import GetAppIcon from '@mui/icons-material/GetApp';
 
 import { IconWithBadge } from '../lib/toolbar';
 import DebouncedTextField from '../lib/debounced-text-field';
 import LevelSelector from './level-selector';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   container: {
     padding: theme.spacing(3),
     display: 'flex',
     flexDirection: 'row',
 
-    '& > *': {
+    '&& > *': {
       marginTop: theme.spacing(1),
       marginBottom: theme.spacing(1),
       marginLeft: theme.spacing(3),
@@ -62,7 +61,7 @@ interface CriteriaProps {
 }
 
 const Criteria: FunctionComponent<CriteriaProps> = ({ className, criteria, setCriteria, onDownload }) => {
-  const classes = useStyles();
+  const { classes, cx } = useStyles();
 
   const [name, setName] = useTextValue(criteria, setCriteria, 'name');
   const [instance, setInstance] = useTextValue(criteria, setCriteria, 'instance');
@@ -73,7 +72,7 @@ const Criteria: FunctionComponent<CriteriaProps> = ({ className, criteria, setCr
   const [display, setDisplay] = useDisplayValue(criteria, setCriteria);
 
   return (
-    <div className={clsx(classes.container, className)}>
+    <div className={cx(classes.container, className)}>
       <IconButton onClick={() => onDownload('csv')}>
         <IconWithBadge
           main={<GetAppIcon />}

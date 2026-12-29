@@ -1,14 +1,14 @@
 import React, { FunctionComponent, useState, useMemo, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from '@material-ui/core/styles';
-import Typography from '@material-ui/core/Typography';
+import { makeStyles } from 'tss-react/mui';
+import Typography from '@mui/material/Typography';
 
 import { UiControlTextContextItemData } from '../../../../../api/project-manager';
 import { getComponentsMap, getPluginsMap } from '../../../../../store/ui-designer/selectors';
 import TestValueEditor from './test-value-editor';
 import { useTextValueDetails } from '../control-text-value';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles({ name: 'window-test-panel' })((theme) => ({
   container: {
     padding: theme.spacing(2),
   },
@@ -27,10 +27,10 @@ const useStyles = makeStyles((theme) => ({
   valueDetail: {
     marginLeft: theme.spacing(4),
   },
-}), { name: 'window-test-panel'});
+}));
 
 const TestPanel: FunctionComponent<{ format: string; context: UiControlTextContextItemData[], updateTestValue: (index: number, testValue: any) => void }> = ({ format, context, updateTestValue }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const contextData = useContextData(context);
   const { compileError, runtimeError, result } = useTextValueDetails(format, context);
 

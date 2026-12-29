@@ -1,5 +1,5 @@
 import React, { FunctionComponent, useMemo } from 'react';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from 'tss-react/mui';
 
 import { makeGetWindowUsage } from '../../../../../store/ui-designer/selectors';
 import { useTabSelector } from '../../../../lib/use-tab-selector';
@@ -12,7 +12,7 @@ import ElementPathBreadcrumbs from '../../common/element-path-breadcrumbs';
 import { useWindowState } from '../view-state';
 import { useSnapValue } from '../snap';
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles()((theme) => ({
   breadcrumbs: {
     flex: 1,
     margin: theme.spacing(1),
@@ -20,7 +20,7 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const PropertiesWindow: FunctionComponent<{ className?: string }> = ({ className }) => {
-  const classes = useStyles();
+  const { classes } = useStyles();
   const { window, update } = useWindowState();
   const snap = useSnapValue();
   const usage = useWindowUsage(window.id);
