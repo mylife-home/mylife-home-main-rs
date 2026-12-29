@@ -57,20 +57,12 @@ export const ViewInfoProvider: FunctionComponent<PropsWithChildren> = ({ childre
     }
 
     const { container } = viewInfo;
-    const viewport = { ... viewInfo.viewport, ...deleteNullProps(data) };
-    viewport.width = container.width / viewport.scale;
-    viewport.height = container.height / viewport.scale;
-    lockViewport(viewport);
-
+    const viewport = fitViewport({ ...viewInfo.viewport, ...deleteNullProps(data) }, container);
     return { container, viewport };
   }), [setViewInfo]);
 
   const setViewContainer = useCallback((container: Size) => setViewInfo(viewInfo => {
-    const viewport = { ... viewInfo.viewport };
-    viewport.width = container.width * viewport.scale;
-    viewport.height = container.height * viewport.scale;
-    lockViewport(viewport);
-
+    const viewport = fitViewport(viewInfo.viewport, container);
     return { container, viewport };
   }), [setViewInfo]);
 
@@ -82,6 +74,18 @@ export const ViewInfoProvider: FunctionComponent<PropsWithChildren> = ({ childre
     </ViewInfoContext.Provider>
   );
 };
+
+// The viewport is the part of the layer seen through the container
+function fitViewport(viewport: Viewport, container: Size): Viewport {
+  const result = {
+    ...viewport,
+    width: container.width / viewport.scale,
+    height: container.height / viewport.scale,
+  };
+
+  lockViewport(result);
+  return result;
+}
 
 function lockViewport(viewport: Viewport) {
   if (viewport.x + viewport.width > LAYER_SIZE) {
