@@ -15,6 +15,7 @@ import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
+import { useShallowSelector } from '../../lib/use-shallow-selector';
 import { ComponentIcon } from '../../lib/icons';
 import { useTabSelector } from '../../lib/use-tab-selector';
 import { useTabPanelId } from '../../lib/tab-panel';
@@ -97,7 +98,7 @@ const Hidden: FunctionComponent<PropsWithChildren> = ({ children }) => {
 
 const Templates: FunctionComponent = () => {
   const [open, setOpen] = useState(true);
-  const ids = useTabSelector(getUsableTemplates);
+  const ids = useShallowSelector(getUsableTemplates, useTabPanelId());
 
   const handleClick = () => {
     setOpen(!open);
@@ -131,7 +132,7 @@ const Template: FunctionComponent<{ id: string }> = ({ id }) => {
   const { classes, cx } = useStyles();
   const template = useSelector(useCallback((state: AppState) => getTemplate(state, id), [id]));
   const definition: ComponentDefinition = useMemo(() => ({ type: 'template', id }), [id]);
-  const stats = useSelector(useCallback((state: AppState) => getTemplateStats(state, id), [id]));
+  const stats = useShallowSelector(getTemplateStats, id);
 
   return (
     <ListItem
@@ -152,7 +153,7 @@ const Instance: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> =
   const { classes, cx } = useStyles();
   const [open, setOpen] = useState(true);
   const instance = useSelector(useCallback((state: AppState) => getInstance(state, id), [id]));
-  const stats = useSelector(useCallback((state: AppState) => getInstanceStats(state, id), [id]));
+  const stats = useShallowSelector(getInstanceStats, id);
 
   switch (display) {
     case 'show':
@@ -202,7 +203,7 @@ const Instance: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> =
 const Plugin: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> = ({ id, display }) => {
   const { classes, cx } = useStyles();
   const plugin = useSelector(useCallback((state: AppState) => getPlugin(state, id), [id]));
-  const stats = useSelector(useCallback((state: AppState) => getPluginStats(state, id), [id]));
+  const stats = useShallowSelector(getPluginStats, id);
   const definition: ComponentDefinition = useMemo(() => ({ type: 'plugin', id }), [id]);
 
   if (display !== plugin.toolboxDisplay) {

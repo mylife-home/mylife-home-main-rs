@@ -14,6 +14,7 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import DeleteIcon from '@mui/icons-material/Delete';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
+import { useShallowSelector } from '../../lib/use-shallow-selector';
 import { AppState } from '../../../store/types';
 import { getPlugin, getInstanceStats, getPluginStats, getTemplateStats } from '../../../store/core-designer/selectors';
 import { updateToolbox } from '../../../store/core-designer/actions';
@@ -26,7 +27,7 @@ const useStyles = makeStyles()((theme) => ({
 
 export const InstanceMenuButton: FunctionComponent<{ id: string }> = ({ id }) => {
   const { classes } = useStyles();
-  const stats = useSelector(useCallback((state: AppState) => getInstanceStats(state, id), [id]));
+  const stats = useShallowSelector(getInstanceStats, id);
   const updateToolbox = useToolboxUpdateAction('instance', id);
 
   return (
@@ -48,7 +49,7 @@ export const InstanceMenuButton: FunctionComponent<{ id: string }> = ({ id }) =>
 export const PluginMenuButton: FunctionComponent<{ id: string }> = ({ id }) => {
   const { classes } = useStyles();
   const plugin = useSelector(useCallback((state: AppState) => getPlugin(state, id), [id]));
-  const stats = useSelector(useCallback((state: AppState) => getPluginStats(state, id), [id]));
+  const stats = useShallowSelector(getPluginStats, id);
   const updateToolbox = useToolboxUpdateAction('plugin', id);
 
   return (
@@ -67,7 +68,7 @@ export const PluginMenuButton: FunctionComponent<{ id: string }> = ({ id }) => {
 };
 
 export const TemplateMenuButton: FunctionComponent<{ id: string }> = ({ id }) => {
-  const stats = useSelector(useCallback((state: AppState) => getTemplateStats(state, id), [id]));
+  const stats = useShallowSelector(getTemplateStats, id);
 
   return (
     <ButtonMenu>
