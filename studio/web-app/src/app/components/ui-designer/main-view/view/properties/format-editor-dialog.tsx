@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useState, useCallback, useEffect } from 'react';
+import { FunctionComponent, useState, useCallback, useEffect } from 'react';
 import { useModal } from 'react-modal-hook';
 import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';

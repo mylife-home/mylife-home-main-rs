@@ -1,4 +1,3 @@
-import { createSelector } from '@reduxjs/toolkit';
 import { AppState } from '../types';
 
 const getOnlineStatus = (state: AppState) => state.onlineStatus;

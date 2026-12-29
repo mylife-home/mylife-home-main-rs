@@ -1,6 +1,6 @@
 import { AppStore } from '../types';
 import { socket } from '../common/socket';
-import { online, beginRequest, endRequest } from './actions';
+import { online, beginRequest, endRequest } from './slice';
 
 export default function connectSocketStatus({ dispatch }: AppStore) {
   socket.onOnlineChange(value => dispatch(online(value)));

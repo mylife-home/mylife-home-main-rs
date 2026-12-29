@@ -1,9 +1,3 @@
-export const enum ActionTypes {
-  SET_NOTIFICATION = 'online-logs/set-notification',
-  CLEAR_NOTIFICATION = 'online-logs/clear-notification',
-  ADD_LOG_ITEMS = 'online-logs/add-log-items',
-}
-
 export interface OnlineLogsState {
   notifierId: string;
   items: LogItem[];

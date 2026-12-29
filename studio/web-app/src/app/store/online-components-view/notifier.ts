@@ -1,6 +1,6 @@
 import type * as shared from '../../api/online';
 import { Update, SetPluginUpdate, ClearPluginUpdate, SetComponentUpdate, ClearComponentUpdate, SetStateUpdate } from './types';
-import { setNotification, clearNotification, pushUpdates } from './actions';
+import { setNotification, clearNotification, pushUpdates } from './slice';
 import { hasOnlineComponentsViewTab, getNotifierId } from './selectors';
 import { createNotifier } from '../common/notifier';
 

@@ -6,7 +6,7 @@ import { useTabPanelId } from '../lib/tab-panel';
 import { AppState } from '../../store/types';
 import { Selection, BindingSelection, MultiSelectionIds, ComponentsSelection } from '../../store/core-designer/types';
 import { getSelection } from '../../store/core-designer/selectors';
-import { select, toggleComponentSelection, selectComponent } from '../../store/core-designer/actions';
+import { select, toggleComponentSelection, selectComponent } from '../../store/core-designer/slice';
 
 function useSelection() {
   const tabId = useTabPanelId();

@@ -1,4 +1,4 @@
-import React, { SyntheticEvent, FunctionComponent, useState, useEffect, useCallback } from 'react';
+import { SyntheticEvent, FunctionComponent, useState, useEffect, useCallback } from 'react';
 import { makeStyles } from 'tss-react/mui';
 
 import AutoSizer from '../../../lib/auto-sizer';

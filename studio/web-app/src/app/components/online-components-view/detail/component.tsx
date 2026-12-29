@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
 
 import Box from '@mui/material/Box';
@@ -7,7 +7,7 @@ import { AppState } from '../../../store/types';
 import { type ConfigItem, Plugin, type Component } from '../../../store/online-components-view/types';
 import { getPlugin, getComponent, getState } from '../../../store/online-components-view/selectors';
 import { StateIcon, ActionIcon, ConfigIcon } from '../../lib/icons';
-import { Title, SectionDivider, SectionTitle, Item, Count, NameValue } from './layout';
+import { Title, SectionDivider, SectionTitle, Count, NameValue } from './layout';
 import ExecuteComponentAction from './execute-component-action';
 
 const Component: FunctionComponent<{ id: string }> = ({ id }) => {

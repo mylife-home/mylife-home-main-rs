@@ -1,4 +1,4 @@
-import type { Member, ConfigItem, ConfigType, PluginUsage, MemberType } from '../../api/component-model';
+import type { Member, ConfigItem } from '../../api/component-model';
 import type { 
   CoreBindingData, CoreComponentData, coreImportData, CorePluginData, ImportFromOnlineConfig, ImportFromProjectConfig, BulkUpdatesStats, coreValidation, DeployChanges, 
   CoreTemplateExports, CoreTemplateConfigExport, CoreTemplateMemberExport, UpdateProjectNotification, CoreComponentDefinition, CoreComponentDefinitionType, CoreComponentConfiguration, CopyComponentsStats
@@ -7,72 +7,6 @@ import type { DesignerTabActionData, OpenedProjectBase } from '../common/designe
 import { Table } from '../common/types';
 
 export type { CoreToolboxDisplay, SetNameProjectNotification } from '../../api/project-manager';
-
-export const enum ActionTypes {
-  SET_NOTIFIER = 'core-designer/set-notifier',
-  CLEAR_ALL_NOTIFIERS = 'core-designer/clear-all-notifiers',
-  REMOVE_OPENED_PROJECT = 'core-designer/remove-opened-project',
-  UPDATE_PROJECT = 'core-designer/update-project',
-
-  PREPARE_IMPORT_FROM_ONLINE = 'core-designer/prepare-import-from-online',
-  PREPARE_IMPORT_FROM_PROJECT = 'core-designer/prepare-import-from-project',
-  APPLY_BULK_UPDATES = 'core-designer/apply-bulk-updates',
-  VALIDATE_PROJECT = 'core-designer/validate-project',
-  PREPARE_DEPLOY = 'core-designer/prepare-deploy',
-  APPLY_DEPLOY = 'core-designer/apply-deploy',
-  SET_TEMPLATE = 'core-designer/set-template',
-  RENAME_TEMPLATE = 'core-designer/rename-template',
-  CLEAR_TEMPLATE = 'core-designer/clear-template',
-  SET_TEMPLATE_EXPORT = 'core-designer/set-template-export',
-  CLEAR_TEMPLATE_EXPORT = 'core-designer/clear-template-export',
-  SET_COMPONENT = 'core-designer/set-component',
-  MOVE_COMPONENTS = 'core-designer/move-components',
-  CONFIGURE_COMPONENT = 'core-designer/configure-component',
-  RENAME_COMPONENT = 'core-designer/rename-component',
-  CLEAR_COMPONENTS = 'core-designer/clear-components',
-  COPY_COMPONENTS_TO_TEMPLATE = 'core-designer/copy-components-to-template',
-  SET_BINDING = 'core-designer/set-binding',
-  CLEAR_BINDING = 'core-designer/clear-binding',
-  UPDATE_TOOLBOX = 'core-designer/update-toolbox',
-  ACTIVATE_VIEW = 'core-designer/activate-view',
-  SELECT = 'core-designer/select',
-  SELECT_COMPONENT = 'core-designer/select-component',
-  TOGGLE_COMPONENT_SELECTION = 'core-designer/toggle-compomnent-selection',
-}
-
-export namespace ActionPayloads {
-
-  export type SetNotifier = { tabId: string; notifierId: string; };
-  export type ClearAllNotifiers = void;
-  export type RemoveOpenedProject = { tabId: string; };
-  export type UpdateProject = { tabId: string; update: UpdateProjectNotification }[];
-
-  export type PrepareImportFromProject = { tabId: string; config: ImportFromProjectConfig };
-  export type PrepareImportFromOnline = { tabId: string; config: ImportFromOnlineConfig };
-  export type ApplyBulkUpdates = { tabId: string; selection: string[]; serverData: unknown; };
-  export type ValidateProject = { tabId: string; };
-  export type PrepareDeploy = { tabId: string; };
-  export type ApplyDeploy = { tabId: string; serverData: unknown; };
-  export type ActivateView = { tabId: string; templateId: string; };
-  export type Select = { tabId: string; selection: Selection; };
-  export type SelectComponent = { tabId: string; componentId: string; };
-  export type ToggleComponentSelection = { tabId: string; componentId: string; };
-
-  export type SetComponent = { templateId: string; componentId: string; definition: ComponentDefinition; position: Position; }; // tabId is deduced from plugin
-  export type MoveComponents = { componentsIds: string[]; delta: Position; };
-  export type ConfigureComponent = { componentId: string; configId: string; configValue: any };
-  export type RenameComponent = { componentId: string; newId: string };
-  export type ClearComponents = { componentsIds: string[]; };
-  export type CopyComponentsToTemplate = { componentsIds: string[]; templateId: string; };
-  export type SetTemplate = { tabId: string; templateId: string; };
-  export type RenameTemplate = { templateId: string; newId: string };
-  export type ClearTemplate = { templateId: string; };
-  export type SetTemplateExport = { exportType: 'config' | 'member'; exportId: string; componentId: string; propertyName: string; }; // tabId and templateId are deduced from componentId
-  export type ClearTemplateExport = { templateId: string; exportType: 'config' | 'member'; exportId: string };
-  export type SetBinding = { binding: CoreBindingData; }; // tabId and templateId are deduced from components
-  export type ClearBinding = { bindingId: string; };
-  export type UpdateToolbox = { itemType: 'instance' | 'plugin'; itemId: string; action: 'show' | 'hide' | 'delete' };
-}
 
 export type TemplateExports = CoreTemplateExports;
 export type TemplateConfigExport = CoreTemplateConfigExport;

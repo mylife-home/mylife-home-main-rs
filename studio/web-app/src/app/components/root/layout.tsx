@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useMemo } from 'react';
+import { FunctionComponent, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
 
@@ -7,7 +7,7 @@ import TabPanel from '../lib/tab-panel';
 import Panel from './panel';
 import Status from './status';
 
-import { closeTab, activateTab, moveTab } from '../../store/tabs/actions';
+import { closeTab, activateTab, moveTab } from '../../store/tabs/slice';
 import { getTabList, getSelectedTabId } from '../../store/tabs/selectors';
 
 const useStyles = makeStyles()((theme) => ({

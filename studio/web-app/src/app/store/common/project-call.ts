@@ -1,4 +1,4 @@
-import { createAction } from '@reduxjs/toolkit';
+import { createAction, PayloadActionCreator } from '@reduxjs/toolkit';
 import type { ProjectCall } from '../../api/project-manager';
 import { AppState, AppThunk } from '../types';
 import { OpenedProjectBase } from './designer-types';
@@ -12,14 +12,12 @@ const DEBOUNCE_DELAY = 3000;
 const debouncer = new KeyedDebouncer(DEBOUNCE_DELAY);
 
 /** An edit already visible in the store has failed: the store does not match the project anymore. */
-export const optimisticEditFailed = createAction<{ tabId: string; }>('common/optimistic-edit-failed');
+export const optimisticEditFailed = createAction<{ tabId: string; }>('common/optimisticEditFailed');
 
 interface ProjectCallOptions<TPayload, TServiceResult, TResult> {
   mapper: (payload: TPayload) => { tabId: string; callData: ProjectCall; };
   /** Build the result given to the caller, which is the service result by default. */
   resultMapper?: (serviceResult: TServiceResult) => TResult;
-  /** The reducers apply the action without waiting for the server. */
-  optimistic?: boolean;
   /** Delay the call, and merge it with the next ones as long as they have the same key. */
   debounce?: {
     keyBuilder: (payload: TPayload) => string;
@@ -31,11 +29,16 @@ interface ProjectCallOptions<TPayload, TServiceResult, TResult> {
  * Create the function which declares the calls on the opened projects of a designer.
  *
  * As with createSocketCall, the action creators give a promise of the result when dispatched.
- * The action itself reaches the reducers right away, even if the call is delayed.
+ *
+ * With an action of the slice instead of a type, the edit is optimistic: the slice applies it right away,
+ * without waiting for the server, even if the call is delayed.
  */
 export function createProjectCallFactory(getOpenedProject: (state: AppState, tabId: string) => OpenedProjectBase) {
-  return <TPayload, TServiceResult = void, TResult = TServiceResult>(type: string, { mapper, resultMapper, optimistic = false, debounce }: ProjectCallOptions<TPayload, TServiceResult, TResult>) =>
-    (payload: TPayload): AppThunk<Promise<TResult>> => (dispatch, getState) => {
+  return <TPayload, TServiceResult = void, TResult = TServiceResult>(typeOrAction: string | PayloadActionCreator<TPayload>, { mapper, resultMapper, debounce }: ProjectCallOptions<TPayload, TServiceResult, TResult>) => {
+    const optimistic = typeof typeOrAction !== 'string';
+    const type = optimistic ? typeOrAction.type : typeOrAction;
+
+    return (payload: TPayload): AppThunk<Promise<TResult>> => (dispatch, getState) => {
       dispatch({ type, payload });
 
       const send = async (payload: TPayload): Promise<TResult> => {
@@ -71,6 +74,7 @@ export function createProjectCallFactory(getOpenedProject: (state: AppState, tab
         return await debouncer.push(tabId, { key: `${type}$${keyBuilder(payload)}`, payload, merge: valueMerger, send });
       });
     };
+  };
 }
 
 /**

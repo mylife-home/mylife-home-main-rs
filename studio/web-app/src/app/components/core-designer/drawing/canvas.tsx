@@ -1,4 +1,4 @@
-import React, { useContext, forwardRef } from 'react';
+import { useContext, forwardRef } from 'react';
 import { makeStyles } from 'tss-react/mui';
 
 import StoreProvider from '../../lib/store-provider';

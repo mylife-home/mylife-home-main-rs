@@ -1,4 +1,4 @@
-import React, { FunctionComponent, PropsWithChildren, createContext, useState, useMemo, useContext, useCallback, useEffect } from 'react';
+import { FunctionComponent, PropsWithChildren, createContext, useState, useMemo, useContext, useCallback } from 'react';
 import * as types from '../../../store/core-designer/types';
 import { Konva } from '../drawing/konva';
 import { useCursorPositionConverter } from '../drawing/viewport-manips';

@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 import TextField from '@mui/material/TextField';
 import { useComponentStyles } from '../../../lib/properties-layout';
 

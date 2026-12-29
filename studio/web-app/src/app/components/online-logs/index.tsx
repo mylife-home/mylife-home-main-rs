@@ -1,10 +1,10 @@
-import React, { FunctionComponent, useMemo, useState } from 'react';
+import { FunctionComponent, useMemo, useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
 import { isMatch } from 'matcher';
 
 import { useAction } from '../lib/use-actions';
-import { downloadFile } from '../../store/online-logs/actions';
+import { downloadFile } from '../../store/online-logs/slice';
 import { getItems } from '../../store/online-logs/selectors';
 import Criteria, { CriteriaDefinition } from './criteria';
 import Console from './console';

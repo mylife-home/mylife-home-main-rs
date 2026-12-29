@@ -1,7 +1,7 @@
 import 'codemirror/lib/codemirror.css';
 import 'codemirror/mode/javascript/javascript.js';
 
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 import { Controlled as CodeMirror } from 'react-codemirror2';
 import { EditorConfiguration } from 'codemirror';
 import { makeStyles } from 'tss-react/mui';

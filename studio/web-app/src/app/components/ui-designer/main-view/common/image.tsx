@@ -1,4 +1,4 @@
-import React, { FunctionComponent, CSSProperties } from 'react';
+import { FunctionComponent, CSSProperties } from 'react';
 import { useSelector } from 'react-redux';
 
 import { AppState } from '../../../../store/types';

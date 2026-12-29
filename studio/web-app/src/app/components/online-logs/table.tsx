@@ -1,11 +1,10 @@
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
 import Tooltip from '@mui/material/Tooltip';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
-import SearchIcon from '@mui/icons-material/Search';
 
 import { addLineBreaks } from '../lib/add-line-breaks';
 import VirtualizedTable, { ColumnDefinition } from '../lib/virtualized-table';

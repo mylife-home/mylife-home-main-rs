@@ -1,6 +1,6 @@
 import type { GitStatusNotification } from '../../api/git';
 import { createNotifier } from '../common/notifier';
-import { setNotification, clearNotification, setStatus } from './actions';
+import { setNotification, clearNotification, setStatus } from './slice';
 import { getNotifierId } from './selectors';
 import { GitStatus } from './types';
 

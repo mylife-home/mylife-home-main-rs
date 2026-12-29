@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useMemo } from 'react';
+import { FunctionComponent, useMemo } from 'react';
 import { makeStyles } from 'tss-react/mui';
 
 import { makeGetWindowUsage } from '../../../../../store/ui-designer/selectors';

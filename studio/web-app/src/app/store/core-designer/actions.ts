@@ -1,4 +1,3 @@
-import { createAction } from '@reduxjs/toolkit';
 import type {
   CoreBindingData,
   PrepareDeployCoreProjectCallResult,
@@ -13,21 +12,13 @@ import { extractIds } from '../common/ids';
 import { createProjectCallFactory } from '../common/project-call';
 import { extractIdsWithTemplate, extractIdsListWithTemplate } from './ids';
 import { getOpenedProject } from './selectors';
-import { ActionTypes, ActionPayloads, BulkUpdatesData, BulkUpdatesStats, DeployData, ComponentDefinition } from './types';
-
-export const setNotifier = createAction<ActionPayloads.SetNotifier>(ActionTypes.SET_NOTIFIER);
-export const clearAllNotifiers = createAction<ActionPayloads.ClearAllNotifiers>(ActionTypes.CLEAR_ALL_NOTIFIERS);
-export const removeOpenedProject = createAction<ActionPayloads.RemoveOpenedProject>(ActionTypes.REMOVE_OPENED_PROJECT);
-export const updateProject = createAction<ActionPayloads.UpdateProject>(ActionTypes.UPDATE_PROJECT);
-export const activateView = createAction<ActionPayloads.ActivateView>(ActionTypes.ACTIVATE_VIEW);
-export const select = createAction<ActionPayloads.Select>(ActionTypes.SELECT);
-export const selectComponent = createAction<ActionPayloads.SelectComponent>(ActionTypes.SELECT_COMPONENT);
-export const toggleComponentSelection = createAction<ActionPayloads.ToggleComponentSelection>(ActionTypes.TOGGLE_COMPONENT_SELECTION);
+import { componentsMoved, componentConfigured } from './slice';
+import { ComponentDefinition, Position, BulkUpdatesData, DeployData, ImportFromOnlineConfig, ImportFromProjectConfig, BulkUpdatesStats } from './types';
 
 const createProjectCall = createProjectCallFactory(getOpenedProject);
 
-export const prepareImportFromProject = createProjectCall(ActionTypes.PREPARE_IMPORT_FROM_PROJECT, {
-  mapper({ tabId, config }: ActionPayloads.PrepareImportFromProject) {
+export const prepareImportFromProject = createProjectCall('core-designer/prepareImportFromProject', {
+  mapper({ tabId, config }: { tabId: string; config: ImportFromProjectConfig }) {
     const callData: CoreProjectCall = { operation: 'prepare-import-from-project', config };
     return { tabId, callData };
   },
@@ -36,8 +27,8 @@ export const prepareImportFromProject = createProjectCall(ActionTypes.PREPARE_IM
   }
 });
 
-export const prepareImportFromOnline = createProjectCall(ActionTypes.PREPARE_IMPORT_FROM_ONLINE, {
-  mapper({ tabId, config }: ActionPayloads.PrepareImportFromOnline) {
+export const prepareImportFromOnline = createProjectCall('core-designer/prepareImportFromOnline', {
+  mapper({ tabId, config }: { tabId: string; config: ImportFromOnlineConfig }) {
     const callData: CoreProjectCall = { operation: 'prepare-import-from-online', config };
     return { tabId, callData };
   },
@@ -46,8 +37,8 @@ export const prepareImportFromOnline = createProjectCall(ActionTypes.PREPARE_IMP
   }
 });
 
-export const applyBulkUpdates = createProjectCall(ActionTypes.APPLY_BULK_UPDATES, {
-  mapper({ tabId, serverData, selection }: ActionPayloads.ApplyBulkUpdates) {
+export const applyBulkUpdates = createProjectCall('core-designer/applyBulkUpdates', {
+  mapper({ tabId, serverData, selection }: { tabId: string; selection: string[]; serverData: unknown; }) {
     const callData: CoreProjectCall = { operation: 'apply-bulk-updates', selection, serverData };
     return { tabId, callData };
   },
@@ -56,8 +47,8 @@ export const applyBulkUpdates = createProjectCall(ActionTypes.APPLY_BULK_UPDATES
   }
 });
 
-export const validateProject = createProjectCall(ActionTypes.VALIDATE_PROJECT, {
-  mapper({ tabId }: ActionPayloads.ValidateProject) {
+export const validateProject = createProjectCall('core-designer/validateProject', {
+  mapper({ tabId }: { tabId: string; }) {
     const callData: CoreProjectCall = { operation: 'validate' };
     return { tabId, callData };
   },
@@ -66,7 +57,7 @@ export const validateProject = createProjectCall(ActionTypes.VALIDATE_PROJECT, {
   }
 });
 
-export const prepareDeploy = createProjectCall(ActionTypes.PREPARE_DEPLOY, {
+export const prepareDeploy = createProjectCall('core-designer/prepareDeploy', {
   mapper({ tabId }: { tabId: string }) {
     const callData: CoreProjectCall = { operation: 'prepare-deploy' };
     return { tabId, callData };
@@ -77,15 +68,15 @@ export const prepareDeploy = createProjectCall(ActionTypes.PREPARE_DEPLOY, {
   }
 });
 
-export const applyDeploy = createProjectCall(ActionTypes.APPLY_DEPLOY, {
-  mapper({ tabId, serverData }: ActionPayloads.ApplyDeploy) {
+export const applyDeploy = createProjectCall('core-designer/applyDeploy', {
+  mapper({ tabId, serverData }: { tabId: string; serverData: unknown; }) {
     const callData: CoreProjectCall = { operation: 'apply-deploy', serverData };
     return { tabId, callData };
   }
 });
 
-export const setComponent = createProjectCall(ActionTypes.SET_COMPONENT, {
-  mapper({ templateId: fullTemplateId, componentId, definition: fullDefinition, position }: ActionPayloads.SetComponent) {
+export const setComponent = createProjectCall('core-designer/setComponent', {
+  mapper({ templateId: fullTemplateId, componentId, definition: fullDefinition, position }: { templateId: string; componentId: string; definition: ComponentDefinition; position: Position; }) {
     const { tabId, id } = extractIds(fullDefinition.id);
     const templateId = fullTemplateId && extractIds(fullTemplateId).id;
     const definition: ComponentDefinition = { type: fullDefinition.type, id };
@@ -94,51 +85,49 @@ export const setComponent = createProjectCall(ActionTypes.SET_COMPONENT, {
   },
 });
 
-export const moveComponents = createProjectCall(ActionTypes.MOVE_COMPONENTS, {
-  optimistic: true,
-  mapper({ componentsIds, delta }: ActionPayloads.MoveComponents) {
+export const moveComponents = createProjectCall(componentsMoved, {
+  mapper({ componentsIds, delta }) {
     const { tabId, templateId, ids } = extractIdsListWithTemplate(componentsIds);
     const callData: CoreProjectCall = { operation: 'move-components', templateId, componentsIds: ids, delta };
     return { tabId, callData };
   },
 });
 
-export const configureComponent = createProjectCall(ActionTypes.CONFIGURE_COMPONENT, {
-  optimistic: true,
-  mapper({ componentId, configId, configValue }: ActionPayloads.ConfigureComponent) {
+export const configureComponent = createProjectCall(componentConfigured, {
+  mapper({ componentId, configId, configValue }) {
     const { tabId, templateId, id } = extractIdsWithTemplate(componentId);
     const callData: CoreProjectCall = { operation: 'configure-component', templateId, componentId: id, configId, configValue };
     return { tabId, callData };
   },
   debounce: {
-    keyBuilder({ componentId, configId }: ActionPayloads.ConfigureComponent) {
+    keyBuilder({ componentId, configId }) {
       return `${componentId}:${configId}`;
     },
-    valueMerger(prevValue: ActionPayloads.ConfigureComponent, newValue: ActionPayloads.ConfigureComponent) {
+    valueMerger(prevValue, newValue) {
       return newValue;
     }
   }
 });
 
 // newId is new componentId only, not full id
-export const renameComponent = createProjectCall(ActionTypes.RENAME_COMPONENT, {
-  mapper({ componentId, newId }: ActionPayloads.RenameComponent) {
+export const renameComponent = createProjectCall('core-designer/renameComponent', {
+  mapper({ componentId, newId }: { componentId: string; newId: string }) {
     const { tabId, templateId, id } = extractIdsWithTemplate(componentId);
     const callData: CoreProjectCall = { operation: 'rename-component', templateId, componentId: id, newId };
     return { tabId, callData };
   },
 });
 
-export const clearComponents = createProjectCall(ActionTypes.CLEAR_COMPONENTS, {
-  mapper({ componentsIds }: ActionPayloads.ClearComponents) {
+export const clearComponents = createProjectCall('core-designer/clearComponents', {
+  mapper({ componentsIds }: { componentsIds: string[]; }) {
     const { tabId, templateId, ids } = extractIdsListWithTemplate(componentsIds);
     const callData: CoreProjectCall = { operation: 'clear-components', templateId, componentsIds: ids };
     return { tabId, callData };
   },
 });
 
-export const copyComponentsToTemplate = createProjectCall(ActionTypes.COPY_COMPONENTS_TO_TEMPLATE, {
-  mapper({ componentsIds, templateId: fullTemplateId }: ActionPayloads.CopyComponentsToTemplate) {
+export const copyComponentsToTemplate = createProjectCall('core-designer/copyComponentsToTemplate', {
+  mapper({ componentsIds, templateId: fullTemplateId }: { componentsIds: string[]; templateId: string; }) {
     const { tabId, templateId, ids } = extractIdsListWithTemplate(componentsIds);
     const targetTemplateId = extractIds(fullTemplateId).id;
     const callData: CoreProjectCall = { operation: 'copy-components-to-template', templateId, componentsIds: ids, targetTemplateId };
@@ -149,40 +138,40 @@ export const copyComponentsToTemplate = createProjectCall(ActionTypes.COPY_COMPO
   },
 });
 
-export const setTemplate = createProjectCall(ActionTypes.SET_TEMPLATE, {
-  mapper({ tabId, templateId }: ActionPayloads.SetTemplate) {
+export const setTemplate = createProjectCall('core-designer/setTemplate', {
+  mapper({ tabId, templateId }: { tabId: string; templateId: string; }) {
     const callData: CoreProjectCall = { operation: 'set-template', templateId };
     return { tabId, callData };
   },
 });
 
 // newId is new templateId only, not full id
-export const renameTemplate = createProjectCall(ActionTypes.RENAME_TEMPLATE, {
-  mapper({ templateId, newId }: ActionPayloads.RenameTemplate) {
+export const renameTemplate = createProjectCall('core-designer/renameTemplate', {
+  mapper({ templateId, newId }: { templateId: string; newId: string }) {
     const { tabId, id } = extractIds(templateId);
     const callData: CoreProjectCall = { operation: 'rename-template', templateId: id, newId };
     return { tabId, callData };
   },
 });
 
-export const clearTemplate = createProjectCall(ActionTypes.CLEAR_TEMPLATE, {
-  mapper({ templateId }: ActionPayloads.ClearTemplate) {
+export const clearTemplate = createProjectCall('core-designer/clearTemplate', {
+  mapper({ templateId }: { templateId: string; }) {
     const { tabId, id } = extractIds(templateId);
     const callData: CoreProjectCall = { operation: 'clear-template', templateId: id };
     return { tabId, callData };
   },
 });
 
-export const setTemplateExport = createProjectCall(ActionTypes.SET_TEMPLATE_EXPORT, {
-  mapper({ exportType, exportId, componentId: fullComponentId, propertyName }: ActionPayloads.SetTemplateExport) {
+export const setTemplateExport = createProjectCall('core-designer/setTemplateExport', {
+  mapper({ exportType, exportId, componentId: fullComponentId, propertyName }: { exportType: 'config' | 'member'; exportId: string; componentId: string; propertyName: string; }) {
     const { tabId, templateId, id: componentId } = extractIdsWithTemplate(fullComponentId);
     const callData: CoreProjectCall = { operation: 'set-template-export', templateId, exportType, exportId, componentId, propertyName };
     return { tabId, callData };
   },
 });
 
-export const clearTemplateExport = createProjectCall(ActionTypes.CLEAR_TEMPLATE_EXPORT, {
-  mapper({ templateId, exportType, exportId }: ActionPayloads.ClearTemplateExport) {
+export const clearTemplateExport = createProjectCall('core-designer/clearTemplateExport', {
+  mapper({ templateId, exportType, exportId }: { templateId: string; exportType: 'config' | 'member'; exportId: string }) {
     const { tabId, id } = extractIds(templateId);
     const callData: CoreProjectCall = { operation: 'clear-template-export', templateId: id, exportType, exportId };
     return { tabId, callData };
@@ -192,8 +181,8 @@ export const clearTemplateExport = createProjectCall(ActionTypes.CLEAR_TEMPLATE_
   },
 });
 
-export const setBinding = createProjectCall(ActionTypes.SET_BINDING, {
-  mapper({ binding }: ActionPayloads.SetBinding) {
+export const setBinding = createProjectCall('core-designer/setBinding', {
+  mapper({ binding }: { binding: CoreBindingData; }) {
     const { tabId, templateId, ids } = extractIdsListWithTemplate([binding.sourceComponent, binding.targetComponent]);
     const [sourceComponent, targetComponent] = ids;
 
@@ -208,16 +197,16 @@ export const setBinding = createProjectCall(ActionTypes.SET_BINDING, {
   },
 });
 
-export const clearBinding = createProjectCall(ActionTypes.CLEAR_BINDING, {
-  mapper({ bindingId }: ActionPayloads.ClearBinding) {
+export const clearBinding = createProjectCall('core-designer/clearBinding', {
+  mapper({ bindingId }: { bindingId: string; }) {
     const { tabId, templateId, id } = extractIdsWithTemplate(bindingId);
     const callData: CoreProjectCall = { operation: 'clear-binding', templateId, bindingId: id };
     return { tabId, callData };
   },
 });
 
-export const updateToolbox = createProjectCall(ActionTypes.UPDATE_TOOLBOX, {
-  mapper({ itemType, itemId, action }: ActionPayloads.UpdateToolbox) {
+export const updateToolbox = createProjectCall('core-designer/updateToolbox', {
+  mapper({ itemType, itemId, action }: { itemType: 'instance' | 'plugin'; itemId: string; action: 'show' | 'hide' | 'delete' }) {
     const { tabId, id } = extractIds(itemId);
     const callData: CoreProjectCall = { operation: 'update-toolbox', itemType, itemId: id, action };
     return { tabId, callData };

@@ -1,16 +1,16 @@
 import { combineReducers } from 'redux';
 
-import status from './status/reducer';
-import tabs from './tabs/reducer';
-import projectsList from './projects-list/reducer';
-import coreDesigner from './core-designer/reducer';
-import uiDesigner from './ui-designer/reducer';
-import onlineStatus from './online-status/reducer';
-import onlineLogs from './online-logs/reducer';
-import onlineHistory from './online-history/reducer';
-import onlineInstancesView from './online-instances-view/reducer';
-import onlineComponentsView from './online-components-view/reducer';
-import git from './git/reducer';
+import status from './status/slice';
+import tabs from './tabs/slice';
+import projectsList from './projects-list/slice';
+import coreDesigner from './core-designer/slice';
+import uiDesigner from './ui-designer/slice';
+import onlineStatus from './online-status/slice';
+import onlineLogs from './online-logs/slice';
+import onlineHistory from './online-history/slice';
+import onlineInstancesView from './online-instances-view/slice';
+import onlineComponentsView from './online-components-view/slice';
+import git from './git/slice';
 
 export default combineReducers({
   status,

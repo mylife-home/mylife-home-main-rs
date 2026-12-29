@@ -1,5 +1,4 @@
 import { TabActionData } from '../tabs/types';
-import { Table } from './types';
 
 export interface DesignerTabActionData extends TabActionData {
   projectId: string;

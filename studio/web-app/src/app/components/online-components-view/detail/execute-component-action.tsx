@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useCallback, useEffect, useState, useMemo } from 'react';
+import { FunctionComponent, useCallback, useEffect, useState, useMemo } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import FormControl from '@mui/material/FormControl';
 import IconButton from '@mui/material/IconButton';
@@ -9,7 +9,7 @@ import TextField from '@mui/material/TextField';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 
-import { executeComponentAction } from '../../../store/online-components-view/actions';
+import { executeComponentAction } from '../../../store/online-components-view/slice';
 import { useReportError } from '../../lib/use-error-handling';
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { parseType, Type, Range, Enum } from '../../lib/member-types';

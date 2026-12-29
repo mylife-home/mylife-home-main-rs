@@ -54,6 +54,6 @@ export function parseType(value: string): Type {
 
 function runRegex(regex: RegExp, input: string, inputType: string) {
   const result = input.match(regex);
-  const [full, ...output] = result;
+  const [, ...output] = result;
   return output;
 }

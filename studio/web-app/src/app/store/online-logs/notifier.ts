@@ -1,6 +1,6 @@
 import type { LogRecord } from '../../api/logging';
 import { createNotifier } from '../common/notifier';
-import { setNotification, clearNotification, addLogItems } from './actions';
+import { setNotification, clearNotification, addLogItems } from './slice';
 import { hasOnlineLogsTab, getNotifierId } from './selectors';
 import { LogItem } from './types';
 

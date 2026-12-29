@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useState, useEffect } from 'react';
+import { FunctionComponent, useState, useEffect } from 'react';
 
 import { makeStyles } from 'tss-react/mui';
 import Tabs from '@mui/material/Tabs';

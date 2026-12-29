@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useCallback, useMemo } from 'react';
+import { FunctionComponent, useCallback, useMemo } from 'react';
 import { AppState } from '../../../store/types';
 import { getComponent, makeGetComponentDefinitionProperties } from '../../../store/core-designer/selectors';
 import { MemberType } from '../../../store/core-designer/types';

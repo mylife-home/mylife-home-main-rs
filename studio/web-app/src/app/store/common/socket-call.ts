@@ -1,6 +1,6 @@
 import { UnknownAction } from '@reduxjs/toolkit';
 import { AppDispatch, AppState, AppThunk } from '../types';
-import { setError } from '../status/actions';
+import { setError } from '../status/slice';
 import { socket } from './socket';
 
 interface SocketCallOptions<TPayload, TResult> {

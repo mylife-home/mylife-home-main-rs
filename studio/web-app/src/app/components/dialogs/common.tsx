@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useMemo } from 'react';
+import { FunctionComponent, useMemo } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import { Transition } from 'react-transition-group'; // used by material-ui
 import Typography from '@mui/material/Typography';

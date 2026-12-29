@@ -1,6 +1,5 @@
 import React, { FunctionComponent, PropsWithChildren, ReactNode, useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
-import SvgIcon from '@mui/material/SvgIcon';
 import Badge from '@mui/material/Badge';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';

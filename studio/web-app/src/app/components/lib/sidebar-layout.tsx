@@ -1,4 +1,4 @@
-import React, { FunctionComponent, PropsWithChildren } from 'react';
+import { FunctionComponent, PropsWithChildren } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import SvgIcon from '@mui/material/SvgIcon';
 import List from '@mui/material/List';

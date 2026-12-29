@@ -1,6 +1,6 @@
 import type { SetListNotification, ClearListNotification, RenameListNotification, UpdateListNotification, UiProjectInfo, CoreProjectInfo } from '../../api/project-manager';
 import { createNotifier } from '../common/notifier';
-import { setNotification, clearNotification, pushUpdates } from './actions';
+import { setNotification, clearNotification, pushUpdates } from './slice';
 import { getNotifierId, hasStartPageTab } from './selectors';
 import { Update, SetProject, ClearProject, RenameProject, BaseProjectItem, CoreProjectItem, UiProjectItem } from './types';
 

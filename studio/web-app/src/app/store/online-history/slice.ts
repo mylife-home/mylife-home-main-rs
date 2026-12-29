@@ -1,7 +1,7 @@
-import { createReducer, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { createTable } from '../common/reducer-tools';
 import { Table } from '../common/types';
-import { ActionTypes, OnlineHistoryState, HistoryItem, StateHistoryItem } from './types';
+import { OnlineHistoryState, HistoryItem, StateHistoryItem } from './types';
 
 const initialState: OnlineHistoryState = {
   notifierId: null,
@@ -10,22 +10,29 @@ const initialState: OnlineHistoryState = {
 
 const MAX_ITEMS = 2000; // Cannot match backend because we spread component-set with state-set
 
-export default createReducer(initialState, (builder) => {
-  builder.addCase(ActionTypes.SET_NOTIFICATION, (state, action: PayloadAction<string, ActionTypes.SET_NOTIFICATION>) => {
-    state.notifierId = action.payload;
-  });
+const slice = createSlice({
+  name: 'online-history',
+  initialState,
+  reducers: {
+    setNotification(state, action: PayloadAction<string>) {
+      state.notifierId = action.payload;
+    },
 
-  builder.addCase(ActionTypes.CLEAR_NOTIFICATION, (state) => {
-    state.notifierId = null;
-    state.items = createTable<HistoryItem>();
-  });
+    clearNotification(state) {
+      state.notifierId = null;
+      state.items = createTable<HistoryItem>();
+    },
 
-  builder.addCase(ActionTypes.ADD_HISTORY_ITEMS, (state, action: PayloadAction<HistoryItem[], ActionTypes.ADD_HISTORY_ITEMS>) => {
-    for (const item of action.payload) {
-      addItem(state.items, item);
-    }
-  });
+    addHistoryItems(state, action: PayloadAction<HistoryItem[]>) {
+      for (const item of action.payload) {
+        addItem(state.items, item);
+      }
+    },
+  },
 });
+
+export const { setNotification, clearNotification, addHistoryItems } = slice.actions;
+export default slice.reducer;
 
 function addItem(items: Table<HistoryItem>, newItem: HistoryItem) {
   if (items.allIds.length === MAX_ITEMS) {

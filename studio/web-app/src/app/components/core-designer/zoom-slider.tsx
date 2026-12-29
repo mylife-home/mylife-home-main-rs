@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 
 import Slider from '@mui/material/Slider';
 import Tooltip from '@mui/material/Tooltip';

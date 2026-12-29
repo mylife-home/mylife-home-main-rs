@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { DndProvider } from 'react-dnd';
@@ -10,7 +10,7 @@ import DialogProvider from '../dialogs/provider';
 import Layout from './layout';
 
 import { store } from '../../store/store';
-import { newTab } from '../../store/tabs/actions';
+import { newTab } from '../../store/tabs/slice';
 import { TabType } from '../../store/tabs/types';
 
 store.dispatch(newTab({

@@ -27,7 +27,7 @@ import { useConfirmDialog } from '../../dialogs/confirm';
 import { useFireAsync } from '../../lib/use-error-handling';
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { AppState } from '../../../store/types';
-import { gitCommit, gitRestore, gitDiff, gitDiffDataClear, gitDiffStage } from '../../../store/git/actions';
+import { gitCommit, gitRestore, gitDiff, gitDiffDataClear, gitDiffStage } from '../../../store/git/slice';
 import { getGitAppUrl, makeGetGitStagingFeatures, makeGetGitStagingFiles, getGitDiffFeature, getGitDiffFile, hasGitDiffStaging, makeGetGitDiffDiscardFiles } from '../../../store/git/selectors';
 import DiffView from './git-diff-view';
 

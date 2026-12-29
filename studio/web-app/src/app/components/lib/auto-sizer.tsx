@@ -1,4 +1,4 @@
-import React, { FunctionComponent, ReactNode, useRef } from 'react';
+import { FunctionComponent, ReactNode, useRef } from 'react';
 import { AutoSizer as BaseAutoSizer } from 'react-virtualized-auto-sizer';
 
 export interface Size {

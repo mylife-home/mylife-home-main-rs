@@ -2,17 +2,6 @@ import { type CoreProjectInfo, type UiProjectInfo, type ProjectType } from '../.
 import { PluginUsage } from '../../api/component-model';
 import { Table } from '../common/types';
 
-export const enum ActionTypes {
-  SET_NOTIFICATION = 'projects-list/set-notification',
-  CLEAR_NOTIFICATION = 'projects-list/clear-notification',
-  PUSH_UPDATES = 'projects-list/push-updates',
-
-  CREATE_NEW = 'projects-list/create-new',
-  DUPLICATE = 'projects-list/duplicate',
-  RENAME = 'projects-list/rename',
-  DELETE = 'projects-list/delete',
-}
-
 export { ProjectType, PluginUsage };
 
 export interface BaseProjectItem {

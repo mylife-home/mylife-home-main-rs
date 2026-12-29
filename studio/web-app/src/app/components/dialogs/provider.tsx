@@ -1,4 +1,4 @@
-import React, { FunctionComponent, PropsWithChildren, createRef } from 'react';
+import { FunctionComponent, PropsWithChildren, createRef } from 'react';
 import { ModalProvider } from 'react-modal-hook';
 import { SnackbarProvider, SnackbarKey } from 'notistack';
 import { TransitionGroup } from 'react-transition-group'; // used by material-ui

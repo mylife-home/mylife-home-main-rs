@@ -1,8 +1,9 @@
-import { createReducer, PayloadAction } from '@reduxjs/toolkit';
-import { ActionTypes as TabsActionTypes, NewTabAction, TabType, UpdateTabAction } from '../tabs/types';
-import { ActionTypes, ActionPayloads, CoreDesignerState, DesignerTabActionData, CoreOpenedProject, UpdateProjectNotification, SetNameProjectNotification, Plugin, Template, Component, Binding, MemberType, Instance, Selection, MultiSelectionIds, ComponentsSelection, BindingSelection, View, ComponentDefinition } from './types';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { newTab, updateTab } from '../tabs/slice';
+import { TabType } from '../tabs/types';
+import { Position, CoreDesignerState, DesignerTabActionData, CoreOpenedProject, UpdateProjectNotification, SetNameProjectNotification, Plugin, Template, Component, Binding, Instance, Selection, MultiSelectionIds, ComponentsSelection, BindingSelection, View } from './types';
 import { createTable, tableAdd, tableRemove, tableRemoveAll, tableClear, tableSet, arrayAdd, arrayRemove, arraySet } from '../common/reducer-tools';
-import type { ClearCoreBindingNotification, ClearCoreComponentNotification, ClearCorePluginNotification, ClearCoreTemplateNotification, CoreComponentDefinitionType, CorePluginData, RenameCoreComponentNotification, RenameCoreTemplateNotification, SetCoreBindingNotification, SetCoreComponentNotification, SetCorePluginNotification, SetCorePluginsNotification, SetCorePluginToolboxDisplayNotification, SetCoreTemplateNotification } from '../../api/project-manager';
+import type { ClearCoreBindingNotification, ClearCoreComponentNotification, ClearCorePluginNotification, ClearCoreTemplateNotification, CorePluginData, RenameCoreComponentNotification, RenameCoreTemplateNotification, SetCoreBindingNotification, SetCoreComponentNotification, SetCorePluginNotification, SetCorePluginsNotification, SetCorePluginToolboxDisplayNotification, SetCoreTemplateNotification } from '../../api/project-manager';
 
 const initialState: CoreDesignerState = {
   openedProjects: createTable<CoreOpenedProject>(),
@@ -13,147 +14,166 @@ const initialState: CoreDesignerState = {
   bindings: createTable<Binding>(),
 };
 
-export default createReducer(initialState, (builder) => {
-  builder.addCase(TabsActionTypes.NEW, (state, action: PayloadAction<NewTabAction, TabsActionTypes.NEW>) => {
-    const { id, type, data } = action.payload;
-    if (type !== TabType.CORE_DESIGNER) {
-      return;
-    }
-
-    const { projectId } = data as DesignerTabActionData;
-
-    const openedProject: CoreOpenedProject = {
-      id,
-      projectId,
-      notifierId: null,
-      instances: [],
-      plugins: [],
-      templates: [],
-      components: [],
-      bindings: [],
-      activeTemplate: null,
-      viewSelection: null,
-    };
-
-    tableAdd(state.openedProjects, openedProject);
-  });
-
-  builder.addCase(TabsActionTypes.UPDATE, (state, action: PayloadAction<UpdateTabAction, TabsActionTypes.UPDATE>) => {
-    const { id, data } = action.payload;
-    const openedProject = state.openedProjects.byId[id];
-    if (openedProject) {
-      // else it's another type
-      const { projectId } = data as DesignerTabActionData;
-      openedProject.projectId = projectId;
-    }
-  });
-
-  builder.addCase(ActionTypes.REMOVE_OPENED_PROJECT, (state, action: PayloadAction<ActionPayloads.RemoveOpenedProject, ActionTypes.REMOVE_OPENED_PROJECT>) => {
-    const { tabId } = action.payload;
-    const openedProject = state.openedProjects.byId[tabId];
-    tableRemoveAll(state.instances, openedProject.instances);
-    tableRemoveAll(state.plugins, openedProject.plugins);
-    tableRemoveAll(state.components, openedProject.components);
-    tableRemoveAll(state.bindings, openedProject.bindings);
-    tableRemove(state.openedProjects, tabId);
-  });
-
-  builder.addCase(ActionTypes.SET_NOTIFIER, (state, action: PayloadAction<ActionPayloads.SetNotifier, ActionTypes.SET_NOTIFIER>) => {
-    const { tabId, notifierId } = action.payload;
-    const openedProject = state.openedProjects.byId[tabId];
-    openedProject.notifierId = notifierId;
-  });
-
-  builder.addCase(ActionTypes.CLEAR_ALL_NOTIFIERS, (state, action: PayloadAction<ActionPayloads.ClearAllNotifiers, ActionTypes.CLEAR_ALL_NOTIFIERS>) => {
-    for (const openedProject of Object.values(state.openedProjects.byId)) {
-      openedProject.notifierId = null;
-      openedProject.activeTemplate = null;
-      openedProject.viewSelection = null;
-      openedProject.instances = [];
-      openedProject.plugins = [];
-      openedProject.templates = [];
-      openedProject.components = [];
-      openedProject.bindings = [];
-    }
-
-    tableClear(state.instances);
-    tableClear(state.plugins);
-    tableClear(state.templates);
-    tableClear(state.components);
-    tableClear(state.bindings);
-  });
-
-  builder.addCase(ActionTypes.UPDATE_PROJECT, (state, action: PayloadAction<ActionPayloads.UpdateProject, ActionTypes.UPDATE_PROJECT>) => {
-    for (const { tabId, update } of action.payload) {
+const slice = createSlice({
+  name: 'core-designer',
+  initialState,
+  reducers: {
+    removeOpenedProject(state, action: PayloadAction<{ tabId: string; }>) {
+      const { tabId } = action.payload;
       const openedProject = state.openedProjects.byId[tabId];
-      applyProjectUpdate(state, openedProject, update);
-    }
-  });
+      tableRemoveAll(state.instances, openedProject.instances);
+      tableRemoveAll(state.plugins, openedProject.plugins);
+      tableRemoveAll(state.components, openedProject.components);
+      tableRemoveAll(state.bindings, openedProject.bindings);
+      tableRemove(state.openedProjects, tabId);
+    },
 
-  // Apply this change right away to improve designer UX
-  // => do not move back at original pos and wait for server update
-  // Note that server update will apply anyway
-  builder.addCase(ActionTypes.MOVE_COMPONENTS, (state, action: PayloadAction<ActionPayloads.MoveComponents, ActionTypes.MOVE_COMPONENTS>) => {
-    const { componentsIds, delta } = action.payload;
-    for (const componentId of componentsIds) {
+    setNotifier(state, action: PayloadAction<{ tabId: string; notifierId: string; }>) {
+      const { tabId, notifierId } = action.payload;
+      const openedProject = state.openedProjects.byId[tabId];
+      openedProject.notifierId = notifierId;
+    },
+
+    clearAllNotifiers(state) {
+      for (const openedProject of Object.values(state.openedProjects.byId)) {
+        openedProject.notifierId = null;
+        openedProject.activeTemplate = null;
+        openedProject.viewSelection = null;
+        openedProject.instances = [];
+        openedProject.plugins = [];
+        openedProject.templates = [];
+        openedProject.components = [];
+        openedProject.bindings = [];
+      }
+
+      tableClear(state.instances);
+      tableClear(state.plugins);
+      tableClear(state.templates);
+      tableClear(state.components);
+      tableClear(state.bindings);
+    },
+
+    updateProject(state, action: PayloadAction<{ tabId: string; update: UpdateProjectNotification }[]>) {
+      for (const { tabId, update } of action.payload) {
+        const openedProject = state.openedProjects.byId[tabId];
+        applyProjectUpdate(state, openedProject, update);
+      }
+    },
+
+    // Apply this change right away to improve designer UX
+    // => do not move back at original pos and wait for server update
+    // Note that server update will apply anyway
+    componentsMoved(state, action: PayloadAction<{ componentsIds: string[]; delta: Position; }>) {
+      const { componentsIds, delta } = action.payload;
+      for (const componentId of componentsIds) {
+        const component = state.components.byId[componentId];
+        component.position = {
+          x: component.position.x + delta.x,
+          y: component.position.y + delta.y,
+        };
+      }
+    },
+
+    // Apply this change right away to improve designer UX, and debounce server update requests
+    // Note that server update will apply anyway
+    componentConfigured(state, action: PayloadAction<{ componentId: string; configId: string; configValue: any }>) {
+      const { componentId, configId, configValue } = action.payload;
       const component = state.components.byId[componentId];
-      component.position = {
-        x: component.position.x + delta.x,
-        y: component.position.y + delta.y,
-      };
-    }
-  });
+      component.config[configId] = configValue;
+    },
 
-  // Apply this change right away to improve designer UX, and debounce server update requests
-  // Note that server update will apply anyway
-  builder.addCase(ActionTypes.CONFIGURE_COMPONENT, (state, action: PayloadAction<ActionPayloads.ConfigureComponent, ActionTypes.CONFIGURE_COMPONENT>) => {
-    const { componentId, configId, configValue } = action.payload;
-    const component = state.components.byId[componentId];
-    component.config[configId] = configValue;
-  });
-
-  builder.addCase(ActionTypes.ACTIVATE_VIEW, (state, action: PayloadAction<ActionPayloads.ActivateView, ActionTypes.ACTIVATE_VIEW>) => {
-    const { tabId, templateId } = action.payload;
-    const openedProject = state.openedProjects.byId[tabId];
-    openedProject.activeTemplate = templateId;
-    openedProject.viewSelection = null;
-  });
-
-  builder.addCase(ActionTypes.SELECT, (state, action: PayloadAction<ActionPayloads.Select, ActionTypes.SELECT>) => {
-    const { tabId, selection } = action.payload;
-    const openedProject = state.openedProjects.byId[tabId];
-    openedProject.viewSelection = selection;
-  });
-
-  builder.addCase(ActionTypes.SELECT_COMPONENT, (state, action: PayloadAction<ActionPayloads.SelectComponent, ActionTypes.SELECT_COMPONENT>) => {
-    const { tabId, componentId } = action.payload;
-    const openedProject = state.openedProjects.byId[tabId];
-
-    if (openedProject.viewSelection?.type === 'components' && (openedProject.viewSelection as ComponentsSelection).ids[componentId]) {
-      // if already selected do nothing
-    } else {
-      const newSelection: ComponentsSelection = { type: 'components', ids: { [componentId]: true } };
-      openedProject.viewSelection = newSelection;
-    }
-  });
-
-  builder.addCase(ActionTypes.TOGGLE_COMPONENT_SELECTION, (state, action: PayloadAction<ActionPayloads.ToggleComponentSelection, ActionTypes.TOGGLE_COMPONENT_SELECTION>) => {
-    const { tabId, componentId } = action.payload;
-    const openedProject = state.openedProjects.byId[tabId];
-    
-    if (openedProject.viewSelection?.type !== 'components') {
-      const newSelection: ComponentsSelection = { type: 'components', ids: {} };
-      openedProject.viewSelection = newSelection;
-    }
-
-    const selection = openedProject.viewSelection as ComponentsSelection;
-    toggleSelection(selection.ids, componentId);
-
-    if (Object.keys(selection.ids).length === 0) {
+    activateView(state, action: PayloadAction<{ tabId: string; templateId: string; }>) {
+      const { tabId, templateId } = action.payload;
+      const openedProject = state.openedProjects.byId[tabId];
+      openedProject.activeTemplate = templateId;
       openedProject.viewSelection = null;
-    }
-  });
+    },
+
+    select(state, action: PayloadAction<{ tabId: string; selection: Selection; }>) {
+      const { tabId, selection } = action.payload;
+      const openedProject = state.openedProjects.byId[tabId];
+      openedProject.viewSelection = selection;
+    },
+
+    selectComponent(state, action: PayloadAction<{ tabId: string; componentId: string; }>) {
+      const { tabId, componentId } = action.payload;
+      const openedProject = state.openedProjects.byId[tabId];
+
+      if (openedProject.viewSelection?.type === 'components' && (openedProject.viewSelection as ComponentsSelection).ids[componentId]) {
+        // if already selected do nothing
+      } else {
+        const newSelection: ComponentsSelection = { type: 'components', ids: { [componentId]: true } };
+        openedProject.viewSelection = newSelection;
+      }
+    },
+
+    toggleComponentSelection(state, action: PayloadAction<{ tabId: string; componentId: string; }>) {
+      const { tabId, componentId } = action.payload;
+      const openedProject = state.openedProjects.byId[tabId];
+    
+      if (openedProject.viewSelection?.type !== 'components') {
+        const newSelection: ComponentsSelection = { type: 'components', ids: {} };
+        openedProject.viewSelection = newSelection;
+      }
+
+      const selection = openedProject.viewSelection as ComponentsSelection;
+      toggleSelection(selection.ids, componentId);
+
+      if (Object.keys(selection.ids).length === 0) {
+        openedProject.viewSelection = null;
+      }
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(newTab, (state, action) => {
+        const { id, type, data } = action.payload;
+        if (type !== TabType.CORE_DESIGNER) {
+          return;
+        }
+
+        const { projectId } = data as DesignerTabActionData;
+
+        const openedProject: CoreOpenedProject = {
+          id,
+          projectId,
+          notifierId: null,
+          instances: [],
+          plugins: [],
+          templates: [],
+          components: [],
+          bindings: [],
+          activeTemplate: null,
+          viewSelection: null,
+        };
+
+        tableAdd(state.openedProjects, openedProject);
+      })
+      .addCase(updateTab, (state, action) => {
+        const { id, data } = action.payload;
+        const openedProject = state.openedProjects.byId[id];
+        if (openedProject) {
+          // else it's another type
+          const { projectId } = data as DesignerTabActionData;
+          openedProject.projectId = projectId;
+        }
+      });
+  },
 });
+
+export const {
+  removeOpenedProject,
+  setNotifier,
+  clearAllNotifiers,
+  updateProject,
+  componentsMoved,
+  componentConfigured,
+  activateView,
+  select,
+  selectComponent,
+  toggleComponentSelection,
+} = slice.actions;
+export default slice.reducer;
 
 function applyProjectUpdate(state: CoreDesignerState, openedProject: CoreOpenedProject, update: UpdateProjectNotification) {
   switch (update.operation) {
@@ -361,7 +381,7 @@ function applyProjectUpdate(state: CoreDesignerState, openedProject: CoreOpenedP
       for (const id of template.bindings) {
         const binding = state.bindings.byId[id];
         // easier to split the binding and build it back
-        const [projectId, oldTemplateId, ...remaining] = id.split(':');
+        const [projectId, , ...remaining] = id.split(':');
         const newId = [projectId, newTemplateId, ...remaining].join(':');
         const sourceComponent = state.components.byId[binding.sourceComponent];
         const targetComponent = state.components.byId[binding.targetComponent];

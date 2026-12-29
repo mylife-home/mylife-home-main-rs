@@ -1,4 +1,4 @@
-import React, { FunctionComponent, PropsWithChildren, createContext, useContext, useMemo } from 'react';
+import { FunctionComponent, PropsWithChildren, createContext, useContext, useMemo } from 'react';
 import { Theme as MuiTheme, useTheme as useMuiTheme, darken, alpha } from '@mui/material/styles';
 import { orange, teal } from '@mui/material/colors';
 import { GRID_STEP_SIZE } from './defs';

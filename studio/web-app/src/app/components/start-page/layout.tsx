@@ -1,4 +1,4 @@
-import React, { FunctionComponent, PropsWithChildren } from 'react';
+import { FunctionComponent, PropsWithChildren } from 'react';
 import { makeStyles } from 'tss-react/mui';
 
 import Typography from '@mui/material/Typography';
@@ -32,7 +32,6 @@ export const Item: FunctionComponent<PropsWithChildren<{ fullHeight?: boolean }>
 };
 
 export const Section: FunctionComponent<{ title: string }> = ({ title }) => {
-  const { classes } = useLayoutStyles();
   return (
     <Item>
       <Typography variant="h6">{title}</Typography>

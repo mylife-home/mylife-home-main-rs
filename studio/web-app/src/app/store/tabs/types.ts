@@ -12,37 +12,6 @@ export const enum TabType {
 
 export interface TabActionData { }
 
-export interface NewTabAction {
-  id: string;
-  type: TabType;
-  title: string;
-  closable: boolean;
-  data: TabActionData;
-}
-
-export interface MoveTabAction {
-  id: string;
-  position: number;
-}
-
-export interface UpdateTabAction {
-  id: string;
-  title: string;
-  data: TabActionData;
-}
-
-export interface TabIdAction {
-  id: string;
-}
-
-export const enum ActionTypes {
-  NEW = 'tabs/new',
-  CLOSE = 'tabs/close',
-  MOVE = 'tabs/move',
-  ACTIVATE = 'tabs/activate',
-  UPDATE = 'tabs/update',
-}
-
 export interface TabState {
   id: string;
   type: TabType;

@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useCallback } from 'react';
+import { FunctionComponent, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 
 import { useTabPanelId } from '../../lib/tab-panel';

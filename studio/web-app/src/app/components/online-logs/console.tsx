@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 import { darken } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
 

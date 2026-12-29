@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useCallback } from 'react';
+import { FunctionComponent, useCallback } from 'react';
 import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
 import Tooltip from '@mui/material/Tooltip';
@@ -9,7 +9,7 @@ import SyncProblemIcon from '@mui/icons-material/SyncProblem';
 import { useAppDispatch } from '../lib/use-app-dispatch';
 import { AppState } from '../../store/types';
 import { getInstanceInfo } from '../../store/online-instances-view/selectors';
-import { executeSystemRestart } from '../../store/online-instances-view/actions';
+import { executeSystemRestart } from '../../store/online-instances-view/slice';
 
 const useStyles = makeStyles()((theme) => ({
   container: {

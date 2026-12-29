@@ -1,5 +1,5 @@
 import type * as shared from '../../api/online';
-import { setNotification, clearNotification, pushUpdates } from './actions';
+import { setNotification, clearNotification, pushUpdates } from './slice';
 import { hasOnlineInstancesViewTab, getNotifierId } from './selectors';
 import { Update, SetUpdate, ClearUpdate } from './types';
 import { createNotifier } from '../common/notifier';

@@ -1,7 +1,8 @@
-import { createReducer, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { arrayAdd, arrayRemove, createTable, tableAdd, tableRemove } from '../common/reducer-tools';
 import { MemberType } from '../core-designer/types';
-import { ActionTypes, OnlineComponentsViewState, Plugin, Component, State, NetPlugin, NetComponent, Instance, Update, SetPluginUpdate, ClearPluginUpdate, ClearComponentUpdate, SetComponentUpdate, SetStateUpdate } from './types';
+import { createSocketCall } from '../common/socket-call';
+import { OnlineComponentsViewState, Plugin, Component, State, Instance, Update, SetPluginUpdate, ClearPluginUpdate, ClearComponentUpdate, SetComponentUpdate, SetStateUpdate } from './types';
 
 const initialState: OnlineComponentsViewState = {
   notifierId: null,
@@ -11,41 +12,48 @@ const initialState: OnlineComponentsViewState = {
   states: createTable<State>(),
 };
 
-export default createReducer(initialState, (builder) => {
-  builder.addCase(ActionTypes.SET_NOTIFICATION, (state, action: PayloadAction<string, ActionTypes.SET_NOTIFICATION>) => {
-    state.notifierId = action.payload;
-  });
+const slice = createSlice({
+  name: 'online-components-view',
+  initialState,
+  reducers: {
+    setNotification(state, action: PayloadAction<string>) {
+      state.notifierId = action.payload;
+    },
 
-  builder.addCase(ActionTypes.CLEAR_NOTIFICATION, (state) => {
-    state.notifierId = null;
-    state.instances = createTable<Instance>();
-    state.plugins = createTable<Plugin>();
-    state.components = createTable<Component>();
-    state.states = createTable<State>();
-  });
+    clearNotification(state) {
+      state.notifierId = null;
+      state.instances = createTable<Instance>();
+      state.plugins = createTable<Plugin>();
+      state.components = createTable<Component>();
+      state.states = createTable<State>();
+    },
 
-  builder.addCase(ActionTypes.PUSH_UPDATES, (state, action: PayloadAction<Update[], ActionTypes.PUSH_UPDATES>) => {
-    for (const update of action.payload) {
-      switch (update.type) {
-        case 'set-plugin':
-          setPlugin(state, update as SetPluginUpdate);
-          break;
-        case 'clear-plugin':
-          clearPlugin(state, update as ClearPluginUpdate);
-          break;
-        case 'set-component':
-          setComponent(state, update as SetComponentUpdate);
-          break;
-        case 'clear-component':
-          clearComponent(state, update as ClearComponentUpdate);
-          break;
-        case 'set-state':
-          setState(state, update as SetStateUpdate);
-          break;
+    pushUpdates(state, action: PayloadAction<Update[]>) {
+      for (const update of action.payload) {
+        switch (update.type) {
+          case 'set-plugin':
+            setPlugin(state, update as SetPluginUpdate);
+            break;
+          case 'clear-plugin':
+            clearPlugin(state, update as ClearPluginUpdate);
+            break;
+          case 'set-component':
+            setComponent(state, update as SetComponentUpdate);
+            break;
+          case 'clear-component':
+            clearComponent(state, update as ClearComponentUpdate);
+            break;
+          case 'set-state':
+            setState(state, update as SetStateUpdate);
+            break;
+        }
       }
-    }
-  });
+    },
+  },
 });
+
+export const { setNotification, clearNotification, pushUpdates } = slice.actions;
+export default slice.reducer;
 
 function setPlugin(state: OnlineComponentsViewState, update: SetPluginUpdate) {
   const { instanceName, plugin } = update;
@@ -140,3 +148,5 @@ function clearInstanceIfEmpty(state: OnlineComponentsViewState, instanceName: st
     tableRemove(state.instances, instanceName);
   }
 }
+
+export const executeComponentAction = createSocketCall<{ componentId: string, action: string, value: any }>('online-components-view/executeComponentAction', 'online/execute-component-action');

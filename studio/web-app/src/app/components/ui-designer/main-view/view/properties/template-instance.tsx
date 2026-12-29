@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useMemo, useState, useCallback, useEffect } from 'react';
+import { FunctionComponent, useMemo, useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
 import { useModal } from 'react-modal-hook';

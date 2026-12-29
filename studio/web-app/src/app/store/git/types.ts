@@ -10,30 +10,6 @@ export const DEFAULT_STATUS: GitStatus = {
   behind: null,
 };
 
-export const enum ActionTypes {
-  SET_NOTIFICATION = 'git/set-notification',
-  CLEAR_NOTIFICATION = 'git/clear-notification',
-  SET_STATUS = 'git/set-status',
-  REFRESH = 'git/refresh',
-  COMMIT = 'git/commit',
-  RESTORE = 'git/restore',
-  DIFF = 'git/diff',
-  DIFF_DATA_SET = 'git/diff-data-set',
-  DIFF_DATA_CLEAR = 'git/diff-data-clear',
-  DIFF_STAGE = 'git/diff-stage',
-}
-
-export namespace ActionPayloads {
-  export type SetNotification = string;
-  export type ClearNotification = void;
-  export type SetStatus = GitStatus;
-  export type GitCommit = { message: string };
-  export type GitRestore = { type: 'all' | 'feature' | 'file'; id?: string; };
-  export type GitDiffDataSet = GitDiff;
-  export type GitDiffDataClear = void;
-  export type GitDiffStage = { type: 'all' | 'feature' | 'file'; id?: string; stage: boolean };
-}
-
 export interface Feature {
   id: string;
   files: string[];

@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 import { ErrorBoundary, FallbackProps } from 'react-error-boundary'
 import { makeStyles } from 'tss-react/mui';
 

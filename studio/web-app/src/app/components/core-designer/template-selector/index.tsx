@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useCallback, useMemo } from 'react';
+import { FunctionComponent, useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
 import FormControl from '@mui/material/FormControl';
@@ -10,7 +10,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { useTabPanelId } from '../../lib/tab-panel';
 import { AppState } from '../../../store/types';
-import { activateView } from '../../../store/core-designer/actions';
+import { activateView } from '../../../store/core-designer/slice';
 import { getTemplateIds, getTemplatesMap, getActiveTemplateId } from '../../../store/core-designer/selectors';
 import { useManagementDialog } from './management-dialog';
 

@@ -1,4 +1,4 @@
-import React, { FunctionComponent, PropsWithChildren, Children } from 'react';
+import { FunctionComponent, PropsWithChildren, Children } from 'react';
 
 import { Konva, Rect, Group } from '../../drawing/konva';
 import { useCanvasTheme } from '../../drawing/theme';

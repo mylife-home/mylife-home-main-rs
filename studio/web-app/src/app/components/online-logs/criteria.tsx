@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useCallback, useState } from 'react';
+import { FunctionComponent, useCallback } from 'react';
 import { makeStyles } from 'tss-react/mui';
 
 import Checkbox from '@mui/material/Checkbox';

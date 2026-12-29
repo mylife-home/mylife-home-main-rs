@@ -1,12 +1,12 @@
-import React, { FunctionComponent, useMemo } from 'react';
+import { FunctionComponent, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import humanize from 'humanize-plus';
 
 import { useAction } from '../lib/use-actions';
 import { AppState } from '../../store/types';
 import { getUiProjectsIds, getUiProjectInfo } from '../../store/projects-list/selectors';
-import { createNewProject, duplicateProject, renameProject, deleteProject } from '../../store/projects-list/actions';
-import { newUiDesignerTab } from '../../store/tabs/actions';
+import { createNewProject, duplicateProject, renameProject, deleteProject } from '../../store/projects-list/slice';
+import { newUiDesignerTab } from '../../store/tabs/slice';
 import { ProjectList, ProjectItem } from './project-list';
 
 const UiProjectList: FunctionComponent<{ className?: string }> = ({ className }) => {

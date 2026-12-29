@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useCallback, useRef, useState, useMemo } from 'react';
+import { FunctionComponent, useCallback, useRef, useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';

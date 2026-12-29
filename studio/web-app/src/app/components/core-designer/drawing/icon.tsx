@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 import { Path } from './konva';
 import { useCanvasTheme } from './theme';
 

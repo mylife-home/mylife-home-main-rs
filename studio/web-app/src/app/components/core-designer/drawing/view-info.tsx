@@ -1,4 +1,4 @@
-import React, { FunctionComponent, PropsWithChildren, createContext, useState, useMemo, useContext, useCallback } from 'react';
+import { FunctionComponent, PropsWithChildren, createContext, useState, useMemo, useContext, useCallback } from 'react';
 import { LAYER_SIZE } from './defs';
 
 interface Viewport {

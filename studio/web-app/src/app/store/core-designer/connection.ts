@@ -1,7 +1,7 @@
 import { createProjectConnection } from '../common/project-connection';
-import { updateCoreDesignerTab } from '../tabs/actions';
+import { updateCoreDesignerTab } from '../tabs/slice';
 import { TabType } from '../tabs/types';
-import { setNotifier, clearAllNotifiers, removeOpenedProject, updateProject } from './actions';
+import { setNotifier, clearAllNotifiers, removeOpenedProject, updateProject } from './slice';
 import { hasOpenedProjects, getOpenedProject, getOpenedProjectsIdAndProjectIdList, getOpenedProjectIdByNotifierId } from './selectors';
 
 export default createProjectConnection({

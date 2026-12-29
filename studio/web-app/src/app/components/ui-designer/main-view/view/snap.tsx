@@ -1,4 +1,4 @@
-import React, { FunctionComponent, PropsWithChildren, createContext, useContext, useState, useMemo } from 'react';
+import { FunctionComponent, PropsWithChildren, createContext, useContext, useState, useMemo } from 'react';
 
 interface ContextProps {
   value: number;

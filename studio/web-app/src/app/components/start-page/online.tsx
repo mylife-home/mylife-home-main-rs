@@ -1,4 +1,4 @@
-import React, { FunctionComponent } from 'react';
+import { FunctionComponent } from 'react';
 
 import { Container, Section, ItemLink } from './layout';
 import { useAction } from '../lib/use-actions';
@@ -7,7 +7,7 @@ import {
   newOnlineHistoryTab,
   newOnlineInstancesViewTab,
   newOnlineLogsTab,
-} from '../../store/tabs/actions';
+} from '../../store/tabs/slice';
 
 const Online: FunctionComponent<{ className?: string }> = ({ className }) => {
   const newOnlineComponentsView = useAction(newOnlineComponentsViewTab);

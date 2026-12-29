@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useState } from 'react';
+import { FunctionComponent, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { keyframes } from 'tss-react';
 import { makeStyles } from 'tss-react/mui';
@@ -8,7 +8,7 @@ import CachedIcon from '@mui/icons-material/Cached';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 
-import { gitRefresh } from '../../../store/git/actions';
+import { gitRefresh } from '../../../store/git/slice';
 import { getGitBranch, getGitChangedFeatures, getGitCommitsCount } from '../../../store/git/selectors';
 import { useFireAsync } from '../../lib/use-error-handling';
 import { useAppDispatch } from '../../lib/use-app-dispatch';

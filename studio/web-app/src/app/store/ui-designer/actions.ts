@@ -1,4 +1,3 @@
-import { createAction } from '@reduxjs/toolkit';
 import type {
   UiProjectCall,
   ValidateUiProjectCallResult,
@@ -9,18 +8,13 @@ import { extractIds } from '../common/ids';
 import { createProjectCallFactory } from '../common/project-call';
 import { extractNullableId, extractControlIds, adaptControlLinks, extractTemplateInstanceIds } from './ids';
 import { getOpenedProject } from './selectors';
-import { ActionTypes, ActionPayloads } from './types';
-
-export const setNotifier = createAction<ActionPayloads.SetNotifier>(ActionTypes.SET_NOTIFIER);
-export const clearAllNotifiers = createAction(ActionTypes.CLEAR_ALL_NOTIFIERS);
-export const removeOpenedProject = createAction<ActionPayloads.RemoveOpenedProject>(ActionTypes.REMOVE_OPENED_PROJECT);
-export const updateProject = createAction<ActionPayloads.UpdateProject>(ActionTypes.UPDATE_PROJECT);
-export const select = createAction<ActionPayloads.Select>(ActionTypes.SELECT);
+import { windowPropertiesSet, templatePropertiesSet, controlPropertiesSet, templateInstanceMoved } from './slice';
+import { UiResource, UiStyle, UiViewType, MemberType, DefaultWindow } from './types';
 
 const createProjectCall = createProjectCallFactory(getOpenedProject);
 
-export const validateProject = createProjectCall(ActionTypes.VALIDATE_PROJECT, {
-  mapper({ tabId }: ActionPayloads.ValidateProject) {
+export const validateProject = createProjectCall('ui-designer/validateProject', {
+  mapper({ tabId }: { tabId: string; }) {
     const callData: UiProjectCall = { operation: 'validate' };
     return { tabId, callData };
   },
@@ -29,8 +23,8 @@ export const validateProject = createProjectCall(ActionTypes.VALIDATE_PROJECT, {
   }
 });
 
-export const refreshComponentsFromOnline = createProjectCall(ActionTypes.REFRESH_COMPONENTS_FROM_ONLINE, {
-  mapper({ tabId }: ActionPayloads.RefreshComponentsFromOnline) {
+export const refreshComponentsFromOnline = createProjectCall('ui-designer/refreshComponentsFromOnline', {
+  mapper({ tabId }: { tabId: string; }) {
     const callData: UiProjectCall = { operation: 'refresh-components-from-online' };
     return { tabId, callData };
   },
@@ -39,8 +33,8 @@ export const refreshComponentsFromOnline = createProjectCall(ActionTypes.REFRESH
   }
 });
 
-export const refreshComponentsFromProject = createProjectCall(ActionTypes.REFRESH_COMPONENTS_FROM_PROJECT, {
-  mapper({ tabId, projectId }: ActionPayloads.RefreshComponentsFromProject) {
+export const refreshComponentsFromProject = createProjectCall('ui-designer/refreshComponentsFromProject', {
+  mapper({ tabId, projectId }: { tabId: string; projectId: string; }) {
     const callData: UiProjectCall = { operation: 'refresh-components-from-project', projectId };
     return { tabId, callData };
   },
@@ -49,15 +43,15 @@ export const refreshComponentsFromProject = createProjectCall(ActionTypes.REFRES
   }
 });
 
-export const applyRefreshComponents = createProjectCall(ActionTypes.APPLY_REFRESH_COMPONENTS, {
-  mapper({ tabId, serverData }: ActionPayloads.ApplyRefreshComponents) {
+export const applyRefreshComponents = createProjectCall('ui-designer/applyRefreshComponents', {
+  mapper({ tabId, serverData }: { tabId: string; serverData: unknown; }) {
     const callData: UiProjectCall = { operation: 'apply-refresh-components', serverData };
     return { tabId, callData };
   }
 });
 
-export const deployProject = createProjectCall(ActionTypes.DEPLOY_PROJECT, {
-  mapper({ tabId }: ActionPayloads.DeployProject) {
+export const deployProject = createProjectCall('ui-designer/deployProject', {
+  mapper({ tabId }: { tabId: string; }) {
     const callData: UiProjectCall = { operation: 'deploy' };
     return { tabId, callData };
   },
@@ -66,8 +60,8 @@ export const deployProject = createProjectCall(ActionTypes.DEPLOY_PROJECT, {
   }
 });
 
-export const setDefaultWindow = createProjectCall(ActionTypes.SET_DEFAULT_WINDOW, {
-  mapper({ tabId, defaultWindow }: ActionPayloads.SetDefaultWindow) {
+export const setDefaultWindow = createProjectCall('ui-designer/setDefaultWindow', {
+  mapper({ tabId, defaultWindow }: { tabId: string; defaultWindow: DefaultWindow; }) {
     const desktop = extractNullableId(defaultWindow.desktop, tabId);
     const mobile = extractNullableId(defaultWindow.mobile, tabId);
     const callData: UiProjectCall = { operation: 'set-default-window', defaultWindow: { desktop, mobile } };
@@ -75,78 +69,78 @@ export const setDefaultWindow = createProjectCall(ActionTypes.SET_DEFAULT_WINDOW
   },
 });
 
-export const setResource = createProjectCall(ActionTypes.SET_RESOURCE, {
-  mapper({ tabId, resource }: ActionPayloads.SetResource) {
+export const setResource = createProjectCall('ui-designer/setResource', {
+  mapper({ tabId, resource }: { tabId: string; resource: UiResource; }) {
     const { id, resourceId, ...resourceData } = resource;
     const callData: UiProjectCall = { operation: 'set-resource', id: resourceId, resource: resourceData };
     return { tabId, callData };
   },
 });
 
-export const clearResource = createProjectCall(ActionTypes.CLEAR_RESOURCE, {
-  mapper({ resourceId }: ActionPayloads.ClearResource) {
+export const clearResource = createProjectCall('ui-designer/clearResource', {
+  mapper({ resourceId }: { resourceId: string; }) {
     const { tabId, id } = extractIds(resourceId);
     const callData: UiProjectCall = { operation: 'clear-resource', id };
     return { tabId, callData };
   },
 });
 
-export const renameResource = createProjectCall(ActionTypes.RENAME_RESOURCE, {
-  mapper({ resourceId, newId }: ActionPayloads.RenameResource) {
+export const renameResource = createProjectCall('ui-designer/renameResource', {
+  mapper({ resourceId, newId }: { resourceId: string; newId: string; }) {
     const { tabId, id } = extractIds(resourceId);
     const callData: UiProjectCall = { operation: 'rename-resource', id, newId };
     return { tabId, callData };
   },
 });
 
-export const setStyle = createProjectCall(ActionTypes.SET_STYLE, {
-  mapper({ tabId, style }: ActionPayloads.SetStyle) {
+export const setStyle = createProjectCall('ui-designer/setStyle', {
+  mapper({ tabId, style }: { tabId: string; style: UiStyle; }) {
     const { id, styleId, ...styleData } = style;
     const callData: UiProjectCall = { operation: 'set-style', id: styleId, style: styleData };
     return { tabId, callData };
   },
 });
 
-export const clearStyle = createProjectCall(ActionTypes.CLEAR_STYLE, {
-  mapper({ styleId }: ActionPayloads.ClearStyle) {
+export const clearStyle = createProjectCall('ui-designer/clearStyle', {
+  mapper({ styleId }: { styleId: string; }) {
     const { tabId, id } = extractIds(styleId);
     const callData: UiProjectCall = { operation: 'clear-style', id };
     return { tabId, callData };
   },
 });
 
-export const renameStyle = createProjectCall(ActionTypes.RENAME_STYLE, {
-  mapper({ styleId, newId }: ActionPayloads.RenameStyle) {
+export const renameStyle = createProjectCall('ui-designer/renameStyle', {
+  mapper({ styleId, newId }: { styleId: string; newId: string; }) {
     const { tabId, id } = extractIds(styleId);
     const callData: UiProjectCall = { operation: 'rename-style', id, newId };
     return { tabId, callData };
   },
 });
 
-export const newWindow = createProjectCall(ActionTypes.NEW_WINDOW, {
-  mapper({ tabId, newId }: ActionPayloads.NewWindow) {
+export const newWindow = createProjectCall('ui-designer/newWindow', {
+  mapper({ tabId, newId }: { tabId: string; newId: string; }) {
     const callData: UiProjectCall = { operation: 'new-window', id: newId };
     return { tabId, callData };
   },
 });
 
-export const clearWindow = createProjectCall(ActionTypes.CLEAR_WINDOW, {
-  mapper({ windowId }: ActionPayloads.ClearWindow) {
+export const clearWindow = createProjectCall('ui-designer/clearWindow', {
+  mapper({ windowId }: { windowId: string; }) {
     const { tabId, id } = extractIds(windowId);
     const callData: UiProjectCall = { operation: 'clear-window', id };
     return { tabId, callData };
   },
 });
 
-export const renameWindow = createProjectCall(ActionTypes.RENAME_WINDOW, {
-  mapper({ windowId, newId }: ActionPayloads.RenameWindow) {
+export const renameWindow = createProjectCall('ui-designer/renameWindow', {
+  mapper({ windowId, newId }: { windowId: string; newId: string; }) {
     const { tabId, id } = extractIds(windowId);
     const callData: UiProjectCall = { operation: 'rename-window', id, newId };
     return { tabId, callData };
   },
 });
 
-export const cloneWindow = createProjectCall(ActionTypes.CLONE_WINDOW, {
+export const cloneWindow = createProjectCall('ui-designer/cloneWindow', {
   mapper({ windowId, newId }: { windowId: string; newId: string }) {
     const { tabId, id } = extractIds(windowId);
     const callData: UiProjectCall = { operation: 'clone-window', id, newId };
@@ -154,9 +148,8 @@ export const cloneWindow = createProjectCall(ActionTypes.CLONE_WINDOW, {
   },
 });
 
-export const setWindowProperties = createProjectCall(ActionTypes.SET_WINDOW_PROPERTIES, {
-  optimistic: true,
-  mapper({ windowId, properties }: ActionPayloads.SetWindowProperties) {
+export const setWindowProperties = createProjectCall(windowPropertiesSet, {
+  mapper({ windowId, properties }) {
     const { tabId, id } = extractIds(windowId);
 
     const fixedProps = { ... properties };
@@ -172,40 +165,40 @@ export const setWindowProperties = createProjectCall(ActionTypes.SET_WINDOW_PROP
     return { tabId, callData };
   },
   debounce: {
-    keyBuilder({ windowId }: ActionPayloads.SetWindowProperties) {
+    keyBuilder({ windowId }) {
       return windowId;
     },
-    valueMerger(prevValue: ActionPayloads.SetWindowProperties, newValue: ActionPayloads.SetWindowProperties): ActionPayloads.SetWindowProperties {
+    valueMerger(prevValue, newValue) {
       const properties = { ...prevValue.properties, ...newValue.properties };
       return { ...newValue, properties };
     }
   },
 });
 
-export const newTemplate = createProjectCall(ActionTypes.NEW_TEMPLATE, {
-  mapper({ tabId, newId }: ActionPayloads.NewTemplate) {
+export const newTemplate = createProjectCall('ui-designer/newTemplate', {
+  mapper({ tabId, newId }: { tabId: string; newId: string; }) {
     const callData: UiProjectCall = { operation: 'new-template', id: newId };
     return { tabId, callData };
   },
 });
 
-export const clearTemplate = createProjectCall(ActionTypes.CLEAR_TEMPLATE, {
-  mapper({ templateId }: ActionPayloads.ClearTemplate) {
+export const clearTemplate = createProjectCall('ui-designer/clearTemplate', {
+  mapper({ templateId }: { templateId: string; }) {
     const { tabId, id } = extractIds(templateId);
     const callData: UiProjectCall = { operation: 'clear-template', id };
     return { tabId, callData };
   },
 });
 
-export const renameTemplate = createProjectCall(ActionTypes.RENAME_TEMPLATE, {
-  mapper({ templateId, newId }: ActionPayloads.RenameTemplate) {
+export const renameTemplate = createProjectCall('ui-designer/renameTemplate', {
+  mapper({ templateId, newId }: { templateId: string; newId: string; }) {
     const { tabId, id } = extractIds(templateId);
     const callData: UiProjectCall = { operation: 'rename-template', id, newId };
     return { tabId, callData };
   },
 });
 
-export const cloneTemplate = createProjectCall(ActionTypes.CLONE_TEMPLATE, {
+export const cloneTemplate = createProjectCall('ui-designer/cloneTemplate', {
   mapper({ templateId, newId }: { templateId: string; newId: string }) {
     const { tabId, id } = extractIds(templateId);
     const callData: UiProjectCall = { operation: 'clone-template', id, newId };
@@ -213,74 +206,73 @@ export const cloneTemplate = createProjectCall(ActionTypes.CLONE_TEMPLATE, {
   },
 });
 
-export const setTemplateProperties = createProjectCall(ActionTypes.SET_TEMPLATE_PROPERTIES, {
-  optimistic: true,
-  mapper({ templateId, properties }: ActionPayloads.SetTemplateProperties) {
+export const setTemplateProperties = createProjectCall(templatePropertiesSet, {
+  mapper({ templateId, properties }) {
     const { tabId, id } = extractIds(templateId);
     const callData: UiProjectCall = { operation: 'set-template-properties', id, properties };
     return { tabId, callData };
   },
   debounce: {
-    keyBuilder({ templateId }: ActionPayloads.SetTemplateProperties) {
+    keyBuilder({ templateId }) {
       return templateId;
     },
-    valueMerger(prevValue: ActionPayloads.SetTemplateProperties, newValue: ActionPayloads.SetTemplateProperties): ActionPayloads.SetTemplateProperties {
+    valueMerger(prevValue, newValue) {
       const properties = { ...prevValue.properties, ...newValue.properties };
       return { ...newValue, properties };
     }
   },
 });
 
-export const setTemplateExport = createProjectCall(ActionTypes.SET_TEMPLATE_EXPORT, {
-  mapper({ templateId, exportId, memberType, valueType }: ActionPayloads.SetTemplateExport) {
+export const setTemplateExport = createProjectCall('ui-designer/setTemplateExport', {
+  mapper({ templateId, exportId, memberType, valueType }: { templateId: string; exportId: string; memberType: MemberType; valueType: string; }) {
     const { tabId, id } = extractIds(templateId);
     const callData: UiProjectCall = { operation: 'set-template-export', id, exportId, memberType, valueType };
     return { tabId, callData };
   },
 });
 
-export const clearTemplateExport = createProjectCall(ActionTypes.CLEAR_TEMPLATE_EXPORT, {
-  mapper({ templateId, exportId }: ActionPayloads.ClearTemplateExport) {
+export const clearTemplateExport = createProjectCall('ui-designer/clearTemplateExport', {
+  mapper({ templateId, exportId }: { templateId: string; exportId: string; }) {
     const { tabId, id } = extractIds(templateId);
     const callData: UiProjectCall = { operation: 'clear-template-export', id, exportId };
     return { tabId, callData };
   },
 });
 
-export const setTemplateBulkPatterns = createProjectCall(ActionTypes.SET_TEMPLATE_BULK_PATTERNS, {
-  mapper({ templateId, patterns }: ActionPayloads.SetTemplateBulkPatterns) {
+export const setTemplateBulkPatterns = createProjectCall('ui-designer/setTemplateBulkPatterns', {
+  mapper({ templateId, patterns }: { templateId: string; patterns: { [exportId: string]: string }; }) {
     const { tabId, id } = extractIds(templateId);
     const callData: UiProjectCall = { operation: 'set-template-bulk-patterns', id, patterns };
     return { tabId, callData };
   },
 });
 
-export const newControl = createProjectCall(ActionTypes.NEW_CONTROL, {
-  mapper({ viewType, viewId, newId, x, y, type }: ActionPayloads.NewControl) {
+export const newControl = createProjectCall('ui-designer/newControl', {
+  mapper({ viewType, viewId, newId, x, y, type }: { viewType: UiViewType; viewId: string; newId: string; x: number; y: number; type: 'display' | 'text' }) {
     const { tabId, id } = extractIds(viewId);
     const callData: UiProjectCall = { operation: 'new-control', viewType, viewId: id, id: newId, x, y, type };
     return { tabId, callData };
   },
 });
 
-export const clearControl = createProjectCall(ActionTypes.CLEAR_CONTROL, {
-  mapper({ controlId }: ActionPayloads.ClearControl) {
+export const clearControl = createProjectCall('ui-designer/clearControl', {
+  mapper({ controlId }: { controlId: string; }) {
     const { tabId, viewType, viewId, id } = extractControlIds(controlId);
     const callData: UiProjectCall = { operation: 'clear-control', viewType, viewId, id };
     return { tabId, callData };
   },
 });
 
-export const renameControl = createProjectCall(ActionTypes.RENAME_CONTROL, {
-  mapper({ controlId, newId }: ActionPayloads.RenameControl) {
+export const renameControl = createProjectCall('ui-designer/renameControl', {
+  mapper({ controlId, newId }: { controlId: string; newId: string; }) {
     const { tabId, viewType, viewId, id } = extractControlIds(controlId);
     const callData: UiProjectCall = { operation: 'rename-control', viewType, viewId, id, newId };
     return { tabId, callData };
   },
 });
 
-export const cloneControl = createProjectCall(ActionTypes.CLONE_CONTROL, {
-  mapper({ controlId, newId, targetViewType, targetViewId: fullTargetViewId }: ActionPayloads.CloneControl) {
+export const cloneControl = createProjectCall('ui-designer/cloneControl', {
+  mapper({ controlId, newId, targetViewType, targetViewId: fullTargetViewId }: { controlId: string; newId: string; targetViewType: UiViewType; targetViewId: string; }) {
     const { tabId, viewType, viewId, id } = extractControlIds(controlId);
     const targetViewId = extractNullableId(fullTargetViewId, tabId);
     const callData: UiProjectCall = { operation: 'clone-control', viewType, viewId, id, newId, targetViewType, targetViewId };
@@ -288,9 +280,8 @@ export const cloneControl = createProjectCall(ActionTypes.CLONE_CONTROL, {
   },
 });
 
-export const setControlProperties = createProjectCall(ActionTypes.SET_CONTROL_PROPERTIES, {
-  optimistic: true,
-  mapper({ controlId, properties }: ActionPayloads.SetControlProperties) {
+export const setControlProperties = createProjectCall(controlPropertiesSet, {
+  mapper({ controlId, properties }) {
     const { tabId, viewType, viewId, id } = extractControlIds(controlId);
 
     const fixedProps = adaptControlLinks(properties, tabId);
@@ -303,18 +294,18 @@ export const setControlProperties = createProjectCall(ActionTypes.SET_CONTROL_PR
     return { tabId, callData };
   },
   debounce: {
-    keyBuilder({ controlId }: ActionPayloads.SetControlProperties) {
+    keyBuilder({ controlId }) {
       return controlId;
     },
-    valueMerger(prevValue: ActionPayloads.SetControlProperties, newValue: ActionPayloads.SetControlProperties): ActionPayloads.SetControlProperties {
+    valueMerger(prevValue, newValue) {
       const properties = { ...prevValue.properties, ...newValue.properties };
       return { ...newValue, properties };
     }
   },
 });
 
-export const newTemplateInstance = createProjectCall(ActionTypes.NEW_TEMPLATE_INSTANCE, {
-  mapper({ viewType, viewId, newId, templateId: fullTemplateId, x, y }: ActionPayloads.NewTemplateInstance) {
+export const newTemplateInstance = createProjectCall('ui-designer/newTemplateInstance', {
+  mapper({ viewType, viewId, newId, templateId: fullTemplateId, x, y }: { viewType: UiViewType; viewId: string; newId: string; templateId: string; x: number; y: number; }) {
     const { tabId, id } = extractIds(viewId);
     const templateId = extractNullableId(fullTemplateId, tabId);
     const callData: UiProjectCall = { operation: 'new-template-instance', viewType, viewId: id, id: newId, templateId, x, y };
@@ -322,49 +313,48 @@ export const newTemplateInstance = createProjectCall(ActionTypes.NEW_TEMPLATE_IN
   },
 });
 
-export const clearTemplateInstance = createProjectCall(ActionTypes.CLEAR_TEMPLATE_INSTANCE, {
-  mapper({ templateInstanceId }: ActionPayloads.ClearTemplateInstance) {
+export const clearTemplateInstance = createProjectCall('ui-designer/clearTemplateInstance', {
+  mapper({ templateInstanceId }: { templateInstanceId: string; }) {
     const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
     const callData: UiProjectCall = { operation: 'clear-template-instance', viewType, viewId, id };
     return { tabId, callData };
   },
 });
 
-export const renameTemplateInstance = createProjectCall(ActionTypes.RENAME_TEMPLATE_INSTANCE, {
-  mapper({ templateInstanceId, newId }: ActionPayloads.RenameTemplateInstance) {
+export const renameTemplateInstance = createProjectCall('ui-designer/renameTemplateInstance', {
+  mapper({ templateInstanceId, newId }: { templateInstanceId: string; newId: string; }) {
     const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
     const callData: UiProjectCall = { operation: 'rename-template-instance', viewType, viewId, id, newId };
     return { tabId, callData };
   },
 });
 
-export const cloneTemplateInstance = createProjectCall(ActionTypes.CLONE_TEMPLATE_INSTANCE, {
-  mapper({ templateInstanceId, newId }: ActionPayloads.CloneTemplateInstance) {
+export const cloneTemplateInstance = createProjectCall('ui-designer/cloneTemplateInstance', {
+  mapper({ templateInstanceId, newId }: { templateInstanceId: string; newId: string; }) {
     const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
     const callData: UiProjectCall = { operation: 'clone-template-instance', viewType, viewId, id, newId };
     return { tabId, callData };
   },
 });
 
-export const moveTemplateInstance = createProjectCall(ActionTypes.MOVE_TEMPLATE_INSTANCE, {
-  optimistic: true,
-  mapper({ templateInstanceId, x, y }: ActionPayloads.MoveTemplateInstance) {
+export const moveTemplateInstance = createProjectCall(templateInstanceMoved, {
+  mapper({ templateInstanceId, x, y }) {
     const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
     const callData: UiProjectCall = { operation: 'move-template-instance', viewType, viewId, id, x, y };
     return { tabId, callData };
   },
   debounce: {
-    keyBuilder({ templateInstanceId }: ActionPayloads.MoveTemplateInstance) {
+    keyBuilder({ templateInstanceId }) {
       return templateInstanceId;
     },
-    valueMerger(prevValue: ActionPayloads.MoveTemplateInstance, newValue: ActionPayloads.MoveTemplateInstance): ActionPayloads.MoveTemplateInstance {
+    valueMerger(prevValue, newValue) {
       return { ...prevValue, ...newValue };
     }
   },
 });
 
-export const setTemplateInstanceTemplate = createProjectCall(ActionTypes.SET_TEMPLATE_INSTANCE_TEMPLATE, {
-  mapper({ templateInstanceId, templateId: fullTemplateId }: ActionPayloads.SetTemplateInstanceTemplate) {
+export const setTemplateInstanceTemplate = createProjectCall('ui-designer/setTemplateInstanceTemplate', {
+  mapper({ templateInstanceId, templateId: fullTemplateId }: { templateInstanceId: string; templateId: string; }) {
     const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
     const templateId = extractNullableId(fullTemplateId, tabId);
 
@@ -373,8 +363,8 @@ export const setTemplateInstanceTemplate = createProjectCall(ActionTypes.SET_TEM
   }
 });
 
-export const setTemplateInstanceBindings = createProjectCall(ActionTypes.SET_TEMPLATE_INSTANCE_BINDINGS, {
-  mapper({ templateInstanceId, bindings }: ActionPayloads.SetTemplateInstanceBindings) {
+export const setTemplateInstanceBindings = createProjectCall('ui-designer/setTemplateInstanceBindings', {
+  mapper({ templateInstanceId, bindings }: { templateInstanceId: string; bindings: { [exportId: string]: { componentId: string; memberName: string; } }; }) {
     const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
 
     const newBindings: typeof bindings = {};

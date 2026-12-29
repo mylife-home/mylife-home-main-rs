@@ -1,4 +1,4 @@
-import React, { FunctionComponent, ReactNode, useState } from 'react';
+import { FunctionComponent, ReactNode, useState } from 'react';
 import { darken } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
 import { SplitPane as BaseSplitPane, Pane, Size } from 'react-split-pane';

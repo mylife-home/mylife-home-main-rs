@@ -8,7 +8,7 @@ import { useCursorPositionConverter } from './drawing/viewport-manips';
 import { useCanvasTheme } from './drawing/theme';
 import { Point } from './drawing/types';
 import { AppState } from '../../store/types';
-import { getPlugin, makeGetComponentDefinitionProperties } from '../../store/core-designer/selectors';
+import { makeGetComponentDefinitionProperties } from '../../store/core-designer/selectors';
 import { Component, ComponentDefinition, Position } from '../../store/core-designer/types';
 import { computeComponentRect, lockSelectionPosition, posToGrid } from './drawing/shapes';
 

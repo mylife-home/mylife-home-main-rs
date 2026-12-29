@@ -17,7 +17,7 @@ import ExpandMore from '@mui/icons-material/ExpandMore';
 import { useAction } from '../lib/use-actions';
 import { DialogText } from './common';
 import { getError } from '../../store/status/selectors';
-import { clearError } from '../../store/status/actions';
+import { clearError } from '../../store/status/slice';
 
 const useStyles = makeStyles()((theme) => ({
   title: {

@@ -1,5 +1,5 @@
 import type { ComponentSetHistoryRecord, HistoryRecord, StateHistoryRecord } from '../../api/online';
-import { setNotification, clearNotification, addHistoryItems } from './actions';
+import { setNotification, clearNotification, addHistoryItems } from './slice';
 import { hasOnlineHistoryTab, getNotifierId } from './selectors';
 import { HistoryItem, StateHistoryItem, ComponentHistoryItem } from './types';
 import { createNotifier } from '../common/notifier';

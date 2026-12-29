@@ -1,8 +1,8 @@
 import { UnknownAction, isAnyOf } from '@reduxjs/toolkit';
 import type { Notification } from '../../api/protocol';
 import { AppState, AppStore } from '../types';
-import { closeTab, newTab } from '../tabs/actions';
-import { online, setError } from '../status/actions';
+import { closeTab, newTab } from '../tabs/slice';
+import { online, setError } from '../status/slice';
 import { isOnline } from '../status/selectors';
 import { Batcher } from './batcher';
 import { createCoalescedTask } from './coalesced-task';

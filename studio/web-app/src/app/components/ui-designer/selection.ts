@@ -6,7 +6,7 @@ import { useTabPanelId } from '../lib/tab-panel';
 import { AppState } from '../../store/types';
 import { Selection } from '../../store/ui-designer/types';
 import { getSelection } from '../../store/ui-designer/selectors';
-import { select } from '../../store/ui-designer/actions';
+import { select } from '../../store/ui-designer/slice';
 
 export function useSelection() {
   const tabId = useTabPanelId();
