@@ -43,7 +43,7 @@ const UiPojectItem: FunctionComponent<{ id: string }> = ({ id }) => {
     `${info.windowsCount} fenêtres`,
     `${info.resourcesCount} ressources (${humanize.fileSize(info.resourcesSize)})`,
     `${info.stylesCount} styles`,
-    `${info.componentsCount} componsants importés`,
+    `${info.componentsCount} composants importés`,
   ], [info]);
 
   return <ProjectItem id={id} info={formattedInfo} />;
