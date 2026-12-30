@@ -6,7 +6,7 @@ import Tooltip from '@mui/material/Tooltip';
 import { humanizeDuration } from '../lib/durations';
 import VirtualizedTable, { ColumnDefinition } from '../lib/virtualized-table';
 import { AppState } from '../../store/types';
-import { ComponentHistoryItem, InstanceHistoryItem, StateHistoryItem } from '../../store/online-history/types';
+import { ComponentHistoryItem, HistoryItem, InstanceHistoryItem, StateHistoryItem } from '../../store/online-history/types';
 import { getItem } from '../../store/online-history/selectors';
 import { TypeIcon, TypeLabel } from './types';
 
@@ -101,7 +101,7 @@ const PreviousValue: FunctionComponent<{ id: string; }> = ({ id }) => {
 const ValueDuration: FunctionComponent<{ id: string; }> = ({ id }) => {
   const { item, previousItem } = useStateItemAndPrev(id);
 
-  if (!previousItem) {
+  if (!item || !previousItem) {
     return null;
   }
 
@@ -134,14 +134,16 @@ const columns: ColumnDefinition[] = [
   { dataKey: 'valueDuration', headerRenderer: 'Durée', cellDataGetter, cellRenderer: renderers.valueDuration },
 ];
 
-function useItem(id: string) {
-  return useSelector((appState: AppState) => getItem(appState, id));
+function useItem(id: string): HistoryItem;
+function useItem(id: string | null): HistoryItem | null;
+function useItem(id: string | null) {
+  return useSelector((appState: AppState) => id ? getItem(appState, id) : null);
 }
 
 function useStateItemAndPrev(id: string) {
   const rawItem = useItem(id);
   const item = rawItem.type === 'state-set' ? rawItem as StateHistoryItem : null;
   const prevItemId = item && item.previousItemId || null;
-  const previousItem = useItem(prevItemId) as StateHistoryItem; // cannot call this in a if
+  const previousItem = useItem(prevItemId) as StateHistoryItem | null; // cannot call this in a if
   return { item, previousItem };
 }

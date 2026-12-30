@@ -19,22 +19,22 @@ import { ConfirmResult } from '../../dialogs/confirm';
 import { coreValidation } from '../../../store/core-designer/types';
 
 export function useShowValidationDialog({ isConfirm = false }: { isConfirm?: boolean } = {}) {
-  const [validation, setValidation] = useState<coreValidation.Item[]>();
-  const [onResult, setOnResult] = useState<(value: ConfirmResult) => void>();
+  const [validation, setValidation] = useState<coreValidation.Item[]>([]);
+  const [onResult, setOnResult] = useState<(value: ConfirmResult) => void>(); // set before the dialog is shown
 
-  const canValidate = useMemo(() => validation && !validation.find(item => item.severity === 'error'), [validation]);
+  const canValidate = useMemo(() => !validation.find(item => item.severity === 'error'), [validation]);
   const hasChoice = isConfirm && canValidate;
 
   const [showModal, hideModal] = useModal(
     ({ in: open, onExited }: TransitionProps) => {
       const cancel = () => {
         hideModal();
-        onResult({ status: 'cancel' });
+        onResult!({ status: 'cancel' });
       };
 
       const validate = () => {
         hideModal();
-        onResult({ status: 'ok' });
+        onResult!({ status: 'ok' });
       };
 
       const handleKeyDown = (e: React.KeyboardEvent) => {

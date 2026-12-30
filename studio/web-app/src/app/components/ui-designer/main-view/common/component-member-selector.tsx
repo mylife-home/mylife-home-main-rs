@@ -13,12 +13,12 @@ import { useTabSelector } from '../../../lib/use-tab-selector';
 import { useViewState } from '../view/view-state';
 
 export interface ComponentAndMember {
-  component: string; // maybe null in case of template export
-  member: string;
+  component: string | null; // null for a template export, or if unset
+  member: string | null; // null if unset
 }
 
 export interface Option extends ComponentAndMember {
-  type: string;
+  type?: string; // not known on the current value
 }
 
 export interface ComponentMemberSelectorProps {
@@ -26,7 +26,7 @@ export interface ComponentMemberSelectorProps {
   memberType: MemberType;
   filter?: (name: string, member: Member) => boolean;
   value: ComponentAndMember;
-  onChange: (value: ComponentAndMember, memberType: string) => void;
+  onChange: (value: ComponentAndMember, memberType: string | undefined) => void;
 }
 
 const ComponentMemberSelector: FunctionComponent<ComponentMemberSelectorProps> = ({ nullable = false, memberType, filter = defaultFilter, value, onChange }) => {
@@ -51,7 +51,7 @@ const ComponentMemberSelector: FunctionComponent<ComponentMemberSelectorProps> =
       isOptionEqualToValue={isOptionEqualToValue}
       renderInput={(params) => <TextField {...params} variant="outlined" />}
       value={trimInput(value)}
-      onChange={(event: any, newValue: Option) => {
+      onChange={(event: any, newValue: Option | null) => {
         onChange(formatOutput(newValue), newValue?.type);
       }}
     />
@@ -61,8 +61,8 @@ const ComponentMemberSelector: FunctionComponent<ComponentMemberSelectorProps> =
 export default ComponentMemberSelector;
 
 const OptionRenderer: FunctionComponent<{ option: Option }> = ({ option }) => {
-  const component = useSelector((state: AppState) => getComponent(state, option.component));
-  const text = option.component ? `${component.componentId}.${option.member}` : option.member;
+  const component = useSelector((state: AppState) => option.component ? getComponent(state, option.component) : undefined);
+  const text = component ? `${component.componentId}.${option.member}` : option.member;
 
   return (
     <>
@@ -125,10 +125,10 @@ function isOptionEqualToValue(option: Option, value: ComponentAndMember) {
 
 // Because of its storage in the model, values are always provided/expected, but can contain null values if unset.
 
-function trimInput(value: ComponentAndMember) {
-  return value?.member ? value : null;
+function trimInput(value: ComponentAndMember): Option | null {
+  return value.member ? value : null;
 }
 
-function formatOutput(value: ComponentAndMember) {
+function formatOutput(value: Option | null): ComponentAndMember {
   return value || { component: null, member: null };
 }

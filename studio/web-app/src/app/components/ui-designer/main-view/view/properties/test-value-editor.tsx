@@ -8,13 +8,16 @@ import MenuItem from '@mui/material/MenuItem';
 import { parseType, Range, Enum } from '../../../../lib/member-types';
 
 export interface TestValueEditorProps {
-  valueType: string;
+  valueType: string | undefined; // no editor if unknown
   value: any;
   onChange: (newValue: any) => void;
 }
 
 const TestValueEditor: FunctionComponent<TestValueEditorProps> = ({ valueType, value, onChange }) => {
   const type = useType(valueType);
+  if (!type) {
+    return null;
+  }
 
   switch (type.typeId) {
     case 'range': {
@@ -88,7 +91,7 @@ const TestValueEditor: FunctionComponent<TestValueEditorProps> = ({ valueType, v
 
 export default TestValueEditor;
 
-function useType(value: string) {
+function useType(value: string | undefined) {
   return useMemo(() => (value ? parseType(value) : null), [value]);
 }
 

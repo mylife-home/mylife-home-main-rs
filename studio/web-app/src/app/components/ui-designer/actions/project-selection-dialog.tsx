@@ -13,7 +13,7 @@ import { getCoreProjectsIds, getCoreProjectInfo } from '../../../store/projects-
 import { PluginUsage } from '../../../store/projects-list/types';
 
 export function useProjectSelectionDialog() {
-  const [onResult, setOnResult] = useState<(projectId: string) => void>();
+  const [onResult, setOnResult] = useState<(projectId: string | null) => void>(); // set before the dialog is shown
 
   const [showModal, hideModal] = useModal(
     ({ in: open, onExited }: TransitionProps) => {
@@ -21,12 +21,12 @@ export function useProjectSelectionDialog() {
 
       const close = () => {
         hideModal();
-        onResult(null);
+        onResult!(null);
       };
 
       const createSelect = (projectId: string) => () => {
         hideModal();
-        onResult(projectId);
+        onResult!(projectId);
       };
 
       const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -58,7 +58,7 @@ export function useProjectSelectionDialog() {
 
   return useCallback(
     () =>
-      new Promise<string>((resolve) => {
+      new Promise<string | null>((resolve) => {
         setOnResult(() => resolve); // else useState think resolve is a state updater
 
         showModal();

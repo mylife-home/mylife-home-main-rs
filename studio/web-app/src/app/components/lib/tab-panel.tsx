@@ -149,7 +149,7 @@ export interface TabPanelItem {
 export interface TabPanelProps {
   className?: string;
   items: TabPanelItem[];
-  selectedId: string,
+  selectedId: string | null;
   onClose: (id: string) => void;
   onMove: (id: string, position: number) => void;
   onSelect: (id: string) => void;
@@ -167,7 +167,7 @@ const Panel = styled('div')({
   position: 'relative',
 });
 
-export const TabIdContext = createContext<string>(null);
+export const TabIdContext = createContext<string>(null!); // always read inside a tab
 
 export function useTabPanelId() {
   return useContext(TabIdContext);
@@ -176,7 +176,7 @@ export function useTabPanelId() {
 const TabPanel: FunctionComponent<TabPanelProps> = ({ className, items, selectedId, onClose, onMove, onSelect, panelComponent }) => {
   const PanelComponent = panelComponent;
 
-  const handleTabChange = (event: React.ChangeEvent, newId: string) => onSelect(newId);
+  const handleTabChange = (_event: unknown, newId: string) => onSelect(newId);
 
   return (
     <Root className={className}>

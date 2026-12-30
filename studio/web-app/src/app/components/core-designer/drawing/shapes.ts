@@ -41,8 +41,9 @@ export function computeBindingAnchors(theme: CanvasTheme, binding: Binding, sour
   const targetAnchors = makeAnchors(targetComponent, targetPropIndex, theme);
 
   let minDistance = Infinity;
-  let sourceAnchor: Point;
-  let targetAnchor: Point;
+  // both set below, as a component always has anchors
+  let sourceAnchor!: Point;
+  let targetAnchor!: Point;
 
   for (const source of sourceAnchors) {
     for (const target of targetAnchors) {
@@ -63,7 +64,7 @@ export function computeBindingDndAnchor(theme: CanvasTheme, component: Component
   const sourceAnchors = makeAnchors(component, propIndex, theme);
 
   let minDistance = Infinity;
-  let anchor: Point;
+  let anchor!: Point; // set below, as a component always has anchors
 
   for (const source of sourceAnchors) {
     const distance = computeDistance(source, mousePosition);

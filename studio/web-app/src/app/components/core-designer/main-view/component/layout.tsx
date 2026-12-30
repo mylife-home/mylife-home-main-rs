@@ -43,9 +43,9 @@ export const Property: FunctionComponent<PropertyProps> = ({ yIndex, onDrag, ico
   const xPrimary = xBase + theme.component.boxHeight; // icons are square
   const textsWidth = theme.component.width - xPrimary - theme.component.paddingLeft;
 
-  let xSecondary: number;
+  let xSecondary = 0;
   let primaryWidth: number;
-  let secondaryWidth: number;
+  let secondaryWidth: number | null = null; // null if there is no secondary text
 
   switch (split) {
     case 'middle':
@@ -60,8 +60,6 @@ export const Property: FunctionComponent<PropertyProps> = ({ yIndex, onDrag, ico
       break;
 
     default:
-      secondaryWidth = null;
-      xSecondary = null;
       primaryWidth = textsWidth;
       break;
   }
@@ -77,7 +75,7 @@ export const Property: FunctionComponent<PropertyProps> = ({ yIndex, onDrag, ico
     };
   };
 
-  let specialColor: string;
+  let specialColor: string | undefined;
 
   if (highlight) {
     specialColor = theme.component.highlightColor;
@@ -99,7 +97,7 @@ export const Property: FunctionComponent<PropertyProps> = ({ yIndex, onDrag, ico
       <Typography x={xPrimary} y={0} height={theme.component.boxHeight} width={primaryWidth} text={primary} italic={primaryItalic} />
 
       {secondaryWidth && (
-        <Typography x={xSecondary} y={0} height={theme.component.boxHeight} width={secondaryWidth} text={secondary} italic={secondaryItalic} />
+        <Typography x={xSecondary} y={0} height={theme.component.boxHeight} width={secondaryWidth} text={secondary ?? ''} italic={secondaryItalic} />
       )}
     </Group>
   );

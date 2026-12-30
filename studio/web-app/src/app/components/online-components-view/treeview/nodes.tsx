@@ -162,7 +162,7 @@ function useFlashOnUpdate(value: any) {
 
 function useFlashOnTrigger() {
   const [flashing, setFlashing] = useState(false);
-  const timerRef = useRef<number>(null);
+  const timerRef = useRef<number>(undefined);
 
   useEffect(() => () => {
     clearTimeout(timerRef.current);

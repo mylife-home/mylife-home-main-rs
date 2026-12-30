@@ -21,7 +21,7 @@ const CONTROL_DISPLAY_MAP_ITEM_TEMPLATE: UiControlDisplayMapItemData = {
 };
 
 const CONTROL_TEXT_CONTEXT_ITEM_TEMPLATE: UiControlTextContextItemData = {
-  id: null,
+  id: '',
   componentId: null,
   componentState: null,
   testValue: null,

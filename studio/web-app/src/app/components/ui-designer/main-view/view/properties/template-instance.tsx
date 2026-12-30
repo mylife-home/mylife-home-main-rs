@@ -102,10 +102,10 @@ const UnsafePropertiesTemplateInstance: FunctionComponent<{ id: string }> = ({ i
           <TemplateSelector value={templateInstance.templateId} onChange={(value) => setTemplate(value)} />
         </Item>
         <Item title={'X'}>
-          <SnappedIntegerEditor snap={snap} value={templateInstance.x} onChange={(value) => move(value, undefined)} />
+          <SnappedIntegerEditor snap={snap} value={templateInstance.x} onChange={(value) => move(value, null)} />
         </Item>
         <Item title={'Y'}>
-          <SnappedIntegerEditor snap={snap} value={templateInstance.y} onChange={(value) => move(undefined, value)} />
+          <SnappedIntegerEditor snap={snap} value={templateInstance.y} onChange={(value) => move(null, value)} />
         </Item>
       </Group>
 
@@ -146,17 +146,18 @@ const Binding: FunctionComponent<{ id: string; exportId: string; }> = ({ id, exp
   );
 };
 
-type DialogResult = { status: 'ok' | 'cancel'; bindings?: { [bindingId: string]: UiTemplateInstanceBinding; } };
+type DialogResult = { status: 'ok'; bindings: { [bindingId: string]: UiTemplateInstanceBinding; }; } | { status: 'cancel'; bindings?: undefined; };
 
 function useBulkPatternEditor() {
   const tabId = useTabPanelId();
+  // both set before the dialog is shown
   const [exportData, setExportData] = useState<{ [exportId: string]: UiTemplateExport; }>();
   const [onResult, setOnResult] = useState<(result: DialogResult) => void>();
 
   const [showModal, hideModal] = useModal(({ in: open, onExited }: TransitionProps) => {
     return (
       <TabIdContext.Provider value={tabId}>
-        <BulkPatternDialog open={open} hideModal={hideModal} onExited={onExited} exportData={exportData} onResult={onResult} />
+        <BulkPatternDialog open={open} hideModal={hideModal} onExited={onExited} exportData={exportData!} onResult={onResult!} />
       </TabIdContext.Provider>
     );
   }, [exportData, onResult]);
@@ -225,7 +226,7 @@ const ComponentListRoot = styled(List)(({ theme }) => ({
 interface BulkPatternDialogProps {
   open: boolean;
   hideModal: () => void;
-  onExited: () => void;
+  onExited?: () => void;
   exportData: { [exportId: string]: UiTemplateExport; };
   onResult: (result: DialogResult) => void;
 }
@@ -300,14 +301,14 @@ const BindingList: FunctionComponent<BindingListProps> = ({ exportData, bindings
         const { memberType, valueType, bulkPattern } = exportData[exportId];
         const Icon = getMemberIcon(memberType);
         const binding = bindings[exportId];
-        const value = binding?.memberName ? `${componentMap[binding.componentId].componentId}.${binding.memberName}` : '';
+        const value = binding?.componentId ? `${componentMap[binding.componentId].componentId}.${binding.memberName}` : '';
 
         return (
           <div key={exportId}>
             <Icon />
             <Typography>{exportId}</Typography>
             <Typography variant="overline">{valueType}</Typography>
-            <TextField slotProps={{ input: { readOnly: true } }} variant="outlined" placeholder={bulkPattern} value={value} />
+            <TextField slotProps={{ input: { readOnly: true } }} variant="outlined" placeholder={bulkPattern ?? undefined} value={value} />
           </div>
         );
       })}

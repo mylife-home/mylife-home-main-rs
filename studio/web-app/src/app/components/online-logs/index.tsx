@@ -63,36 +63,36 @@ function useConnect() {
   };
 }
 
-function useData(criteria: CriteriaDefinition) {
+function useData({ name, instance, message, error, levelMin, levelMax }: CriteriaDefinition) {
   const { data } = useConnect();
 
   return useMemo(() => {
     let items = data;
 
-    if (criteria.name) {
-      items = items.filter(item => isMatch(item.name, criteria.name));
+    if (name) {
+      items = items.filter(item => isMatch(item.name, name));
     }
 
-    if (criteria.instance) {
-      items = items.filter(item => isMatch(item.instanceName, criteria.instance));
+    if (instance) {
+      items = items.filter(item => isMatch(item.instanceName, instance));
     }
 
-    if (criteria.message) {
-      items = items.filter(item => isMatch(item.msg, criteria.message));
+    if (message) {
+      items = items.filter(item => isMatch(item.msg, message));
     }
     
-    if (criteria.error !== null) {
-      items = items.filter(item => !!item.err === criteria.error);
+    if (error !== null) {
+      items = items.filter(item => !!item.err === error);
     }
 
-    if (criteria.levelMin !== null) {
-      items = items.filter(item => item.level >= criteria.levelMin);
+    if (levelMin !== null) {
+      items = items.filter(item => item.level >= levelMin);
     }
 
-    if (criteria.levelMax !== null) {
-      items = items.filter(item => item.level <= criteria.levelMax);
+    if (levelMax !== null) {
+      items = items.filter(item => item.level <= levelMax);
     }
 
     return items;
-  }, [data, criteria]);
+  }, [data, name, instance, message, error, levelMin, levelMax]);
 }

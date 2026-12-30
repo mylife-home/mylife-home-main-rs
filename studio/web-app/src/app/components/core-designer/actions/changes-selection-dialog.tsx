@@ -19,7 +19,6 @@ import Radio from '@mui/material/Radio';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 
-import { ConfirmResult } from '../../dialogs/confirm';
 import { TransitionProps, DialogText, DialogList } from '../../dialogs/common';
 import { coreImportData } from '../../../store/core-designer/types';
 
@@ -86,15 +85,15 @@ interface TreeContextProps {
   setSelected: (key: string, selected: boolean) => void;
 }
 
-const TreeContext = createContext<TreeContextProps>(null);
+const TreeContext = createContext<TreeContextProps>(null!); // always read under a provider
 
-type ChangesDialogResult = ConfirmResult & { selection?: string[] };
+type ChangesDialogResult = { status: 'ok'; selection: string[]; } | { status: 'cancel'; selection?: undefined; };
 
 type TriState = 'unchecked' | 'checked' | 'indeterminate';
 
 export function useShowChangesDialog() {
-  const [changes, setChanges] = useState<coreImportData.ObjectChange[]>();
-  const [onResult, setOnResult] = useState<(value: ChangesDialogResult) => void>();
+  const [changes, setChanges] = useState<coreImportData.ObjectChange[]>([]);
+  const [onResult, setOnResult] = useState<(value: ChangesDialogResult) => void>(); // set before the dialog is shown
 
   const [showModal, hideModal] = useModal(
     ({ in: open, onExited }: TransitionProps) => {
@@ -173,12 +172,12 @@ export function useShowChangesDialog() {
 
       const cancel = () => {
         hideModal();
-        onResult({ status: 'cancel' });
+        onResult!({ status: 'cancel' });
       };
 
       const validate = () => {
         hideModal();
-        onResult({ status: 'ok', selection: formatSelection(selection) });
+        onResult!({ status: 'ok', selection: formatSelection(selection) });
       };
 
       const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -307,7 +306,7 @@ const TreeNode: FunctionComponent<{ indent: number; node: string }> = ({ indent,
   }
 };
 
-function getNodeTitle(node: Node) {
+function getNodeTitle(node: Node): string | undefined {
   switch (node.type) {
     // case 'root'
     // case 'change'
@@ -603,7 +602,7 @@ const ChangeDetailLine: FunctionComponent<PropsWithChildren<{ highlight?: boolea
   );
 };
 
-const ItemWithChildren: FunctionComponent<PropsWithChildren<{ indent: number; title: string; stats: StatsItem; checked?: TriState; onCheckChange?: () => void }>> = ({
+const ItemWithChildren: FunctionComponent<PropsWithChildren<{ indent: number; title?: string; stats: StatsItem; checked?: TriState; onCheckChange?: () => void }>> = ({
   indent,
   title,
   stats,
@@ -725,37 +724,36 @@ function buildDataModel(changes: coreImportData.ObjectChange[]) {
 
   function instanceNode(instanceName: string): Builder {
     return (parentPath: string[]) => {
-      addOrGet<InstanceNameNode>([...parentPath, instanceName], () => ({ type: 'instanceName', instanceName, children: [] }));
+      addIfMissing<InstanceNameNode>([...parentPath, instanceName], () => ({ type: 'instanceName', instanceName, children: [] }));
       return instanceName;
     };
   }
 
   function objectTypeNode(objectType: coreImportData.ObjectType): Builder {
     return (parentPath: string[]) => {
-      addOrGet<ObjectTypeNode>([...parentPath, objectType], () => ({ type: 'objectType', objectType, children: [] }));
+      addIfMissing<ObjectTypeNode>([...parentPath, objectType], () => ({ type: 'objectType', objectType, children: [] }));
       return objectType;
     };
   }
 
   function changeTypeNode(changeType: coreImportData.ChangeType): Builder {
     return (parentPath: string[]) => {
-      addOrGet<ChangeTypeNode>([...parentPath, changeType], () => ({ type: 'changeType', changeType, children: [] }));
+      addIfMissing<ChangeTypeNode>([...parentPath, changeType], () => ({ type: 'changeType', changeType, children: [] }));
       return changeType;
     };
   }
 
   function changeNode(changeKey: string): Builder {
     return (parentPath: string[]) => {
-      addOrGet<ChangeNode>([...parentPath, changeKey], () => ({ type: 'change', change: changeKey }));
+      addIfMissing<ChangeNode>([...parentPath, changeKey], () => ({ type: 'change', change: changeKey }));
       return changeKey;
     };
   }
 
-  function addOrGet<TNode extends Node>(path: string[], factory: () => TNode): { key: string, node: TNode } {
+  function addIfMissing<TNode extends Node>(path: string[], factory: () => TNode) {
     const key = path.join('/');
-    const existing = model.nodes[key];
-    if (existing) {
-      return { key, node: existing as TNode };
+    if (model.nodes[key]) {
+      return;
     }
 
     const parentKey = path.slice(0, -1).join('/');

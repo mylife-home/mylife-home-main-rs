@@ -15,17 +15,17 @@ import * as types from '../../store/core-designer/types';
 
 interface ComponentMoveContextProps {
   componentsIds: types.MultiSelectionIds;
-  delta: types.Position;
-  move: (delta: types.Position) => void;
+  delta: types.Position | null; // null if not moving
+  move: (delta: types.Position | null) => void;
 }
 
-export const ComponentMoveContext = createContext<ComponentMoveContextProps>(null);
+export const ComponentMoveContext = createContext<ComponentMoveContextProps>(null!); // always read under a provider
 
 export const ComponentMoveProvider: FunctionComponent<PropsWithChildren> = ({ children }) => {
   const componentsIds = useTabSelector(getSelectedComponents);
-  const [delta, setDelta] = useState<types.Position>(null);
+  const [delta, setDelta] = useState<types.Position | null>(null);
 
-  const move = useCallback((point: types.Position) => {
+  const move = useCallback((point: types.Position | null) => {
     setDelta(prev => {
       if (!prev || !point) {
         return point;
@@ -94,7 +94,7 @@ export function useMovableComponent(componentId: string) {
         return;
       }
 
-      let currentComponentRect: Rectangle;
+      let currentComponentRect!: Rectangle; // set below, as the component is selected
 
       const rects = Object.keys(context.componentsIds).map(id => {
         const component = componentsMap[id];

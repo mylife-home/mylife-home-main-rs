@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useAction } from './use-actions';
 import { setError } from '../../store/status/slice';
 
-export function useReportError(): (err: Error) => void {
+export function useReportError(): (err: unknown) => void {
   return useAction(setError);
 }
 

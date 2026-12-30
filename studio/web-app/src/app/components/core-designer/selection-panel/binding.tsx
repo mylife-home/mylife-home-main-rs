@@ -55,7 +55,8 @@ function useConnect() {
   const tabId = useTabPanelId();
   const dispatch = useAppDispatch();
 
-  const bindingId = useSelector(useCallback((state: AppState) => getSelectedBinding(state, tabId), [tabId]));
+  // the panel is only shown with a selected binding
+  const bindingId = useSelector(useCallback((state: AppState) => getSelectedBinding(state, tabId), [tabId]))!;
 
   const binding = useSelector(useCallback((state: AppState) => getBinding(state, bindingId), [bindingId]));
   const getSourceComponentDefinitionProperties = useMemo(() => makeGetComponentDefinitionProperties(), []);

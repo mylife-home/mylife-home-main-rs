@@ -6,7 +6,7 @@ import { getResource } from '../../../../store/ui-designer/selectors';
 import { makeDataUrl } from '../resources/utils';
 
 interface ImageProps {
-  resource?: string;
+  resource?: string | null;
   height?: number | string;
   width?: number | string;
   className?: string

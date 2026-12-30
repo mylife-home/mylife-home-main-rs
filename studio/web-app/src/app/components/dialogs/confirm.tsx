@@ -16,20 +16,21 @@ export interface ConfirmOptions {
 }
 
 export function useConfirmDialog() {
+  // both set before the dialog is shown
   const [options, setOptions] = useState<ConfirmOptions>();
   const [onResult, setOnResult] = useState<(value: ConfirmResult) => void>();
 
   const [showModal, hideModal] = useModal(({ in: open, onExited }: TransitionProps) => {
-    const { title, message } = options;
+    const { title, message } = options!;
 
     const cancel = () => {
       hideModal();
-      onResult({ status: 'cancel' });
+      onResult!({ status: 'cancel' });
     };
 
     const validate = () => {
       hideModal();
-      onResult({ status: 'ok' });
+      onResult!({ status: 'ok' });
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {

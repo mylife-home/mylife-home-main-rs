@@ -7,14 +7,14 @@ import { Position, Size, ResizeDirection } from './types';
 
 export interface CanvasItemProps {
   type?: 'control' | 'template-instance';
-  id?: string;
+  id?: string | null;
 
   selected: boolean;
   onSelect: () => void;
 
   size: Size;
   onResize?: (size: Size) => void;
-  // no position => not movable
+  // no position => not movable, else type, id and onMove are needed too
   position?: Position;
   onMove?: (position: Position) => void;
 }
@@ -23,7 +23,7 @@ const Resizable = styled('div')({
   position: 'relative',
 });
 
-const CanvasItem: FunctionComponent<PropsWithChildren<CanvasItemProps>> = ({ children, type = null, id = null, size, onResize = null, position, onMove, selected, onSelect }) => {
+const CanvasItem: FunctionComponent<PropsWithChildren<CanvasItemProps>> = ({ children, type, id = null, size, onResize, position, onMove, selected, onSelect }) => {
   const onMouseDown = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     onSelect();
@@ -39,7 +39,7 @@ const CanvasItem: FunctionComponent<PropsWithChildren<CanvasItemProps>> = ({ chi
     </Resizable>
   );
 
-  if(position) {
+  if(position && type && id && onMove) {
     return (
       <MoveableItem type={type} id={id} onMouseDown={onMouseDown} position={position} onMove={onMove}>
         {content}
@@ -75,7 +75,7 @@ const MoveableItem: FunctionComponent<PropsWithChildren<MoveableItemProps>> = ({
 };
 
 interface ResizableItemProps {
-  id: string;
+  id: string | null;
   size: Size;
   onResize: (size: Size) => void;
 }

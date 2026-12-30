@@ -24,7 +24,7 @@ export const ToolbarIconButton: FunctionComponent<ToolbarIconButtonProps> = ({ t
 type ToolbarMenuIconButtonProps = Omit<ToolbarIconButtonProps, 'onClick'>;
 
 export const ToolbarMenuIconButton: FunctionComponent<PropsWithChildren<ToolbarMenuIconButtonProps>> = ({ children, ...props }) => {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);

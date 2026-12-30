@@ -5,7 +5,7 @@ import { useDebounced } from './use-debounced';
 // https://gist.github.com/krambertech/76afec49d7508e89e028fce14894724c
 const ENTER_KEY = 13;
 
-type DebouncedTextFieldProps = Omit<StandardTextFieldProps, 'value' | 'onChange'> & { value? : string, onChange: (arg: string) => void };
+type DebouncedTextFieldProps = Omit<StandardTextFieldProps, 'value' | 'onChange'> & { value: string, onChange: (arg: string) => void };
 
 const DebouncedTextField: FunctionComponent<DebouncedTextFieldProps> = ({ value, onChange, ...props }) => {
   const { componentValue, componentChange, flush } = useDebounced(value, onChange);

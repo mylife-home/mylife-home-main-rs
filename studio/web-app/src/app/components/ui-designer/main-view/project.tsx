@@ -9,7 +9,7 @@ import { useTabPanelId } from '../../lib/tab-panel';
 import { AppState } from '../../../store/types';
 import { getDefaultWindow } from '../../../store/ui-designer/selectors';
 import { setDefaultWindow } from '../../../store/ui-designer/actions';
-import { type DefaultWindow } from '../../../api/ui-model';
+import { type DefaultWindow } from '../../../store/ui-designer/types';
 import WindowSelector from './common/window-selector';
 import { Group, Item } from '../../lib/properties-layout';
 
@@ -51,7 +51,7 @@ function useProjectConnect() {
   const dispatch = useAppDispatch();
 
   const updateDefaultWindow = useCallback(
-    (type: string, windowId: string) => {
+    (type: string, windowId: string | null) => {
       const newDefaultWindow: DefaultWindow = { ...defaultWindow, [type]: windowId };
       dispatch(setDefaultWindow({ tabId, defaultWindow: newDefaultWindow }));
     },

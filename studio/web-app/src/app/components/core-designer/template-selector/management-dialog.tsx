@@ -46,7 +46,7 @@ export function useManagementDialog() {
 interface ManagementDialogProps {
   open: boolean;
   hideModal: () => void;
-  onExited: () => void;
+  onExited?: () => void;
 }
 
 const ManagementDialog: FunctionComponent<ManagementDialogProps> = ({ open, hideModal, onExited }) => {

@@ -92,7 +92,7 @@ function getMemberIcon(memberType: MemberType) {
   }
 }
 
-const ExportItem: FunctionComponent<{ id: string; description: string; icon?: typeof SvgIcon; text: string; type: string; exportType: 'config' | 'member'; }> = ({ id, description, icon, text, type, exportType }) => {
+const ExportItem: FunctionComponent<{ id: string; description: string | null; icon?: typeof SvgIcon; text: string; type: string; exportType: 'config' | 'member'; }> = ({ id, description, icon, text, type, exportType }) => {
   const Icon = icon;
   const clear = useClearTemplateExport(exportType, id);
 
@@ -122,11 +122,15 @@ const ExportItem: FunctionComponent<{ id: string; description: string; icon?: ty
 
 const NewItem: FunctionComponent<{ existingIds: string[]; propertyList: PropertyItem[]; exportType: 'config' | 'member'; }> = ({ existingIds, propertyList, exportType }) => {
   const [id, setId] = useState<string>('');
-  const [property, setProperty] = useState<PropertyItem>(null);
+  const [property, setProperty] = useState<PropertyItem | null>(null);
   const { valid, reason } = useMemo(() => validateId(id, existingIds), [id, existingIds]);
   const dispatch = useAppDispatch();
 
   const onNewClick = useCallback(() => {
+    if (!property) {
+      return;
+    }
+
     dispatch(setTemplateExport({ exportType, exportId: id, componentId: property.componentId, propertyName: property.propertyName }));
     setProperty(null);
     setId('');
@@ -157,14 +161,14 @@ function validateId(value: string, existingIds: string[]): { valid: boolean, rea
   return { valid: true };
 }
 
-const PropertySelector: FunctionComponent<{ list: PropertyItem[]; value: PropertyItem; onSelect: (value: PropertyItem) => void; }> = ({ list, value, onSelect }) => {
+const PropertySelector: FunctionComponent<{ list: PropertyItem[]; value: PropertyItem | null; onSelect: (value: PropertyItem | null) => void; }> = ({ list, value, onSelect }) => {
   const [inputValue, setInputValue] = useState('');
 
   return (
     <Autocomplete
       sx={{ ml: 1, flex: 1 }}
       value={value}
-      onChange={(event, newValue: PropertyItem) => {
+      onChange={(event, newValue: PropertyItem | null) => {
         onSelect(newValue);
         setInputValue('');
       }}
@@ -205,6 +209,6 @@ function isOptionEqualToValue(option: PropertyItem, value: PropertyItem) {
 }
 
 function useActiveTemplate() {
-  const templateId = useTabSelector(getActiveTemplateId);
+  const templateId = useTabSelector(getActiveTemplateId)!; // exports are only shown on a template
   return useSelector((state: AppState) => getTemplate(state, templateId));
 }

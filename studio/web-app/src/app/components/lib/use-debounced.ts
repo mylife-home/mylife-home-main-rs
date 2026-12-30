@@ -3,10 +3,9 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 const WAIT_INTERVAL = 300;
 
 class Debounce<T> {
-  private timer: number;
+  private timer: number | undefined;
 
   constructor(private callback: (arg: T) => void, private waitInterval: number) {
-    this.timer = null;
   }
 
   call(arg: T) {
@@ -25,7 +24,7 @@ class Debounce<T> {
 
   reset() {
     clearTimeout(this.timer);
-    this.timer = null;
+    this.timer = undefined;
   }
 
   resetCallback(callback: (arg: T) => void) {

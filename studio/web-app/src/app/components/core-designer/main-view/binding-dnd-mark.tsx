@@ -8,18 +8,17 @@ import { Arrow } from '../drawing/konva';
 import { useCanvasTheme } from '../drawing/theme';
 import { useSafeSelector } from '../drawing/use-safe-selector';
 import { computeBindingDndAnchor } from '../drawing/shapes';
-import { useBindingDndInfo } from './binding-dnd';
+import { BindingDnd, useBindingDndInfo } from './binding-dnd';
 
 const BindingDndMark: FunctionComponent = () => {
   const info = useBindingDndInfo();
-  return info ? <Mark /> : null;
+  return info && <Mark {...info} />;
 };
 
 export default BindingDndMark;
 
-const Mark: FunctionComponent = () => {
+const Mark: FunctionComponent<BindingDnd> = ({ source, mousePosition }) => {
   const theme = useCanvasTheme();
-  const { source, mousePosition } = useBindingDndInfo();
   const getComponentDefinitionProperties = useMemo(() => makeGetComponentDefinitionProperties(), []);
   const component = useSafeSelector(useCallback((state: AppState) => getComponent(state, source.componentId), [source.componentId]));
   const definition = useSafeSelector(useCallback((state: AppState) => getComponentDefinitionProperties(state, component.definition), [component.definition]));

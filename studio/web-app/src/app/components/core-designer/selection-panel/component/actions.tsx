@@ -56,7 +56,8 @@ export default Actions;
 
 function useActionsConnect() {
   const tabId = useTabPanelId();
-  const componentId = useSelector(useCallback((state: AppState) => getSelectedComponent(state, tabId), [tabId]));
+  // the panel is only shown with a selected component
+  const componentId = useSelector(useCallback((state: AppState) => getSelectedComponent(state, tabId), [tabId]))!;
   const dispatch = useAppDispatch();
 
   const component = useSelector(useCallback((state: AppState) => getComponent(state, componentId), [componentId]));

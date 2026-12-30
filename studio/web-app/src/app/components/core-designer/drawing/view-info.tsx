@@ -14,7 +14,7 @@ interface Size {
   height: number;
 }
 
-type ViewportUpdateCallback = (viewInfo: ViewInfo) => { x?: number; y?: number; scale?: number; };
+type ViewportUpdateCallback = (viewInfo: ViewInfo) => { x?: number; y?: number; scale?: number; } | undefined; // undefined if nothing changes
 
 export interface ViewInfo {
   viewport: Viewport;
@@ -27,7 +27,7 @@ interface ViewInfoContextProps {
   setViewContainer: (container: Size) => void;
 }
 
-export const ViewInfoContext = createContext<ViewInfoContextProps>(null);
+export const ViewInfoContext = createContext<ViewInfoContextProps>(null!); // always read under a provider
 
 export function useViewInfo() {
   return useContext(ViewInfoContext);

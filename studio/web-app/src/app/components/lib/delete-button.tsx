@@ -38,7 +38,7 @@ const DeleteButton: FunctionComponent<DeleteButtonProps> = ({
   className,
   disablePortal,
 }) => {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [tooltipOpen, setTooltipOpen] = useState(false);
 
   const handleButtonClick = (e: React.MouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);

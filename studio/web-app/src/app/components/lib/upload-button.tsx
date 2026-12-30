@@ -11,7 +11,7 @@ const UploadButton = forwardRef<HTMLButtonElement, UploadButtonProps>(({ childre
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files);
+    const files = Array.from(e.target.files ?? []);
     onUploadFiles(files);
   };
 
@@ -19,7 +19,7 @@ const UploadButton = forwardRef<HTMLButtonElement, UploadButtonProps>(({ childre
     <>
       <input ref={inputRef} type="file" accept={accept} hidden multiple={multiple} onChange={handleUpload} />
 
-      <IconButton {...props} ref={ref} onClick={() => inputRef.current.click()}>
+      <IconButton {...props} ref={ref} onClick={() => inputRef.current?.click()}>
         {children}
       </IconButton>
     </>

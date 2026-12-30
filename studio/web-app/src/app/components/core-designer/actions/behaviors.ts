@@ -60,7 +60,7 @@ export function useImportFromOnline() {
 export function useClearTemplateExport(exportType: 'config' | 'member', exportId: string) {
   const fireAsync = useFireAsync();
   const dispatch = useAppDispatch();
-  const templateId = useTabSelector(getActiveTemplateId);
+  const templateId = useTabSelector(getActiveTemplateId)!; // exports are only shown on a template
   const executeBulkUpdate = useExecuteRefresh();
 
   return useCallback(() => {

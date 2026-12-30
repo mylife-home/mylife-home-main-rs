@@ -14,16 +14,16 @@ import Checkbox from '@mui/material/Checkbox';
 import RadioGroup from '@mui/material/RadioGroup';
 import Radio from '@mui/material/Radio';
 
-import { ConfirmResult } from '../../dialogs/confirm';
 import { TransitionProps, DialogText, DialogList, DialogSeparator } from '../../dialogs/common';
 import { AppState } from '../../../store/types';
 import { getCoreProjectsIds, getCoreProjectInfo, countCoreProjectComponents } from '../../../store/projects-list/selectors';
 import { ImportFromOnlineConfig, ImportFromProjectConfig } from '../../../store/core-designer/types';
 
-const DEFAULT_CONFIG: ImportFromProjectConfig = { projectId: null, importPlugins: false, importComponents: null };
+const DEFAULT_CONFIG: ImportFromProjectConfig = { projectId: '', importPlugins: false, importComponents: null };
 
-type ImportFromOnlineDialogResult = ConfirmResult & { config?: ImportFromOnlineConfig };
-type ImportFromProjectDialogResult = ConfirmResult & { config?: ImportFromProjectConfig };
+type DialogResult<TConfig> = { status: 'ok'; config: TConfig; } | { status: 'cancel'; config?: undefined; };
+type ImportFromOnlineDialogResult = DialogResult<ImportFromOnlineConfig>;
+type ImportFromProjectDialogResult = DialogResult<ImportFromProjectConfig>;
 
 export function useImportFromOnlineSelectionDialog() {
   const showDialog = useImportSelectionDialog(false, false);
@@ -35,15 +35,13 @@ export function useImportFromOnlineSelectionDialog() {
 }
 
 function convertResult(result: ImportFromProjectDialogResult): ImportFromOnlineDialogResult {
-  const { status } = result;
-
-  if (status !== 'ok') {
-    return { status };
+  if (result.status !== 'ok') {
+    return result;
   }
 
   // drop projectId, convert importComponents
   const { projectId, importComponents, ...config } = result.config;
-  return { status, config: { ...config, importComponents: !!importComponents } };
+  return { status: 'ok', config: { ...config, importComponents: !!importComponents } };
 }
 
 export function useImportFromProjectSelectionDialog() {
@@ -51,7 +49,7 @@ export function useImportFromProjectSelectionDialog() {
 }
 
 export function useImportSelectionDialog(showProjectSelection: boolean, showImportComponentsType: boolean) {
-  const [onResult, setOnResult] = useState<(result: ImportFromProjectDialogResult) => void>();
+  const [onResult, setOnResult] = useState<(result: ImportFromProjectDialogResult) => void>(); // set before the dialog is shown
 
   const [showModal, hideModal] = useModal(
     ({ in: open, onExited }: TransitionProps) => {
@@ -69,13 +67,13 @@ export function useImportSelectionDialog(showProjectSelection: boolean, showImpo
 
       const cancel = () => {
         hideModal();
-        onResult({ status: 'cancel' });
+        onResult!({ status: 'cancel' });
       };
   
       const validate = () => {
         if (isConfigValid(config, showProjectSelection)) {
           hideModal();
-          onResult({ status: 'ok', config });
+          onResult!({ status: 'ok', config });
         }
       };
   

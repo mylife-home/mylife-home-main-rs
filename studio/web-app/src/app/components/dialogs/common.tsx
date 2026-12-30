@@ -18,7 +18,7 @@ export const DialogText: FunctionComponent<{ value?: string; }> = ({ value }) =>
   );
 };
 
-export type TransitionProps = Transition<HTMLElement>['props'];
+export type TransitionProps = Transition<HTMLElement>['props'] & { in: boolean; };
 
 export const DialogSeparator = styled('div')(({ theme }) => ({
   height: theme.spacing(8),

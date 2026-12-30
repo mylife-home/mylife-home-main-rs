@@ -6,7 +6,7 @@ import TreeView from './treeview';
 import Detail from './detail';
 
 const OnlineComponentsView: FunctionComponent = () => {
-  const [selection, setSelection] = React.useState<Selection>(null);
+  const [selection, setSelection] = React.useState<Selection | null>(null);
 
   return (
     <SplitPane defaultSize="50%" minSize={300}>

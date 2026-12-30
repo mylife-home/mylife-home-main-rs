@@ -8,8 +8,8 @@ import { getWindowsIds, getWindowsMap } from '../../../../store/ui-designer/sele
 
 export interface WindowSelectorProps {
   nullable?: boolean;
-  value: string;
-  onChange: (value: string) => void;
+  value: string | null;
+  onChange: (value: string | null) => void;
 }
 
 const WindowSelector: FunctionComponent<WindowSelectorProps> = ({ nullable = false, value, onChange }) => {

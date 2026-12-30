@@ -16,7 +16,7 @@ import ListSubheader from '@mui/material/ListSubheader';
 import { ImageIcon, TextIcon, TemplateIcon } from '../../../lib/icons';
 import QuickAccess from '../../../lib/quick-access';
 import { useTabSelector } from '../../../lib/use-tab-selector';
-import { useSelection, useCreateControl, useCreateTemplateInstance, SelectionType, useSelectableElementList, useViewType, useViewId } from './view-state';
+import { useSelection, useCreateControl, useCreateTemplateInstance, Selection, useSelectableElementList, useViewType, useViewId } from './view-state';
 import { useControlCreatable, useTemplateInstanceCreatable } from './canvas/dnd';
 import { useSnapEditor } from './snap';
 import PropertiesWindow from './properties/window';
@@ -60,7 +60,7 @@ const DragSource = styled(IconButton)(({ theme }) => ({
 }));
 
 const Toolbox: FunctionComponent = () => {
-  const { type, id } = useSelection();
+  const selection = useSelection();
   const viewType = useViewType();
 
   return (
@@ -68,7 +68,7 @@ const Toolbox: FunctionComponent = () => {
       <Elements />
       <Divider />
       <Box sx={{ flex: 1, overflowY: 'auto' }}>
-        {getProperties(viewType, type, id)}
+        {getProperties(viewType, selection)}
       </Box>
     </Root>
   );
@@ -233,8 +233,8 @@ function buildMarks() {
   return marks;
 }
 
-function getProperties(viewType: UiViewType, type: SelectionType, id: string) {
-  switch (type) {
+function getProperties(viewType: UiViewType, selection: Selection) {
+  switch (selection.type) {
     case 'view':
       switch (viewType) {
         case 'window':
@@ -243,8 +243,8 @@ function getProperties(viewType: UiViewType, type: SelectionType, id: string) {
           return <PropertiesTemplate />;
       }
     case 'control':
-      return <PropertiesControl id={id} />;
+      return <PropertiesControl id={selection.id} />;
     case 'template-instance':
-      return <PropertiesTemplateInstance id={id} />;
+      return <PropertiesTemplateInstance id={selection.id} />;
   }
 }

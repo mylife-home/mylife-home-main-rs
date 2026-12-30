@@ -1,8 +1,9 @@
 export class Deferred<T> {
   public readonly promise: Promise<T>;
 
-  private _resolve: (value: T) => void;
-  private _reject: (reason: Error) => void;
+  // both set synchronously by the promise
+  private _resolve!: (value: T) => void;
+  private _reject!: (reason: Error) => void;
 
   constructor() {
     this.promise = new Promise((resolve, reject) => {

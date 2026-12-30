@@ -20,12 +20,12 @@ export interface BindingDnd {
 export type DragEventType = 'start' | 'move' | 'end';
 
 interface BindingDndProps {
-  value: BindingDnd;
+  value: BindingDnd | null; // null if not dragging
   // Source only used when event = start
   onDrag: (type: DragEventType, mousePosition: types.Position, source?: BindingSource) => void;
 }
 
-export const BindingDndContext = createContext<BindingDndProps>(null);
+export const BindingDndContext = createContext<BindingDndProps>(null!); // always read under a provider
 
 function useBindingDnd() {
   return useContext(BindingDndContext);
@@ -41,8 +41,8 @@ export function useBindingDndInfo() {
   return value;
 }
 
-export const BindingDndProvider: FunctionComponent<PropsWithChildren<{ stage: Konva.Stage, onDrop: (source: BindingSource, mousePosition: types.Position) => void }>> = ({ children, stage, onDrop }) => {
-  const [value, setValue] = useState<BindingDnd>(null);
+export const BindingDndProvider: FunctionComponent<PropsWithChildren<{ stage: Konva.Stage | null, onDrop: (source: BindingSource, mousePosition: types.Position) => void }>> = ({ children, stage, onDrop }) => {
+  const [value, setValue] = useState<BindingDnd | null>(null);
   const convertCursorPosition = useCursorPositionConverter(stage);
   
   const onDrag = useCallback((type: DragEventType, mousePosition: types.Position, source?: BindingSource) => setValue(actualValue => {
@@ -54,10 +54,12 @@ export const BindingDndProvider: FunctionComponent<PropsWithChildren<{ stage: Ko
         
         return { mousePosition: convertCursorPosition(mousePosition), source };
       case 'move':
-        return { ...actualValue, mousePosition: convertCursorPosition(mousePosition) };
+        return actualValue && { ...actualValue, mousePosition: convertCursorPosition(mousePosition) };
 
       case 'end':
-        onDrop(actualValue.source, convertCursorPosition(mousePosition));
+        if (actualValue) {
+          onDrop(actualValue.source, convertCursorPosition(mousePosition));
+        }
         return null;
 
       default:

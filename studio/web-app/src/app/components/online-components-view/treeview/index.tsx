@@ -14,8 +14,8 @@ import { Instances, Plugins, Components } from './nodes';
 export type OnNodeClick = (type: NodeType, id: string) => void;
 
 export interface TreeViewProps {
-  selection: Selection;
-  onSelect: (selection: Selection) => void;
+  selection: Selection | null;
+  onSelect: (selection: Selection | null) => void;
 }
 
 const Root = styled('div')({
@@ -35,14 +35,14 @@ const TreeView: FunctionComponent<TreeViewProps> = ({ selection, onSelect }) => 
   const config = useMemo(() => buildConfig(type), [type]);
   const nodeRepository = useMemo(() => new Map<string, { type: string; id: string }>() as NodeRepository, []);
 
-  const handleToggle = (event: React.SyntheticEvent, itemIds: string[]) => {
+  const handleToggle = (event: React.SyntheticEvent | null, itemIds: string[]) => {
     setExpanded(itemIds);
   };
 
   const selected = selection ? makeNodeId(selection.type, selection.id) : null;
 
-  const handleSelect = (event: React.SyntheticEvent, itemId: string | null) => {
-    onSelect(itemId ? nodeRepository.get(itemId) : null);
+  const handleSelect = (event: React.SyntheticEvent | null, itemId: string | null) => {
+    onSelect((itemId && nodeRepository.get(itemId)) || null);
   };
 
   const handleCollapse = () => {

@@ -63,6 +63,6 @@ function useConnect() {
   return {
     templates,
     activeViewId: useSelector((state: AppState) => getActiveTemplateId(state, tabId)),
-    activateView: useCallback((templateId: string) => dispatch(activateView({ tabId, templateId })), [tabId, dispatch]),
+    activateView: useCallback((templateId: string | null) => dispatch(activateView({ tabId, templateId })), [tabId, dispatch]),
   };
 }

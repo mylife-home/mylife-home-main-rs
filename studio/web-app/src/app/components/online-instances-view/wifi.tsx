@@ -13,7 +13,7 @@ import { getInstanceInfo } from '../../store/online-instances-view/selectors';
 
 const Wifi: FunctionComponent<{ instanceName: string }> = ({ instanceName }) => {
   const instanceInfo = useInstanceInfo(instanceName)
-  if (!instanceInfo || !instanceInfo.capabilities.includes('wifi-client')) {
+  if (!instanceInfo?.wifi || !instanceInfo.capabilities.includes('wifi-client')) {
     return null;
   }
 

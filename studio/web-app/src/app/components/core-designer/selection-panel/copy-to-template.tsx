@@ -22,7 +22,7 @@ interface CopyToTemplateButtonProps {
 
 const CopyToTemplateButton: FunctionComponent<CopyToTemplateButtonProps> = ({ componentsIds }) => {
   const componentsMap = useSelector(getComponentsMap);
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -90,8 +90,10 @@ const TemplateSelector: FunctionComponent<{ list: string[]; onSelect: (value: st
     <Autocomplete
       sx={{ width: 300 }}
       value={null}
-      onChange={(event, newValue: string) => {
-        onSelect(newValue);
+      onChange={(event, newValue: string | null) => {
+        if (newValue) {
+          onSelect(newValue);
+        }
         setInputValue('');
       }}
       inputValue={inputValue}

@@ -113,7 +113,7 @@ const ControlContent: FunctionComponent<{ id: string }> = ({ id }) => {
   return control.text ? (
     <TextView text={control.text} />
   ) : (
-    <ContentImage resource={control.display.defaultResource} />
+    <ContentImage resource={control.display?.defaultResource} />
   );
 };
 

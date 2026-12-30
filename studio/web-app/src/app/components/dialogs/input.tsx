@@ -9,29 +9,30 @@ import TextField from '@mui/material/TextField';
 
 import { TransitionProps, DialogText } from './common';
 
-export type InputResult = { status: 'ok' | 'cancel'; text?: string; };
+export type InputResult = { status: 'ok'; text: string; } | { status: 'cancel'; text?: undefined; };
 
 export interface InputOptions {
   initialText?: string;
   title?: string;
   message?: string;
   label?: string;
-  validator?: (text: string) => string;
+  validator?: (text: string) => string | null | undefined; // returns the error, if any
 }
 
 export function useInputDialog() {
+  const [text, setText] = useState('');
+  // both set before the dialog is shown
   const [options, setOptions] = useState<Omit<InputOptions, 'initialText'>>();
-  const [text, setText] = useState<string>();
   const [onResult, setOnResult] = useState<(value: InputResult) => void>();
 
   const [showModal, hideModal] = useModal(({ in: open, onExited }: TransitionProps) => {
-    const { title, message, label, validator } = options;
+    const { title, message, label, validator = () => null } = options!;
     
     const error = validator(text);
 
     const cancel = () => {
       hideModal();
-      onResult({ status: 'cancel' });
+      onResult!({ status: 'cancel' });
     };
 
     const validate = () => {
@@ -40,7 +41,7 @@ export function useInputDialog() {
       }
 
       hideModal();
-      onResult({ status: 'ok', text });
+      onResult!({ status: 'ok', text });
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -56,7 +57,7 @@ export function useInputDialog() {
 
         <DialogContent dividers>
           <DialogText value={message} />
-          <TextField autoFocus fullWidth label={label} id="text" value={text || ''} onChange={(e) => setText(e.target.value)} onKeyDown={handleKeyDown} error={!!error} helperText={error} />
+          <TextField autoFocus fullWidth label={label} id="text" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={handleKeyDown} error={!!error} helperText={error} />
         </DialogContent>
 
         <DialogActions>
@@ -67,7 +68,7 @@ export function useInputDialog() {
     );
   }, [options, text, setText, onResult]);
 
-  return ({ initialText, title, message, label, validator = () => null }: InputOptions) => new Promise<InputResult>(resolve => {
+  return ({ initialText = '', title, message, label, validator }: InputOptions) => new Promise<InputResult>(resolve => {
     // force new object creation
     setOptions({ title, message, label, validator });
     setText(initialText);

@@ -7,7 +7,8 @@ import Radio from '@mui/material/Radio';
 import Checkbox from '@mui/material/Checkbox';
 
 import { UiControl } from '../../../../../store/ui-designer/types';
-import type { Action, ActionComponent, ActionWindow } from '../../../../../api/ui-model';
+import type { UiActionData } from '../../../../../api/project-manager';
+import type { UiActionComponentData, UiActionWindow } from '../../../../../api/ui-model';
 import { MemberType } from '../../../../../api/component-model';
 import { Group, Item } from '../../../../lib/properties-layout';
 import { createNewControlActionComponent, createNewControlActionWindow } from '../../common/templates';
@@ -56,7 +57,7 @@ const TabPanel: FunctionComponent<PropsWithChildren<{ value: ActionType; current
 
 function getActionElement(prop: ActionType, control: UiControl, update: (props: Partial<UiControl>) => void) {
   const action = control[prop];
-  const updateAction = (action: Action) => {
+  const updateAction = (action: UiActionData | null) => {
     update({ [prop]: action });
   };
 
@@ -65,7 +66,7 @@ function getActionElement(prop: ActionType, control: UiControl, update: (props: 
 
 type ActionItemType = 'none' | 'component' | 'window';
 
-const PropertiesAction: FunctionComponent<{ action: Action; update: (action: Action) => void }> = ({ action, update }) => {
+const PropertiesAction: FunctionComponent<{ action: UiActionData | null; update: (action: UiActionData | null) => void }> = ({ action, update }) => {
   const actionType = getActionItemType(action);
   const setActionType = (newActionType: ActionItemType) => {
     if (newActionType === actionType) {
@@ -95,12 +96,12 @@ const PropertiesAction: FunctionComponent<{ action: Action; update: (action: Act
         <FormControlLabel value="window" control={<Radio color="primary" />} label="Fenêtre" />
       </RadioGroup>
 
-      {getActionItemElement(actionType, action, update)}
+      {getActionItemElement(action, update)}
     </>
   );
 };
 
-function getActionItemType(action: Action): ActionItemType {
+function getActionItemType(action: UiActionData | null): ActionItemType {
   if (!action) {
     return 'none';
   }
@@ -114,35 +115,29 @@ function getActionItemType(action: Action): ActionItemType {
   }
 }
 
-function getActionItemElement(actionType: ActionItemType, action: Action, update: (action: Action) => void) {
-  switch (actionType) {
-    case 'none': {
-      return null;
-    }
+function getActionItemElement(action: UiActionData | null, update: (action: UiActionData | null) => void) {
+  if (action?.component) {
+    const { component } = action;
+    const updateComponent = (props: Partial<UiActionComponentData>) => {
+      update({ component: { ...component, ...props }, window: null });
+    };
 
-    case 'component': {
-      const { component } = action;
-      const updateComponent = (props: Partial<ActionComponent>) => {
-        const newComponent = { ...component, ...props };
-        update({ component: newComponent, window: null });
-      };
-
-      return <PropertiesActionComponent component={component} update={updateComponent} />;
-    }
-
-    case 'window': {
-      const { window } = action;
-      const updateWindow = (props: Partial<ActionWindow>) => {
-        const newWindow = { ...window, ...props };
-        update({ component: null, window: newWindow });
-      };
-
-      return <PropertiesActionWindow window={window} update={updateWindow} />;
-    }
+    return <PropertiesActionComponent component={component} update={updateComponent} />;
   }
+
+  if (action?.window) {
+    const { window } = action;
+    const updateWindow = (props: Partial<UiActionWindow>) => {
+      update({ component: null, window: { ...window, ...props } });
+    };
+
+    return <PropertiesActionWindow window={window} update={updateWindow} />;
+  }
+
+  return null;
 }
 
-const PropertiesActionComponent: FunctionComponent<{ component: ActionComponent; update: (props: Partial<ActionComponent>) => void }> = ({ component, update }) => (
+const PropertiesActionComponent: FunctionComponent<{ component: UiActionComponentData; update: (props: Partial<UiActionComponentData>) => void }> = ({ component, update }) => (
   <Item title={'Composant/Action'}>
     <ComponentMemberSelector
       memberType={MemberType.ACTION}
@@ -153,7 +148,7 @@ const PropertiesActionComponent: FunctionComponent<{ component: ActionComponent;
   </Item>
 );
 
-const PropertiesActionWindow: FunctionComponent<{ window: ActionWindow; update: (props: Partial<ActionWindow>) => void }> = ({ window, update }) => (
+const PropertiesActionWindow: FunctionComponent<{ window: UiActionWindow; update: (props: Partial<UiActionWindow>) => void }> = ({ window, update }) => (
   <>
     <Item title={'Fenêtre'}>
       <WindowSelector value={window.id} onChange={value => update({ id: value })} />

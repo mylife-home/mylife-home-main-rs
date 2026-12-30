@@ -117,8 +117,7 @@ const ResourceItem: FunctionComponent<{ id: string; selected: boolean; onSelect:
       }
 
       const newResource = await fileToResource(file);
-      newResource.id = resource.id; // keep old name, as we replace
-      newResource.resourceId = resource.resourceId;
+      newResource.resourceId = resource.resourceId; // keep old name, as we replace
       setResource(newResource);
     });
     
@@ -190,13 +189,15 @@ function useResourcesActions() {
   const dispatch = useAppDispatch();
 
   return useMemo(() => ({
-    setResource: (resource: UiResource) => dispatch(setResource({ tabId, resource })),
+    setResource: (resource: NewResource) => dispatch(setResource({ tabId, resource })),
     clearResource: (resourceId: string) => dispatch(clearResource({ resourceId })),
     renameResource: (resourceId: string, newId: string) => dispatch(renameResource({ resourceId, newId })),
   }), [dispatch, tabId]);
 }
 
-async function fileToResource(file: File) {
+type NewResource = Omit<UiResource, 'id'>;
+
+async function fileToResource(file: File): Promise<NewResource> {
   const buffer = await file.arrayBuffer();
   const binaryString = new Uint8Array(buffer).reduce((data, byte) => data + String.fromCharCode(byte), '');
   const data = btoa(binaryString);
@@ -204,12 +205,12 @@ async function fileToResource(file: File) {
   const filename = file.name;
   const resourceId = filename.substring(0, filename.lastIndexOf('.')) || filename;
 
-  return { id: null, resourceId, mime: file.type, data } as UiResource;
+  return { resourceId, mime: file.type, data };
 }
 
-function useSelection(): [string, (id: string) => void] {
+function useSelection(): [string | null, (id: string) => void] {
   const ids = useTabSelector(getResourcesIds);
-  const [selection, select] = useState<string>(null);
+  const [selection, select] = useState<string | null>(null);
   const idSet = useMemo(() => new Set(ids), [ids]);
 
   // auto-reset selection to null if id does not exist anymore (deleted/renamed)
@@ -219,7 +220,7 @@ function useSelection(): [string, (id: string) => void] {
     }
   }, [selection, idSet]);
 
-  const finalSelection = idSet.has(selection) ? selection : null;
+  const finalSelection = selection && idSet.has(selection) ? selection : null;
 
   return [finalSelection, select];
 }

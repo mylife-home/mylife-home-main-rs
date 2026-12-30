@@ -25,7 +25,7 @@ export const WindowsActions: FunctionComponent = () => {
 
   const onNew = () =>
     fireAsync(async () => {
-      const { status, id } = await showNewNameDialog();
+      const { status, text: id } = await showNewNameDialog();
       if (status === 'ok') {
         newWindow(id);
       }
@@ -48,7 +48,7 @@ export const WindowActions: FunctionComponent<{ id: string }> = ({ id }) => {
 
   const onDuplicate = () =>
     fireAsync(async () => {
-      const { status, id: newId } = await showNewNameDialog();
+      const { status, text: newId } = await showNewNameDialog();
       if (status === 'ok') {
         duplicate(newId);
       }
@@ -56,7 +56,7 @@ export const WindowActions: FunctionComponent<{ id: string }> = ({ id }) => {
 
   const onRename = () =>
     fireAsync(async () => {
-      const { status, id: newId } = await showNewNameDialog(window.windowId);
+      const { status, text: newId } = await showNewNameDialog(window.windowId);
       if (status === 'ok') {
         rename(newId);
       }
@@ -149,7 +149,7 @@ function useNewNameDialog() {
   const windowsMap = useSelector(getWindowsMap);
   const windowsNames = useMemo(() => windowsIds.map(id => windowsMap[id].windowId), [windowsIds, windowsMap]);
 
-  return async (initialId: string = null) => {
+  return (initialId?: string) => {
     const options = {
       title: 'Nouveau nom',
       message: 'Entrer un nom de fenêtre',
@@ -167,7 +167,6 @@ function useNewNameDialog() {
       },
     };
 
-    const { status, text: id } = await showDialog(options);
-    return { status, id };
+    return showDialog(options);
   };
 }

@@ -14,12 +14,13 @@ import { computeComponentRect, lockSelectionPosition, posToGrid } from './drawin
 
 const ItemType = Symbol('dnd-canvas-create');
 
-export function useDroppable(stage: Konva.Stage) {
+export function useDroppable(stage: Konva.Stage | null) {
   const convertCursorPosition = useCursorPositionConverter(stage);
   const [, drop] = useDrop({
     accept: ItemType,
     drop: (item, monitor) => {
-      return convertCursorPosition(monitor.getClientOffset());
+      // the offset is always known during a drop
+      return convertCursorPosition(monitor.getClientOffset()!);
     },
   });
 
@@ -32,11 +33,11 @@ export function useCreatable(definition: ComponentDefinition, onCreate: (positio
   const [, drag] = useDrag({
     type: ItemType,
     end(item: unknown, monitor) {
-      if (!monitor.didDrop()) {
-        return;
+      const point = monitor.getDropResult<Point>();
+      if (!point) {
+        return; // not dropped on the canvas
       }
 
-      const point: Point = monitor.getDropResult();
       const newPosition = newComponentPosition(point);
       onCreate(newPosition);
     }
@@ -55,11 +56,11 @@ function useNewComponentPosition(definition: ComponentDefinition) {
   return useCallback((userPos: Point) => {
     // Create fake component to get its rect
     const fakeComponent: Component = {
-      id: null,
+      id: '',
       templateId: null,
-      componentId: null,
+      componentId: '',
       external: false,
-      bindings: null,
+      bindings: {},
       config: {}, 
       position: { x: 0, y: 0 },
       definition

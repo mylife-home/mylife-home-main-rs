@@ -99,7 +99,7 @@ const UnsafePropertiesControl: FunctionComponent<{ id: string }> = ({ id }) => {
 };
 
 const DuplicateButton: FunctionComponent<{ id: string }> = ({ id }) => {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const views = useViewList();
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {

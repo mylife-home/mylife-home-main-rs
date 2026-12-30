@@ -28,7 +28,7 @@ const Configuration: FunctionComponent = () => {
     <Group title="Configuration" collapse>
       {definition.configIds.map((id => {
         const configItem = definition.config[id];
-        const configValue = component.config[id];
+        const configValue = component.config?.[id];
 
         return (
           <Item key={id} title={id}>
@@ -44,7 +44,8 @@ export default Configuration;
 
 function useConfigure() {
   const tabId = useTabPanelId();
-  const componentId = useSelector(useCallback((state: AppState) => getSelectedComponent(state, tabId), [tabId]));
+  // the panel is only shown with a selected component
+  const componentId = useSelector(useCallback((state: AppState) => getSelectedComponent(state, tabId), [tabId]))!;
   const dispatch = useAppDispatch();
 
   return useCallback((configId: string, configValue: any) => {
@@ -148,6 +149,6 @@ function parseNumber(value: string, type: 'float' | 'int') {
   return isNaN(number) ? 0 : number;
 }
 
-function isExported(template: Template, componentId: string, configId: string) {
+function isExported(template: Template | undefined, componentId: string, configId: string) {
   return !!template && !!Object.values(template.exports.config).find(item => item.component === componentId && item.configName === configId);
 }

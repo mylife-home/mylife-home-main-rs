@@ -42,7 +42,7 @@ interface ListContextProps {
   onOpen: OpenCallback;
 }
 
-const ListContext = createContext<ListContextProps>(null);
+const ListContext = createContext<ListContextProps>(null!); // always read under a provider
 
 export interface ProjectListProps {
   title: string;
@@ -157,7 +157,9 @@ const RenameButton: FunctionComponent<{ id: string }> = ({ id }) => {
   );
 };
 
-function useNewNameDialog(title: string, message: string, existingIds: string[], id: string = null) {
+type NewNameResult = { status: 'ok'; newId: string; } | { status: 'cancel'; newId?: undefined; };
+
+function useNewNameDialog(title: string, message: string, existingIds: string[], id?: string) {
   const showInput = useInputDialog();
 
   const options = {
@@ -177,10 +179,10 @@ function useNewNameDialog(title: string, message: string, existingIds: string[],
     },
   };
 
-  return async () => {
+  return async (): Promise<NewNameResult> => {
     const { status, text: newId } = await showInput(options);
-    if (id && id === newId) {
-      // transform into cancel
+    // an unchanged name is a cancel
+    if (status === 'cancel' || (id && id === newId)) {
       return { status: 'cancel' };
     }
 

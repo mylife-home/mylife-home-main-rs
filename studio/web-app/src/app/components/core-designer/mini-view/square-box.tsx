@@ -37,7 +37,7 @@ export interface Size {
 
 const DEFAULT_SIZE: Size = { width: 0, height: 0 };
 
-export function useSize(ref: React.MutableRefObject<HTMLElement>): Size {
+export function useSize(ref: React.RefObject<HTMLElement | null>): Size {
   const [size, setSize] = useState<Size>(DEFAULT_SIZE);
  
   useLayoutEffect(() => {

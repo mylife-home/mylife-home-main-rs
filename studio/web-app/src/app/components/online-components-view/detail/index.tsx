@@ -7,7 +7,7 @@ import Plugin from './plugin';
 import Component from './component';
 import State from './state';
 
-const Detail: FunctionComponent<{ selection: Selection }> = ({ selection }) => {
+const Detail: FunctionComponent<{ selection: Selection | null }> = ({ selection }) => {
   if (!selection) {
     return <None />;
   }

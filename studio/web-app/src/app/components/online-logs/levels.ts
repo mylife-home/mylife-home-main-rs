@@ -48,11 +48,11 @@ const LEVEL_COLORS: Record<string, string> = {
   trace: '#555555', // white
 };
 
-export function getLevelStyle(theme: Theme, level: Level): CSSObject {
+export function getLevelStyle(theme: Theme, level: Level | undefined): CSSObject {
   if (level?.id === 'fatal') {
     // inverse
     return { color: theme.palette.background.default, background: theme.palette.text.primary };
   }
 
-  return { color: LEVEL_COLORS[level?.id] };
+  return { color: level && LEVEL_COLORS[level.id] };
 }

@@ -119,5 +119,5 @@ function useSetStyle(id: string) {
   const { styleId } = useSelector((state: AppState) => getStyle(state, id));
   const dispatch = useAppDispatch();
 
-  return useCallback((properties: object) => dispatch(setStyle({ tabId, style: { id, styleId, properties } })), [dispatch, tabId, id, styleId]);
+  return useCallback((properties: object) => dispatch(setStyle({ tabId, style: { styleId, properties } })), [dispatch, tabId, styleId]);
 }

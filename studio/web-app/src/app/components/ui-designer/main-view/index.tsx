@@ -11,17 +11,18 @@ import Components from './components';
 const Main: FunctionComponent = () => {
   const { selection } = useSelection();
 
+  // id is always set for a window or a template
   switch (selection.type) {
     case 'project':
       return <Project />;
     case 'windows':
       return <Windows />;
     case 'window':
-      return <Window id={selection.id} />;
+      return <Window id={selection.id!} />;
     case 'templates':
       return <Templates />;
     case 'template':
-      return <Template id={selection.id} />;
+      return <Template id={selection.id!} />;
     case 'resources':
       return <Resources />;
     case 'styles':

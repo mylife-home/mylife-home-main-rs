@@ -2,8 +2,8 @@ import { FunctionComponent } from 'react';
 import TextField from '@mui/material/TextField';
 
 export interface StringEditorProps {
-  value: string;
-  onChange: (value: string) => void;
+  value: string | null;
+  onChange: (value: string | null) => void; // null if empty
   rows?: number;
 }
 

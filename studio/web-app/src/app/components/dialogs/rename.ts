@@ -1,5 +1,7 @@
 import { useInputDialog } from './input';
 
+export type RenameResult = { status: 'ok'; newName: string; } | { status: 'cancel'; newName?: undefined; };
+
 export function useRenameDialog(existingNames: string[], currentName: string, message: string) {
   const showInput = useInputDialog();
 
@@ -20,10 +22,10 @@ export function useRenameDialog(existingNames: string[], currentName: string, me
     }
   };
 
-  return async () => {
+  return async (): Promise<RenameResult> => {
     const { status, text: newName } = await showInput(options);
-    if (currentName === newName) {
-      // transform into cancel
+    // an unchanged name is a cancel
+    if (status === 'cancel' || currentName === newName) {
       return { status: 'cancel' };
     }
 

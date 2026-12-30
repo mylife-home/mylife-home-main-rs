@@ -25,7 +25,9 @@ const TemplateSelector: FunctionComponent<TemplateSelectorProps> = ({ nullable =
       renderInput={(params) => <TextField {...params} variant="outlined" />}
       value={value}
       onChange={(event, newValue) => {
-        onChange(newValue);
+        if (newValue) {
+          onChange(newValue);
+        }
       }}
     />
   );

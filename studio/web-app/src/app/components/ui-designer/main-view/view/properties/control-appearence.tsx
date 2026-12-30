@@ -62,42 +62,38 @@ const PropertiesControlAppearence: FunctionComponent<{ id: string }> = ({ id }) 
         <FormControlLabel value="text" control={<Radio color="primary" />} label="Texte" />
       </RadioGroup>
 
-      {getAppearenceElement(appearence, control, templateId, update)}
+      {getAppearenceElement(control, templateId, update)}
     </Group>
   );
 };
 
 export default PropertiesControlAppearence;
 
-function getAppearenceElement(appearence: Appearence, control: UiControl, templateId: string, update: (props: Partial<UiControl>) => void) {
-  switch (appearence) {
-    case 'display': {
-      const { display } = control;
-      const updateDisplay = (props: Partial<UiControlDisplayData>) => {
-        const newDisplay = { ...display, ...props };
-        update({ display: newDisplay });
-      };
+function getAppearenceElement({ display, text }: UiControl, templateId: string | null, update: (props: Partial<UiControl>) => void) {
+  if (display) {
+    const updateDisplay = (props: Partial<UiControlDisplayData>) => {
+      update({ display: { ...display, ...props } });
+    };
 
-      return <PropertiesControlDisplay display={display} templateId={templateId} update={updateDisplay} />;
-    }
-
-    case 'text': {
-      const { text } = control;
-      const updateText = (props: Partial<UiControlTextData>) => {
-        const newText = { ...text, ...props };
-        update({ text: newText });
-      };
-
-      return <PropertiesControlText text={text} update={updateText} />;
-    }
+    return <PropertiesControlDisplay display={display} templateId={templateId} update={updateDisplay} />;
   }
+
+  if (text) {
+    const updateText = (props: Partial<UiControlTextData>) => {
+      update({ text: { ...text, ...props } });
+    };
+
+    return <PropertiesControlText text={text} update={updateText} />;
+  }
+
+  return null;
 }
 
-const PropertiesControlDisplay: FunctionComponent<{ display: UiControlDisplayData; templateId: string; update: (props: Partial<UiControlDisplayData>) => void }> = ({ display, templateId, update }) => {
+const PropertiesControlDisplay: FunctionComponent<{ display: UiControlDisplayData; templateId: string | null; update: (props: Partial<UiControlDisplayData>) => void }> = ({ display, templateId, update }) => {
   const memberValueType = useSelector((state: AppState) => getComponentMemberValueType(state, templateId, display.componentId, display.componentState));
   const { onNew, onRemove, onUpdate } = useArrayManager(display, update, 'map', createNewControlDisplayMapItem);
 
-  const componentChange = (newValue: ComponentAndMember, newMemberValueType: string) => {
+  const componentChange = (newValue: ComponentAndMember, newMemberValueType: string | undefined) => {
     const props: Partial<Mutable<UiControlDisplayData>> = {
       componentId: newValue.component,
       componentState: newValue.member,
@@ -164,7 +160,7 @@ const PropertiesControlText: FunctionComponent<{ text: UiControlTextData; update
   return (
     <>
       <Item title={'Format'}>
-        <StringEditor value={text.format} onChange={(value) => update({ format: value })} rows={3} />
+        <StringEditor value={text.format} onChange={(value) => update({ format: value ?? '' })} rows={3} />
         <Tooltip title="Editer">
           <IconButton onClick={onEdit}>
             <CodeIcon />
@@ -182,7 +178,7 @@ const PropertiesControlText: FunctionComponent<{ text: UiControlTextData; update
 
       {text.context.map((item, index) => (
         <Item key={index}>
-          <StringEditor value={item.id} onChange={(value) => onUpdate(index, { id: value })} />
+          <StringEditor value={item.id} onChange={(value) => onUpdate(index, { id: value ?? '' })} />
           <SecondEditor>
             <ComponentMemberSelector
               memberType={MemberType.STATE}

@@ -48,7 +48,6 @@ export const Section: FunctionComponent<SectionProps> = ({ title, icon, onClick 
 
 export const Item: FunctionComponent<ItemProps> = ({ title, icon, onClick, secondary }) => {
   const Icon = icon;
-  const SecondaryIcon = secondary?.icon;
 
   return (
     <ListItem
@@ -56,7 +55,7 @@ export const Item: FunctionComponent<ItemProps> = ({ title, icon, onClick, secon
       secondaryAction={secondary && (
         <Tooltip title={secondary.tooltip}>
           <IconButton edge="end" onClick={secondary.onClick}>
-            <SecondaryIcon />
+            <secondary.icon />
           </IconButton>
         </Tooltip>
       )}

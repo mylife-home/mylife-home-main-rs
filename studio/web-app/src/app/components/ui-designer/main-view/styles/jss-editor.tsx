@@ -20,7 +20,7 @@ const JssEditor: FunctionComponent<{ value: string; onChange?: (newValue: string
       editorDidMount={editor => { editor.setSize('100%', '100%'); }}
       options={finalOptions}
       value={value}
-      onBeforeChange={onChange && ((editor, data, value) => onChange(value))}
+      onBeforeChange={(editor, data, value) => onChange?.(value)}
     />
   );
 };

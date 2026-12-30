@@ -70,9 +70,9 @@ export const setDefaultWindow = createProjectCall('ui-designer/setDefaultWindow'
 });
 
 export const setResource = createProjectCall('ui-designer/setResource', {
-  mapper({ tabId, resource }: { tabId: string; resource: UiResource; }) {
-    const { id, resourceId, ...resourceData } = resource;
-    const callData: UiProjectCall = { operation: 'set-resource', id: resourceId, resource: resourceData };
+  mapper({ tabId, resource }: { tabId: string; resource: Omit<UiResource, 'id'>; }) {
+    const { resourceId, mime, data } = resource;
+    const callData: UiProjectCall = { operation: 'set-resource', id: resourceId, resource: { mime, data } };
     return { tabId, callData };
   },
 });
@@ -94,9 +94,9 @@ export const renameResource = createProjectCall('ui-designer/renameResource', {
 });
 
 export const setStyle = createProjectCall('ui-designer/setStyle', {
-  mapper({ tabId, style }: { tabId: string; style: UiStyle; }) {
-    const { id, styleId, ...styleData } = style;
-    const callData: UiProjectCall = { operation: 'set-style', id: styleId, style: styleData };
+  mapper({ tabId, style }: { tabId: string; style: Omit<UiStyle, 'id'>; }) {
+    const { styleId, properties } = style;
+    const callData: UiProjectCall = { operation: 'set-style', id: styleId, style: { properties } };
     return { tabId, callData };
   },
 });

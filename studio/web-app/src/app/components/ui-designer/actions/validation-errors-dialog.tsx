@@ -14,14 +14,17 @@ import { ElementPathNode } from '../main-view/common/element-path-breadcrumbs';
 import { UiValidationError, UiElementPathNode } from '../../../api/project-manager';
 
 export function useShowValidationErrorsDialog() {
+  // both set before the dialog is shown
   const [treeData, setTreeData] = useState<TreeData>();
   const [onClose, setOnClose] = useState<() => void>();
 
   const [showModal, hideModal] = useModal(
     ({ in: open, onExited }: TransitionProps) => {
+      const { roots, nodeIds, errorsCount } = treeData!;
+
       const close = () => {
         hideModal();
-        onClose();
+        onClose!();
       };
 
       const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -40,13 +43,13 @@ export function useShowValidationErrorsDialog() {
           <DialogContent dividers>
             <DialogText value={'Le projet a les erreurs de validation suivantes :'} />
 
-            <SimpleTreeView sx={{ maxHeight: '50vh', overflowY: 'auto', border: 1, borderColor: 'divider' }} defaultExpandedItems={treeData.nodeIds}>
-              {treeData.roots.map((node) => (
+            <SimpleTreeView sx={{ maxHeight: '50vh', overflowY: 'auto', border: 1, borderColor: 'divider' }} defaultExpandedItems={nodeIds}>
+              {roots.map((node) => (
                 <TreeNode node={node} key={node.id} />
               ))}
             </SimpleTreeView>
 
-            <DialogText value={`${treeData.errorsCount} erreurs`} />
+            <DialogText value={`${errorsCount} erreurs`} />
           </DialogContent>
 
           <DialogActions>
@@ -122,10 +125,9 @@ interface PathNode extends Node {
 
 function buildTreeData(errors: UiValidationError[]) {
   const nodeIds: string[] = [];
-  const fakeRoot: PathNode = {
+  const fakeRoot: Node = {
     id: '',
     type: 'path',
-    node: null,
     children: [],
   };
 

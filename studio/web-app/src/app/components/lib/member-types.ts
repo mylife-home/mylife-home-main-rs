@@ -54,6 +54,10 @@ export function parseType(value: string): Type {
 
 function runRegex(regex: RegExp, input: string, inputType: string) {
   const result = input.match(regex);
+  if (!result) {
+    throw new Error(`Invalid type: '${inputType}'`);
+  }
+
   const [, ...output] = result;
   return output;
 }

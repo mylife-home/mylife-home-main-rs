@@ -2,31 +2,31 @@ import { useMemo } from 'react';
 import type { UiControlTextContextItemData, UiControlTextData } from '../../../../api/project-manager';
 
 export interface TestResult {
-  result: string;
-  compileError: Error;
-  runtimeError: Error;
+  result: string | null;
+  compileError: Error | null;
+  runtimeError: Error | null;
 }
 
 export function useTextValueDetails(format: string, context: UiControlTextContextItemData[]): TestResult {
   interface CompileResult {
-    executor: (...args: any[]) => string;
-    compileError: Error;
+    executor: ((...args: any[]) => string) | null; // null on compile error
+    compileError: Error | null;
   }
 
-  const { executor, compileError } = useMemo(() => {
+  const { executor, compileError } = useMemo((): CompileResult => {
     const argNames = context.map(item => item.id).join(',');
   
     try {
       const executor = new Function(argNames, format) as (...args: any[]) => string;
-      return { executor, compileError: null } as CompileResult;
-    } catch (compileError) {
-      return { executor: null, compileError } as CompileResult;
+      return { executor, compileError: null };
+    } catch (err) {
+      return { executor: null, compileError: err as Error };
     }
   }, [format, context]);
 
-  return useMemo(() => {
-    if (compileError) {
-      return { result: null, compileError, runtimeError: null } as TestResult;
+  return useMemo((): TestResult => {
+    if (!executor) {
+      return { result: null, compileError, runtimeError: null };
     }
 
     const args = context.map(item => item.testValue);
@@ -37,9 +37,9 @@ export function useTextValueDetails(format: string, context: UiControlTextContex
         throw new Error(`Result type is not a string: '${result}'`);
       }
 
-      return { result, compileError: null, runtimeError: null } as TestResult;
-    } catch (runtimeError) {
-      return { result: null, compileError: null, runtimeError } as TestResult;
+      return { result, compileError: null, runtimeError: null };
+    } catch (err) {
+      return { result: null, compileError: null, runtimeError: err as Error };
     }
 
   }, [context, executor, compileError]);

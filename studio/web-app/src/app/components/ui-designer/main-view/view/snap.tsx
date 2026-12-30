@@ -5,7 +5,7 @@ interface ContextProps {
   setValue: (value: number) => void;
 }
 
-const Context = createContext<ContextProps>(null);
+const Context = createContext<ContextProps>(null!); // always read under a provider
 
 export const SnapContextProvider: FunctionComponent<PropsWithChildren> = ({ children}) => {
   const [value, setValue] = useState<number>(1);

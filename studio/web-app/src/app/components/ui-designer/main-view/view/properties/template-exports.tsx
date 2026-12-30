@@ -141,10 +141,14 @@ const NewItem: FunctionComponent = () => {
   const getTemplateCandidateExports = useMemo(() => makeGetTemplateCandidateExports(), []);
   const candidates = useTabSelector(getTemplateCandidateExports);
   const [id, setId] = useState<string>('');
-  const [member, setMember] = useState<MemberItem>(null);
+  const [member, setMember] = useState<MemberItem | null>(null);
   const { valid, reason } = useMemo(() => validateId(id, existingIds), [id, existingIds]);
 
   const onNewClick = useCallback(() => {
+    if (!member) {
+      return;
+    }
+
     setExport(id, member.memberType, member.valueType);
     setMember(null);
     setId('');
@@ -175,14 +179,14 @@ function validateId(value: string, existingIds: string[]): { valid: boolean, rea
   return { valid: true };
 }
 
-const MemberSelector: FunctionComponent<{ list: MemberItem[]; value: MemberItem; onSelect: (value: MemberItem) => void; }> = ({ list, value, onSelect }) => {
+const MemberSelector: FunctionComponent<{ list: MemberItem[]; value: MemberItem | null; onSelect: (value: MemberItem | null) => void; }> = ({ list, value, onSelect }) => {
   const [inputValue, setInputValue] = useState('');
 
   return (
     <Autocomplete
       sx={{ ml: 1, flex: 1 }}
       value={value}
-      onChange={(event, newValue: MemberItem) => {
+      onChange={(event, newValue: MemberItem | null) => {
         onSelect(newValue);
         setInputValue('');
       }}
@@ -222,15 +226,16 @@ function isOptionEqualToValue(option: MemberItem, value: MemberItem) {
   return option.memberType === value.memberType && option.valueType === value.valueType;
 }
 
-type DialogResult = { status: 'ok' | 'cancel'; bulkPatterns?: { [exportId: string]: string; } };
+type DialogResult = { status: 'ok'; bulkPatterns: { [exportId: string]: string; }; } | { status: 'cancel'; bulkPatterns?: undefined; };
 
 function useBulkPatternEditor() {
+  // both set before the dialog is shown
   const [initialExports, setInitialExports] = useState<{ [exportId: string]: UiTemplateExport; }>();
   const [onResult, setOnResult] = useState<(result: DialogResult) => void>();
 
   const [showModal, hideModal] = useModal(({ in: open, onExited }: TransitionProps) => {
     return (
-      <BulkPatternDialog open={open} hideModal={hideModal} onExited={onExited} initialExports={initialExports} onResult={onResult} />
+      <BulkPatternDialog open={open} hideModal={hideModal} onExited={onExited} initialExports={initialExports!} onResult={onResult!} />
     );
   }, [initialExports, onResult]);
 
@@ -247,7 +252,7 @@ function useBulkPatternEditor() {
 interface BulkPatternDialogProps {
   open: boolean;
   hideModal: () => void;
-  onExited: () => void;
+  onExited?: () => void;
   initialExports: { [exportId: string]: UiTemplateExport; };
   onResult: (result: DialogResult) => void;
 }
@@ -263,7 +268,9 @@ const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hi
   useEffect(() => {
     const values: typeof bulkPatterns = {};
     for(const [exportId, { bulkPattern }] of Object.entries(initialExports)) {
-      values[exportId] = bulkPattern;
+      if (bulkPattern) {
+        values[exportId] = bulkPattern;
+      }
     }
 
     setBulkPatterns(values);
@@ -291,8 +298,7 @@ const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hi
           const Icon = getMemberIcon(memberType);
 
           const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-            const { value } = e.target;
-            updateBulkPattern(exportId, value || null);
+            updateBulkPattern(exportId, e.target.value);
           };
         
           return (

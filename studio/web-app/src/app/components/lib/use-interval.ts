@@ -3,7 +3,7 @@ import { useRef, useEffect } from 'react';
 export type Callback = () => void;
 
 export function useInterval(callback: Callback, delay: number) {
-  const savedCallback = useRef<Callback>(null);
+  const savedCallback = useRef(callback);
 
   useEffect(
     () => {

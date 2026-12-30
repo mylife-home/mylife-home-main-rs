@@ -85,12 +85,8 @@ interface Instance {
   changes: Change[];
 }
 
-function buildChanges(changes: DeployChanges, bindingsInstanceName: string) {
+function buildChanges(changes: DeployChanges, bindingsInstanceName = '(A définir)') {
   const instancesMap = new Map<string, Change[]>();
-
-  if (!bindingsInstanceName) {
-    bindingsInstanceName = '(A définir)';
-  }
 
   for (const change of changes.components) {
     const list = getInstance(change.instanceName);
@@ -105,7 +101,7 @@ function buildChanges(changes: DeployChanges, bindingsInstanceName: string) {
   const instances: Instance[] = [];
 
   for (const name of Array.from(instancesMap.keys()).sort()) {
-    const changes = instancesMap.get(name);
+    const changes = getInstance(name);
     instances.push({ name, changes });
 
     changes.sort(changeComparer);

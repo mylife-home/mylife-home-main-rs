@@ -25,8 +25,8 @@ export interface Config {
   };
 }
 
-export const ConfigContext = createContext<Config>(null);
+export const ConfigContext = createContext<Config>(null!); // always read under a provider
 
 export type NodeRepository = Map<string, { type: NodeType; id: string }>;
 
-export const NodeRepositoryContext = createContext<NodeRepository>(null);
+export const NodeRepositoryContext = createContext<NodeRepository>(null!); // always read under a provider

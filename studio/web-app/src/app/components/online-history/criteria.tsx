@@ -40,8 +40,8 @@ function useTextValue(criteria: CriteriaDefinition, setCriteria: SetCriteria, ke
   return [value, changeValue];
 }
 
-function useTypesValue(criteria: CriteriaDefinition, setCriteria: SetCriteria): [HistoryItemType[], (newValue: HistoryItemType[]) => void] {
-  const changeValue = useCallback((newValue: HistoryItemType[]) => {
+function useTypesValue(criteria: CriteriaDefinition, setCriteria: SetCriteria): [HistoryItemType[] | null, (newValue: HistoryItemType[] | null) => void] {
+  const changeValue = useCallback((newValue: HistoryItemType[] | null) => {
     setCriteria(prevState => ({ ...prevState, types: newValue }));
   }, [setCriteria]);
 

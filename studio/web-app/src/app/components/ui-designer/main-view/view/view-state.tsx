@@ -8,11 +8,11 @@ import { useSnackbar } from '../../../dialogs/snackbar';
 import { AppState } from '../../../../store/types';
 import { setWindowProperties, setTemplateProperties, newControl, newTemplateInstance, setControlProperties, cloneControl, clearControl, renameControl, clearTemplateInstance, renameTemplateInstance, cloneTemplateInstance, moveTemplateInstance, setTemplateInstanceTemplate, setTemplateInstanceBindings, clearTemplateExport, setTemplateExport, setTemplateBulkPatterns } from '../../../../store/ui-designer/actions';
 import { getControl, getView, getWindow, getTemplate, getControlsMap, getTemplateInstancesMap, getTemplateInstance } from '../../../../store/ui-designer/selectors';
-import { UiWindow, UiTemplate, UiControl, UiViewType, MemberType } from '../../../../store/ui-designer/types';
+import { UiWindow, UiTemplate, UiTemplateInstanceBinding, UiControl, UiViewType, MemberType } from '../../../../store/ui-designer/types';
 import { Position } from './canvas/types';
 
-export type SelectionType = 'view' | 'control' | 'template-instance';
-type Selection = { type: SelectionType; id: string; };
+type ElementType = 'control' | 'template-instance';
+export type Selection = { type: 'view'; id: null; } | { type: ElementType; id: string; };
 
 interface ContextProps {
   viewType: UiViewType;
@@ -22,7 +22,7 @@ interface ContextProps {
   setSelection: React.Dispatch<React.SetStateAction<Selection>>;
 }
 
-const Context = createContext<ContextProps>(null);
+const Context = createContext<ContextProps>(null!); // always read under a provider
 
 export const ViewStateProvider: FunctionComponent<PropsWithChildren<{ viewType: UiViewType; viewId: string; }>> = ({ viewType, viewId, children }) => {
   const { selection, setSelection } = useSelectionFactory(viewType, viewId);
@@ -196,7 +196,7 @@ export function useTemplateInstanceState(id: string) {
   const dispatch = useAppDispatch();
   const getExistingTemplateInstanceNames = useGetExistingTemplateInstanceNames();
 
-  const move = useCallback((x: number, y: number) => {
+  const move = useCallback((x: number | null, y: number | null) => {
     dispatch(moveTemplateInstance({ templateInstanceId: id, x, y }));
   }, [dispatch, id]);
 
@@ -204,11 +204,11 @@ export function useTemplateInstanceState(id: string) {
     dispatch(setTemplateInstanceTemplate({ templateInstanceId: id, templateId }));
   }, [dispatch, id]);
 
-  const setBinding = useCallback((exportId: string, componentId: string, memberName: string) => {
+  const setBinding = useCallback((exportId: string, componentId: string | null, memberName: string | null) => {
     dispatch(setTemplateInstanceBindings({ templateInstanceId: id, bindings: { [exportId]: { componentId, memberName } } }));
   }, [dispatch, id]);
 
-  const setBindings = useCallback((bindings: { [exportId: string]: { componentId: string, memberName: string } }) => {
+  const setBindings = useCallback((bindings: { [exportId: string]: UiTemplateInstanceBinding }) => {
     dispatch(setTemplateInstanceBindings({ templateInstanceId: id, bindings }));
   }, [dispatch, id]);
 
@@ -330,7 +330,7 @@ export function useSelectableElementList() {
       throw new Error(`Bad value: '${value}'`);
     }
 
-    const type = value.substring(0, sepPos) as SelectionType;
+    const type = value.substring(0, sepPos) as ElementType;
     const id = value.substring(sepPos + 1);
 
     setSelection({ type, id });

@@ -15,12 +15,12 @@ import LevelSelector from './level-selector';
 export type CriteriaDisplay = 'console' | 'table';
 
 export interface CriteriaDefinition {
-  name: string;
-  instance: string;
-  message: string;
-  error: boolean;
-  levelMin: number;
-  levelMax: number;
+  name: string | null;
+  instance: string | null;
+  message: string | null;
+  error: boolean | null;
+  levelMin: number | null;
+  levelMax: number | null;
   display: CriteriaDisplay;
 }
 
@@ -84,15 +84,15 @@ function useTextValue(criteria: CriteriaDefinition, setCriteria: SetCriteria, ke
   return [value, changeValue];
 }
 
-function useCheckboxValue(criteria: CriteriaDefinition, setCriteria: SetCriteria, key: keyof CriteriaDefinition): [boolean, boolean, () => void] {
-  const changeValue = useCallback(() => setCriteria(prevState => ({ ...prevState, [key]: getTriStateNext(prevState[key] as boolean) })), [setCriteria, key]);
-  const value = criteria[key] as boolean;
+function useCheckboxValue(criteria: CriteriaDefinition, setCriteria: SetCriteria, key: 'error'): [boolean, boolean, () => void] {
+  const changeValue = useCallback(() => setCriteria(prevState => ({ ...prevState, [key]: getTriStateNext(prevState[key]) })), [setCriteria, key]);
+  const value = criteria[key];
   const checked = value === true;
   const indeterminate = value === null;
   return [checked, indeterminate, changeValue];
 }
 
-function getTriStateNext(value: boolean) {
+function getTriStateNext(value: boolean | null) {
   switch(value) {
     case null:
       return true;
@@ -103,31 +103,31 @@ function getTriStateNext(value: boolean) {
   }
 }
 
-function useLevelMinValue(criteria: CriteriaDefinition, setCriteria: SetCriteria): [number, (newValue: number) => void] {
-  const setValue = useCallback((levelMin: number) => {
+function useLevelMinValue(criteria: CriteriaDefinition, setCriteria: SetCriteria): [number | null, (newValue: number | null) => void] {
+  const setValue = useCallback((levelMin: number | null) => {
     setCriteria(prevState => ({ ...prevState, levelMin, levelMax: computeNewMax(prevState.levelMax, levelMin) }));
   }, [setCriteria]);
   return [criteria.levelMin, setValue];
 }
 
-function useLevelMaxValue(criteria: CriteriaDefinition, setCriteria: SetCriteria): [number, (newValue: number) => void] {
-  const setValue = useCallback((levelMax: number) => {
+function useLevelMaxValue(criteria: CriteriaDefinition, setCriteria: SetCriteria): [number | null, (newValue: number | null) => void] {
+  const setValue = useCallback((levelMax: number | null) => {
     setCriteria(prevState => ({ ...prevState, levelMin: computeNewMin(prevState.levelMin, levelMax), levelMax }));
   }, [setCriteria]);
   return [criteria.levelMax, setValue];
 }
 
-function computeNewMax(prevMax: number, newMin: number) {
+function computeNewMax(prevMax: number | null, newMin: number | null) {
   return prevMax === null || newMin === null || prevMax >= newMin ? prevMax : newMin;
 }
 
-function computeNewMin(prevMin: number, newMax: number) {
+function computeNewMin(prevMin: number | null, newMax: number | null) {
   return prevMin === null || newMax === null || prevMin <= newMax ? prevMin : newMax;
 }
 
 function useDisplayValue(criteria: CriteriaDefinition, setCriteria: SetCriteria): [CriteriaDisplay, (newValue: CriteriaDisplay) => void] {
   const changeValue = useCallback((newValue: CriteriaDisplay) => {
-    setCriteria(prevState => ({ ...prevState, display: newValue || null }));
+    setCriteria(prevState => ({ ...prevState, display: newValue }));
   }, [setCriteria]);
 
   return [criteria.display, changeValue];

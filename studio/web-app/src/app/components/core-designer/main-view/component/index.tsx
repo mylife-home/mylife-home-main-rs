@@ -156,7 +156,7 @@ const ComponentLayout: FunctionComponent<ComponentLayoutProps> = ({ componentId,
             <Property
               key={index}
               yIndex={yIndex.next()}
-              highlight={bindingDndInfo && isBindingTarget(bindingDndInfo.source, item.bindingSource)}
+              highlight={!!bindingDndInfo && isBindingTarget(bindingDndInfo.source, item.bindingSource)}
               exported={item.exported}
               icon='state'
               primary={item.id}
@@ -172,7 +172,7 @@ const ComponentLayout: FunctionComponent<ComponentLayoutProps> = ({ componentId,
             <Property
               key={index}
               yIndex={yIndex.next()}
-              highlight={bindingDndInfo && isBindingTarget(bindingDndInfo.source, item.bindingSource)}
+              highlight={!!bindingDndInfo && isBindingTarget(bindingDndInfo.source, item.bindingSource)}
               exported={item.exported}
               icon='action'
               primary={item.id}
@@ -346,7 +346,7 @@ function createIndexManager() {
   };
 }
 
-function buildMembers(template: Template, componentId: string, properties: types.ComponentDefinitionProperties, ids: string[]) {
+function buildMembers(template: Template | undefined, componentId: string, properties: types.ComponentDefinitionProperties, ids: string[]) {
   return ids.map(id => {
     const exported = !!template && !!Object.values(template.exports.members).find(item => item.component === componentId && item.member === id);
     const member = properties.members[id];
@@ -355,11 +355,11 @@ function buildMembers(template: Template, componentId: string, properties: types
   });
 }
 
-function buildConfig(template: Template, componentId: string, properties: types.ComponentDefinitionProperties, config: ComponentConfiguration) {
+function buildConfig(template: Template | undefined, componentId: string, properties: types.ComponentDefinitionProperties, config: ComponentConfiguration | null) {
   return properties.configIds.map(id => {
     const exported = !!template && !!Object.values(template.exports.config).find(item => item.component === componentId && item.configName === id);
     const type = properties.config[id].valueType;
-    const value = config[id];
+    const value = config?.[id];
     return { id, exported, secondary: renderConfigValue(type, value, exported) };
   });
 }

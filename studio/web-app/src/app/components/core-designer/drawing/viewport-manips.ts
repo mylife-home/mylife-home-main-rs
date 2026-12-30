@@ -84,7 +84,7 @@ function lockScale(value: number) {
   return value;
 }
 
-export function useCursorPositionConverter(stage: Konva.Stage) {
+export function useCursorPositionConverter(stage: Konva.Stage | null) {
   const { viewInfo } = useViewInfo();
   const { viewport } = viewInfo;
   const rect = stage ? stage.container().getBoundingClientRect() : { x: 0, y: 0 };

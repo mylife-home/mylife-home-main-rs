@@ -68,7 +68,7 @@ const Member: FunctionComponent<{ name: string }> = ({ name }) => {
   );
 };
 
-const MemberTitle: FunctionComponent<{ memberType: types.MemberType; name: string; description: string; }> = ({ memberType, name, description }) => {
+const MemberTitle: FunctionComponent<{ memberType: types.MemberType; name: string; description: string | null; }> = ({ memberType, name, description }) => {
   const MemberIcon = getMemberIcon(memberType);
 
   return (
@@ -131,7 +131,7 @@ function getBindingDisplay(binding: types.Binding, componentsMap: { [id: string]
 }
 
 const NewBindingButton: FunctionComponent<{ memberName: string; }> = ({ memberName }) => {
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -170,7 +170,7 @@ const NewBindingButton: FunctionComponent<{ memberName: string; }> = ({ memberNa
 };
 
 const NewBindingPopoverContent: FunctionComponent<{ memberName: string; onClose: () => void; }> = ({ memberName, onClose }) => {
-  const componentId = useTabSelector(getSelectedComponent);
+  const componentId = useTabSelector(getSelectedComponent)!; // the panel is only shown with a selected component
   const list = useTabSelector((state, tabId) => getNewBindingHalfList(state, tabId, componentId, memberName));
   const newBinding = useNewBinding(memberName);
 
@@ -193,8 +193,10 @@ const NewBindingSelector: FunctionComponent<{ list: BindingHalf[]; onSelect: (va
     <Autocomplete
       sx={{ width: 300 }}
       value={null}
-      onChange={(event, newValue: BindingHalf) => {
-        onSelect(newValue);
+      onChange={(event, newValue: BindingHalf | null) => {
+        if (newValue) {
+          onSelect(newValue);
+        }
         setInputValue('');
       }}
       inputValue={inputValue}

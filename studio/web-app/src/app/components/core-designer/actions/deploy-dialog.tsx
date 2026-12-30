@@ -12,6 +12,7 @@ import { DeployChanges } from '../../../api/project-manager';
 import DeployChangesList from './deploy-changes-list';
 
 export function useShowDeployDialog() {
+  // both set before the dialog is shown
   const [changes, setChanges] = useState<DeployChanges>();
   const [onResult, setOnResult] = useState<(value: ConfirmResult) => void>();
 
@@ -20,12 +21,12 @@ export function useShowDeployDialog() {
 
       const cancel = () => {
         hideModal();
-        onResult({ status: 'cancel' });
+        onResult!({ status: 'cancel' });
       };
 
       const validate = () => {
         hideModal();
-        onResult({ status: 'ok' });
+        onResult!({ status: 'ok' });
       };
 
       const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -46,7 +47,7 @@ export function useShowDeployDialog() {
 
           <DialogContent dividers>
             <DialogText value={'Les changements suivants vont être effectués :'} />
-            <DeployChangesList changes={changes} />
+            <DeployChangesList changes={changes!} />
 
             <DialogSeparator />
             <DialogText value={'Continuer ?'} />

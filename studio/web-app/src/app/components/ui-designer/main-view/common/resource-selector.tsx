@@ -21,13 +21,14 @@ const EmptyIcon = styled('div')(iconStyle);
 
 export interface ResourceSelectorProps {
   nullable?: boolean;
-  value: string;
-  onChange: (value: string) => void;
+  value: string | null;
+  onChange: (value: string | null) => void;
 }
 
 const ResourceSelector: FunctionComponent<ResourceSelectorProps> = ({ nullable = false, value, onChange }) => {
   const resourcesIds = useTabSelector(getResourcesIds);
   const resourcesMap = useSelector(getResourcesMap);
+  const label = value ? resourcesMap[value]?.resourceId : undefined;
 
   return (
     <Autocomplete
@@ -36,9 +37,9 @@ const ResourceSelector: FunctionComponent<ResourceSelectorProps> = ({ nullable =
       sx={{ flex: 1 }}
       getOptionLabel={id => resourcesMap[id]?.resourceId || ''}
       renderOption={({ key, ...props }, option) => <li key={key} {...props}><OptionRenderer id={option} /></li>}
-      renderInput={(params) => <InputRenderer params={params} value={value} label={resourcesMap[value]?.resourceId} />}
+      renderInput={(params) => <InputRenderer params={params} value={value} label={label} />}
       value={value}
-      onChange={(event: any, newValue: string) => {
+      onChange={(event: any, newValue: string | null) => {
         onChange(newValue);
       }}
     />
@@ -47,7 +48,7 @@ const ResourceSelector: FunctionComponent<ResourceSelectorProps> = ({ nullable =
 
 export default ResourceSelector;
 
-const InputRenderer: FunctionComponent<{ params: AutocompleteRenderInputParams; value: string; label: string }> = ({ params, value, label }) => {
+const InputRenderer: FunctionComponent<{ params: AutocompleteRenderInputParams; value: string | null; label?: string }> = ({ params, value, label }) => {
   const editorValue = (params.slotProps.htmlInput as { value: string })?.value;
   const showImage = label && editorValue === label; // do not show image while editing
 

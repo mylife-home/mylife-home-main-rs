@@ -1,4 +1,4 @@
-import React, { FunctionComponent, PropsWithChildren, useCallback, useLayoutEffect, MutableRefObject, useState } from 'react';
+import { FunctionComponent, PropsWithChildren, useCallback, useLayoutEffect, RefObject, useState } from 'react';
 import useResizeObserver from '@react-hook/resize-observer';
 import Box from '@mui/material/Box';
 
@@ -13,7 +13,7 @@ export interface MetaDragEvent {
   position: { x: number; y: number; };
 }
 
-const Canvas: FunctionComponent<PropsWithChildren<{ stageRef: MutableRefObject<Konva.Stage>; onMetaDrag: (e: MetaDragEvent) => void; }>> = ({ stageRef, onMetaDrag, children }) => {
+const Canvas: FunctionComponent<PropsWithChildren<{ stageRef: RefObject<Konva.Stage | null>; onMetaDrag: (e: MetaDragEvent) => void; }>> = ({ stageRef, onMetaDrag, children }) => {
   const ref = useDroppable(stageRef.current);
   const { viewInfo } = useViewInfo();
 
@@ -51,7 +51,7 @@ const Canvas: FunctionComponent<PropsWithChildren<{ stageRef: MutableRefObject<K
 
 export default Canvas;
 
-function useStageContainerSize(stageRef: React.MutableRefObject<Konva.Stage>) {
+function useStageContainerSize(stageRef: RefObject<Konva.Stage | null>) {
   const { setViewContainer } = useViewInfo();
 
   useLayoutEffect(() => {
@@ -60,7 +60,7 @@ function useStageContainerSize(stageRef: React.MutableRefObject<Konva.Stage>) {
     }
   }, [stageRef.current]);
  
-  useResizeObserver(stageRef.current?.container(), (entry) => setViewContainer({ width: entry.contentRect.width, height: entry.contentRect.height }));
+  useResizeObserver(stageRef.current?.container() ?? null, (entry) => setViewContainer({ width: entry.contentRect.width, height: entry.contentRect.height }));
 }
 
 function useDragMoveHandler() {
@@ -76,7 +76,7 @@ function useDragMoveHandler() {
   }, [setContainerPosition]);
 }
 
-function useMetaSelect(stage: Konva.Stage, onMetaDrag: (e: MetaDragEvent) => void) {
+function useMetaSelect(stage: Konva.Stage | null, onMetaDrag: (e: MetaDragEvent) => void) {
   const convertCursorPosition = useCursorPositionConverter(stage);
   const [selecting, setSelecting] = useState(false);
 
@@ -98,7 +98,7 @@ function useMetaSelect(stage: Konva.Stage, onMetaDrag: (e: MetaDragEvent) => voi
     }
 
     setSelecting(true);
-    stage.draggable(false);
+    stage?.draggable(false);
     fireMetaDrag(e, 'start');
   }, [setSelecting, fireMetaDrag]);
 
@@ -112,7 +112,7 @@ function useMetaSelect(stage: Konva.Stage, onMetaDrag: (e: MetaDragEvent) => voi
   const onMouseUp = useCallback((e: Konva.KonvaEventObject<DragEvent>) => {
     if (selecting) {
       setSelecting(false);
-      stage.draggable(true);
+      stage?.draggable(true);
       fireMetaDrag(e, 'end');
     }
   }, [selecting, setSelecting, fireMetaDrag]);
@@ -120,15 +120,15 @@ function useMetaSelect(stage: Konva.Stage, onMetaDrag: (e: MetaDragEvent) => voi
   return { onMouseDown, onMouseMove, onMouseUp };
 }
 
-function useWheelHandler(stageRef: React.MutableRefObject<Konva.Stage>) {
+function useWheelHandler(stageRef: RefObject<Konva.Stage | null>) {
   const { wheelZoom } = useZoom();
 
   return useCallback((e: Konva.KonvaEventObject<WheelEvent>) => {
     e.evt.preventDefault();
 
-    const stage = stageRef.current;
-    const pointer = stage.getPointerPosition();
-
-    wheelZoom(pointer, e.evt.deltaY);
+    const pointer = stageRef.current?.getPointerPosition();
+    if (pointer) {
+      wheelZoom(pointer, e.evt.deltaY);
+    }
   }, [stageRef.current, wheelZoom]);
 }

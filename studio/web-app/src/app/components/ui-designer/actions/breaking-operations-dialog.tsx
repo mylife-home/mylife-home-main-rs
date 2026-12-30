@@ -14,19 +14,19 @@ import { UiBreakingOperation } from '../../../api/project-manager';
 import ElementPathBreadcrumbs from '../main-view/common/element-path-breadcrumbs';
 
 export function useShowBreakingOperationsDialog() {
-  const [breakingOperations, setBreakingOperations] = useState<UiBreakingOperation[]>();
-  const [onResult, setOnResult] = useState<(value: ConfirmResult) => void>();
+  const [breakingOperations, setBreakingOperations] = useState<UiBreakingOperation[]>([]);
+  const [onResult, setOnResult] = useState<(value: ConfirmResult) => void>(); // set before the dialog is shown
 
   const [showModal, hideModal] = useModal(
     ({ in: open, onExited }: TransitionProps) => {
       const cancel = () => {
         hideModal();
-        onResult({ status: 'cancel' });
+        onResult!({ status: 'cancel' });
       };
   
       const validate = () => {
         hideModal();
-        onResult({ status: 'ok' });
+        onResult!({ status: 'ok' });
       };
   
       const handleKeyDown = (e: React.KeyboardEvent) => {

@@ -37,9 +37,9 @@ const Styles: FunctionComponent = () => {
 
   const onNew = () =>
     fireAsync(async () => {
-      const { status, id } = await showNewNameDialog();
+      const { status, text: id } = await showNewNameDialog();
       if (status === 'ok') {
-        setStyle({ id: null, styleId: id, properties: {} });
+        setStyle({ styleId: id, properties: {} });
       }
     });
 
@@ -150,7 +150,7 @@ function useStylesActions() {
   const dispatch = useAppDispatch();
 
   return useMemo(() => ({
-    setStyle: (style: UiStyle) => dispatch(setStyle({ tabId, style })),
+    setStyle: (style: Omit<UiStyle, 'id'>) => dispatch(setStyle({ tabId, style })),
     clearStyle: (styleId: string) => dispatch(clearStyle({ styleId })),
     renameStyle: (styleId: string, newId: string) => dispatch(renameStyle({ styleId, newId })),
   }), [dispatch, tabId]);
@@ -162,7 +162,7 @@ function useNewNameDialog() {
   const stylesMap = useSelector(getStylesMap);
   const stylesNames = useMemo(() => stylesIds.map(id => stylesMap[id].styleId), [stylesIds, stylesMap]);
 
-  return async (initialId: string = null) => {
+  return (initialId?: string) => {
     const options = {
       title: 'Nouveau nom',
       message: 'Entrer un nom de style',
@@ -180,14 +180,13 @@ function useNewNameDialog() {
       },
     };
 
-    const { status, text: id } = await showDialog(options);
-    return { status, id };
+    return showDialog(options);
   };
 }
 
-function useSelection(): [string, (id: string) => void] {
+function useSelection(): [string | null, (id: string) => void] {
   const ids = useTabSelector(getStylesIds);
-  const [selection, select] = useState<string>(null);
+  const [selection, select] = useState<string | null>(null);
   const idSet = useMemo(() => new Set(ids), [ids]);
 
   // auto-reset selection to null if id does not exist anymore (deleted/renamed)
@@ -197,7 +196,7 @@ function useSelection(): [string, (id: string) => void] {
     }
   }, [selection, idSet]);
 
-  const finalSelection = idSet.has(selection) ? selection : null;
+  const finalSelection = selection && idSet.has(selection) ? selection : null;
 
   return [finalSelection, select];
 }

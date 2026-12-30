@@ -41,8 +41,8 @@ const Image: FunctionComponent<ImageProps> = ({ source, style, onLoad }) => {
 
 export default Image;
 
-export function useImageSizeWithElement(url: string): [Size, (e: SyntheticEvent<HTMLImageElement>) => void] {
-  const [size, setSize] = useState<Size>(null);
+export function useImageSizeWithElement(url: string): [Size | null, (e: SyntheticEvent<HTMLImageElement>) => void] {
+  const [size, setSize] = useState<Size | null>(null);
 
   const onLoad = useCallback((e: SyntheticEvent<HTMLImageElement>) => {
     const { naturalWidth: width , naturalHeight: height } = e.currentTarget;

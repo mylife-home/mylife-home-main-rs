@@ -148,7 +148,7 @@ const PreviewLabel: FunctionComponent<{ size?: Size; position?: Position }> = ({
   );
 };
 
-function computePreviewLabelText(size: Size, position: Position) {
+function computePreviewLabelText(size?: Size, position?: Position) {
   if(size) {
     return `${size.width} x ${size.height}`;
   }

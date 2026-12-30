@@ -27,7 +27,7 @@ const SnackbarCustomizedProvider: FunctionComponent<PropsWithChildren> = ({ chil
   const notistackRef = createRef<SnackbarProvider>();
 
   const onClickDismiss = (key: SnackbarKey) => () => { 
-    notistackRef.current.closeSnackbar(key);
+    notistackRef.current?.closeSnackbar(key);
   };
 
   return (

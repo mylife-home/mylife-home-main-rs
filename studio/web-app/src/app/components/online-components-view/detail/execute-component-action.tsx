@@ -193,7 +193,6 @@ const EnumEditor: FunctionComponent<EditorProps> = ({ uniqueId, type, onExecute 
         throw new Error('Valeur invalide.');
       }
     } catch (err) {
-      err.message = 'Valeur complexe invalide : ' + err.message; 
       onError(err);
       return;
     }

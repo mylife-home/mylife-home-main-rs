@@ -10,7 +10,7 @@ export interface UploadZoneProps {
 }
 
 const UploadZone: FunctionComponent<PropsWithChildren<UploadZoneProps>> = ({ className, children, onUploadFiles, accept, multiple = false }) => {
-  const { getRootProps, getInputProps, isDragActive, isDragReject } = useDropzone({ accept: accept && { [accept]: [] }, multiple, onDrop: onUploadFiles, noClick: true, noKeyboard: true, noPaste: true });
+  const { getRootProps, getInputProps, isDragActive, isDragReject } = useDropzone({ accept: accept ? { [accept]: [] } : undefined, multiple, onDrop: onUploadFiles, noClick: true, noKeyboard: true, noPaste: true });
   const borderColor = getBorderColor(isDragActive, isDragReject);
 
   return (

@@ -50,7 +50,7 @@ const ComponentList = styled('div')(({ theme }) => ({
 
 const Components: FunctionComponent = () => {
   const componentsIds = useTabSelector(getComponentsIds);
-  const [selection, setSelection] = useState<string>(null);
+  const [selection, setSelection] = useState<string | null>(null);
   
   const createSelectHandler = (id: string) => () => {
     setSelection(selection => selection === id ? null : id);
@@ -74,7 +74,7 @@ const Components: FunctionComponent = () => {
 export default Components;
 
 const ComponentItem: FunctionComponent<{ id: string; selected: boolean; select: () => void; }> = ({ id, selected, select }) => {
-  const { component, plugin } = useSelector((state: AppState) => getComponentAndPlugin(state, id));
+  const { component, plugin } = useSelector((state: AppState) => getComponentAndPlugin(state, id))!; // only existing components are listed
   const text = plugin.description ? `${plugin.module}:${plugin.name} - ${plugin.description}` : `${plugin.module}:${plugin.name}`;
 
   return (

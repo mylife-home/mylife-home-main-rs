@@ -25,7 +25,7 @@ export const TemplatesActions: FunctionComponent = () => {
 
   const onNew = () =>
     fireAsync(async () => {
-      const { status, id } = await showNewNameDialog();
+      const { status, text: id } = await showNewNameDialog();
       if (status === 'ok') {
         newTemplate(id);
       }
@@ -48,7 +48,7 @@ export const TemplateActions: FunctionComponent<{ id: string }> = ({ id }) => {
 
   const onDuplicate = () =>
     fireAsync(async () => {
-      const { status, id: newId } = await showNewNameDialog();
+      const { status, text: newId } = await showNewNameDialog();
       if (status === 'ok') {
         duplicate(newId);
       }
@@ -56,7 +56,7 @@ export const TemplateActions: FunctionComponent<{ id: string }> = ({ id }) => {
 
   const onRename = () =>
     fireAsync(async () => {
-      const { status, id: newId } = await showNewNameDialog(template.templateId);
+      const { status, text: newId } = await showNewNameDialog(template.templateId);
       if (status === 'ok') {
         rename(newId);
       }
@@ -149,7 +149,7 @@ function useNewNameDialog() {
   const templatesMap = useSelector(getTemplatesMap);
   const templatesNames = useMemo(() => templatesIds.map(id => templatesMap[id].templateId), [templatesIds, templatesMap]);
 
-  return async (initialId: string = null) => {
+  return (initialId?: string) => {
     const options = {
       title: 'Nouveau nom',
       message: 'Entrer un nom de template',
@@ -167,7 +167,6 @@ function useNewNameDialog() {
       },
     };
 
-    const { status, text: id } = await showDialog(options);
-    return { status, id };
+    return showDialog(options);
   };
 }

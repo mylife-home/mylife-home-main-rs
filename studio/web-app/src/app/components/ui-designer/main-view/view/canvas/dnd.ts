@@ -41,7 +41,7 @@ interface MoveDragItem extends DragItem {
 
 interface ResizeDragItem extends DragItem {
   type: typeof ItemTypes.RESIZE;
-  id: string; // control id being resized, or null for window
+  id: string | null; // control id being resized, or null for window
   direction: ResizeDirection;
   size: Size;
 }
@@ -72,7 +72,7 @@ export interface MoveComponentData extends ComponentData {
 
 export interface ResizeComponentData extends ComponentData {
   type: typeof ItemTypes.RESIZE;
-  id: string; // control id being resized, or null for window
+  id: string | null; // control id being resized, or null for window
   newSize: Size;
 }
 
@@ -147,7 +147,7 @@ export function useMoveable(elementType: 'control' | 'template-instance', elemen
   return { ref: useDndRef(drag), isMoving: isDragging };
 }
 
-export function useResizable(id: string, direction: ResizeDirection, size: Size, onResize: (newSize: Size) => void) {
+export function useResizable(id: string | null, direction: ResizeDirection, size: Size, onResize: (newSize: Size) => void) {
   const [{ isDragging }, drag, preview] = useDrag({
     type: ItemTypes.RESIZE,
     item: { type: ItemTypes.RESIZE, id, direction, size },
@@ -193,7 +193,7 @@ function useComputeComponentData() {
   }, [getContainerRect, snapValue]);
 }
 
-function computeComponentData(item: DragItem, monitor: CommonMonitor, api: ComputeApi): ComponentData {
+function computeComponentData(item: DragItem, monitor: CommonMonitor, api: ComputeApi): ComponentData | null {
   if (!item) {
     return null;
   }
@@ -211,10 +211,13 @@ function computeComponentData(item: DragItem, monitor: CommonMonitor, api: Compu
     case ItemTypes.RESIZE: {
       return computeResizeComponentData(item as ResizeDragItem, monitor, api);
     }
+
+    default:
+      return null;
   }
 }
 
-function computeCreateControlComponentData(item: CreateControlDragItem, monitor: CommonMonitor, api: ComputeApi): CreateControlComponentData {
+function computeCreateControlComponentData(item: CreateControlDragItem, monitor: CommonMonitor, api: ComputeApi): CreateControlComponentData | null {
   const cursorOffset = monitor.getClientOffset();
   if (!cursorOffset) {
     return null;
@@ -236,7 +239,7 @@ function computeCreateControlComponentData(item: CreateControlDragItem, monitor:
   };
 }
 
-function computeCreateTemplateInstanceComponentData(item: CreateTemplateInstanceDragItem, monitor: CommonMonitor, api: ComputeApi): CreateTemplateInstanceComponentData {
+function computeCreateTemplateInstanceComponentData(item: CreateTemplateInstanceDragItem, monitor: CommonMonitor, api: ComputeApi): CreateTemplateInstanceComponentData | null {
   const cursorOffset = monitor.getClientOffset();
   if (!cursorOffset) {
     return null;
@@ -259,7 +262,7 @@ function computeCreateTemplateInstanceComponentData(item: CreateTemplateInstance
   };
 }
 
-function computeMoveComponentData(item: MoveDragItem, monitor: CommonMonitor, api: ComputeApi): MoveComponentData {
+function computeMoveComponentData(item: MoveDragItem, monitor: CommonMonitor, api: ComputeApi): MoveComponentData | null {
   const delta = monitor.getDifferenceFromInitialOffset();
   if (!delta) {
     return null;
@@ -278,7 +281,7 @@ function computeMoveComponentData(item: MoveDragItem, monitor: CommonMonitor, ap
   };
 }
 
-function computeResizeComponentData(item: ResizeDragItem, monitor: CommonMonitor, api: ComputeApi): ResizeComponentData {
+function computeResizeComponentData(item: ResizeDragItem, monitor: CommonMonitor, api: ComputeApi): ResizeComponentData | null {
   const delta = monitor.getDifferenceFromInitialOffset();
   if (!delta) {
     return null;
@@ -310,7 +313,7 @@ function computeResizeComponentData(item: ResizeDragItem, monitor: CommonMonitor
 
 // container rect lifecycle: create on each compute
 class ComputeApi {
-  private _containerRect: { left: number; top: number; width: number; height: number; };
+  private _containerRect: { left: number; top: number; width: number; height: number; } | undefined;
   private static _newControlSize: Size;
 
   constructor(private readonly _getContainerRect: () => { left: number; top: number; width: number; height: number; }, readonly snapValue: number) {

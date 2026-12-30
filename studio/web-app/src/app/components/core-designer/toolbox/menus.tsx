@@ -74,7 +74,7 @@ export const TemplateMenuButton: FunctionComponent<{ id: string }> = ({ id }) =>
 };
 
 const ButtonMenu: FunctionComponent<PropsWithChildren> = ({ children }) => {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);

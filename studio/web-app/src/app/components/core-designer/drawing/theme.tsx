@@ -33,7 +33,7 @@ export interface CanvasTheme {
 
 }
 
-export const CanvasThemeContext = createContext<CanvasTheme>(null);
+export const CanvasThemeContext = createContext<CanvasTheme>(null!); // always read under a provider
 
 export const CanvasThemeProvider: FunctionComponent<PropsWithChildren> = (props) => {
   const muiTheme = useMuiTheme();
@@ -50,7 +50,7 @@ export function useCanvasTheme() {
 
 function buildCanvasTheme(muiTheme: MuiTheme) : CanvasTheme {
   return {
-    fontFamily: muiTheme.typography.fontFamily,
+    fontFamily: muiTheme.typography.fontFamily!, // MUI always sets it
     fontSize: GRID_STEP_SIZE * 0.6,
     color: muiTheme.palette.text.primary,
     backgroundColor: darken(muiTheme.palette.background.paper, 0.03),

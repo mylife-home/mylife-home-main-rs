@@ -61,7 +61,7 @@ const StyleValue: FunctionComponent<{ id: string; onDelete: () => void; }> = ({ 
 };
 
 const NewStyleValueButton: FunctionComponent<{ existing: string[]; onAdd: (id: string) => void; }> = ({ existing, onAdd }) => {
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
   const allStyles = useTabSelector(getStylesIds);
 

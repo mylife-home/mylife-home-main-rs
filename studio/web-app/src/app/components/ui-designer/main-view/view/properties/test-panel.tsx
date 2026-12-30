@@ -42,7 +42,9 @@ const TestPanel: FunctionComponent<{ format: string; context: UiControlTextConte
             <Typography sx={{ width: 80 }}>{item.id}</Typography>
             <TestValueEditor value={item.testValue} onChange={value => updateTestValue(index, value)} valueType={item.valueType} />
           </Value>
-          <Typography sx={{ ml: 4 }} variant="caption">{`${item.componentId}.${item.componentState} - ${item.valueType}`}</Typography>
+          {item.valueType && (
+            <Typography sx={{ ml: 4 }} variant="caption">{`${item.componentId}.${item.componentState} - ${item.valueType}`}</Typography>
+          )}
         </React.Fragment>
       ))}
     </Box>
@@ -57,9 +59,9 @@ function useContextData(context: UiControlTextContextItemData[]) {
   const pluginsMap = useSelector(getPluginsMap);
 
   return useMemo(() => context.map(item => {
-    const component = componentsMap[item.componentId]
-    const plugin = pluginsMap[component.plugin];
-    const state = plugin.members[item.componentState];
-    return { ...item, valueType: state.valueType };
+    const component = item.componentId ? componentsMap[item.componentId] : undefined;
+    const members = component && pluginsMap[component.plugin].members;
+    const state = item.componentState ? members?.[item.componentState] : undefined;
+    return { ...item, valueType: state?.valueType };
   }), [context, componentsMap, pluginsMap]);
 }

@@ -32,14 +32,14 @@ import { getGitAppUrl, makeGetGitStagingFeatures, makeGetGitStagingFiles, getGit
 import DiffView from './git-diff-view';
 
 export function useShowGitDialog() {
-  const [onResult, setOnResult] = useState<() => void>();
+  const [onResult, setOnResult] = useState<() => void>(); // set before the dialog is shown
   const appUrl = useSelector(getGitAppUrl);
 
   const [showModal, hideModal] = useModal(
     ({ in: open, onExited }: TransitionProps) => {
       const close = () => {
         hideModal();
-        onResult();
+        onResult!();
       };
 
       const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -51,7 +51,7 @@ export function useShowGitDialog() {
       };
 
       const openApp = () => {
-        window.open(appUrl, "_blank");
+        window.open(appUrl ?? undefined, "_blank");
       };
 
       return (

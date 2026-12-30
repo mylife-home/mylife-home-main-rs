@@ -8,7 +8,7 @@ import { Title as BaseTitle } from '../../lib/main-view-layout';
 import { NodeType, ICONS_BY_TYPE } from '../common';
 
 export const Title: FunctionComponent<{ type?: NodeType; title: string; }> = ({ type, title }) => (
-  <BaseTitle icon={ICONS_BY_TYPE[type]} text={title} />
+  <BaseTitle icon={type && ICONS_BY_TYPE[type]} text={title} />
 );
 
 export const SectionDivider: FunctionComponent = () => <Divider sx={{ my: 2 }} />;
@@ -48,6 +48,6 @@ export const Count: FunctionComponent<{ icon?: typeof SvgIcon; value: number; si
   <Item icon={icon} value={`${value} ${value > 1 ? plural : singular}`} />
 );
 
-export const NameValue: FunctionComponent<{ icon?: typeof SvgIcon; name: string; value: string; }> = ({ icon, name, value }) => (
+export const NameValue: FunctionComponent<{ icon?: typeof SvgIcon; name: string; value: string | null; }> = ({ icon, name, value }) => (
   <Item icon={icon} value={`${name} : ${value || '<non défini>'}`} />
 );

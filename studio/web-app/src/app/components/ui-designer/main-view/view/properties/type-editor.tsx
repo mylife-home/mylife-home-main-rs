@@ -32,7 +32,7 @@ interface ItemProps {
 }
 
 export interface TypeEditorProps extends ItemProps {
-  valueType: string;
+  valueType: string | undefined;
 }
 
 const TypeEditor: FunctionComponent<TypeEditorProps> = ({ valueType, ...itemProps }) => {
@@ -70,7 +70,7 @@ const TypeEditor: FunctionComponent<TypeEditorProps> = ({ valueType, ...itemProp
 
 export default TypeEditor;
 
-function useType(value: string) {
+function useType(value: string | undefined) {
   return useMemo(() => (value ? parseType(value) : null), [value]);
 }
 
@@ -92,7 +92,7 @@ const RangeEditor: FunctionComponent<ItemProps & { min: number; max: number }> =
     <Editors>
       <TextField label="min" value={format(item.min)} onChange={(e) => onChange({ min: parse(e.target.value, 'int') })} type="number" slotProps={{ htmlInput: { min, max } }} />
       <TextField label="max" value={format(item.max)} onChange={(e) => onChange({ max: parse(e.target.value, 'int') })} type="number" slotProps={{ htmlInput: { min, max } }} />
-      <Slider min={min} max={max} value={[item.min, item.max]} onChange={onSliderChange} />
+      <Slider min={min} max={max} value={[item.min ?? min, item.max ?? min]} onChange={onSliderChange} />
     </Editors>
   );
 };
@@ -131,7 +131,7 @@ const EnumEditor: FunctionComponent<ItemProps & { options: string[] }> = ({ opti
   );
 };
 
-function format(value: number) {
+function format(value: number | null) {
   return value === null ? '' : value.toString(10);
 }
 

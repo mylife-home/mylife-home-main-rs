@@ -27,9 +27,9 @@ const TypeItem = styled(MenuItem)({
   },
 });
 
-type OnChange = (value: HistoryItemType[]) => void;
+type OnChange = (value: HistoryItemType[] | null) => void; // null for all types
 
-const TypesSelector: FunctionComponent<{ value: HistoryItemType[]; onChange: OnChange; }> = ({ value, onChange }) => {
+const TypesSelector: FunctionComponent<{ value: HistoryItemType[] | null; onChange: OnChange; }> = ({ value, onChange }) => {
   const handleChange = (event: React.ChangeEvent<{ value: unknown }>) => {
     const value = event.target.value as HistoryItemType[];
     onChange(value.length === types.length ? null : value);

@@ -91,8 +91,8 @@ function useNewBinding() {
 }
 
 function useMultiSelecting() {
-  const [start, setStart] = useState<Point>(null);
-  const [move, setMove] = useState<Point>(null);
+  const [start, setStart] = useState<Point | null>(null);
+  const [move, setMove] = useState<Point | null>(null);
   const selectComponents = useSelectComponents();
 
   const theme = useCanvasTheme();
@@ -128,6 +128,10 @@ function useMultiSelecting() {
         setStart(null);
         setMove(null);
 
+        if (!selectingRect) {
+          break;
+        }
+
         const ids = findComponentsInRect(theme, selectingRect, componentsIds, componentsMap, getComponentDefinitionProperties);
         selectComponents(ids);
         break;
@@ -139,7 +143,7 @@ function useMultiSelecting() {
 }
 
 // TODO: need model cleanup
-function findBindingTarget(theme: CanvasTheme, mousePosition: types.Position, componentsIds: string[], componentsMap: { [id: string]: types.Component }, getComponentDefinitionProperties: (definition: types.ComponentDefinition) => types.ComponentDefinitionProperties): BindingSource {
+function findBindingTarget(theme: CanvasTheme, mousePosition: types.Position, componentsIds: string[], componentsMap: { [id: string]: types.Component }, getComponentDefinitionProperties: (definition: types.ComponentDefinition) => types.ComponentDefinitionProperties): BindingSource | undefined {
   for (const componentId of componentsIds) {
     const component = componentsMap[componentId];
     const definition = getComponentDefinitionProperties(component.definition);
