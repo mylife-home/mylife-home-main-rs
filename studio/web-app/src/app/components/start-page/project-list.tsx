@@ -21,6 +21,11 @@ const Projects = styled(List)(({ theme }) => ({
   maxWidth: 500,
   overflowY: 'auto',
   border: `1px solid ${darken(theme.palette.background.paper, 0.1)}`,
+
+  '& .MuiIconButton-root': {
+    margin: 0,
+    padding: theme.spacing(1.5),
+  },
 }));
 
 type CreateNewCallback = (id: string) => void;

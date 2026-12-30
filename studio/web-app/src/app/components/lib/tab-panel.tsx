@@ -105,7 +105,7 @@ const Tab = ({ id, text, index, onClose, onMove, onSelect, ...props }: TabProps)
           </Box>
 
           {onClose && (
-            <IconButton sx={{ p: 1.5 }} onClick={(e) => {
+            <IconButton sx={{ p: 1.5, mr: -3 }} onClick={(e) => {
               e.stopPropagation();
               onClose(id);
             }}>
