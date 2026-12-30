@@ -1,101 +1,83 @@
 import { ReactNode, FunctionComponent, PropsWithChildren, useState } from 'react';
 import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Collapse from '@mui/material/Collapse';
 import IconButton from '@mui/material/IconButton';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 
-const useStyles = makeStyles({ name: 'properties-layout' })((theme) => ({
-  group: {
-    margin: theme.spacing(3),
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  collapsibleTitle: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
+const GroupRoot = styled('div')(({ theme }) => ({
+  margin: theme.spacing(3),
+  display: 'flex',
+  flexDirection: 'column',
+}));
 
-    '&& > :not(:last-child)': {
-      flex: 1,
-    }
-  },
-  item: {
-    margin: theme.spacing(1),
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  itemTitle: {
-    display: 'flex',
-    width: 150,
-  },
-  multilineTitle: {
-    alignSelf: 'flex-start'
-  },
-  multilineWrapper: {
+const CollapsibleTitle = styled('div')({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+
+  '&& > :not(:last-child)': {
     flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
   }
+});
+
+const ItemRoot = styled('div')(({ theme }) => ({
+  margin: theme.spacing(1),
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
 }));
 
 export const Group: FunctionComponent<PropsWithChildren<{ title: ReactNode; collapse?: boolean; noTitleTypography?: boolean }>> = ({ title, collapse, noTitleTypography = false, children }) => {
-  const { classes } = useStyles();
   const [open, setOpen] = useState(true);
 
   const titleNode = noTitleTypography ? title : (<Typography variant="h6">{title}</Typography>);
 
   if(collapse) {
     return (
-      <div className={classes.group}>
-        <div className={classes.collapsibleTitle}>
+      <GroupRoot>
+        <CollapsibleTitle>
           {titleNode}
           <IconButton onClick={() => setOpen(value => !value)}>
             {open ? <ExpandLessIcon /> : <ExpandMoreIcon />}
           </IconButton>
-        </div>
+        </CollapsibleTitle>
 
         <Collapse in={open} timeout="auto" unmountOnExit>
           {children}
         </Collapse>
-      </div>
+      </GroupRoot>
     );
   } else {
     return (
-      <div className={classes.group}>
+      <GroupRoot>
         {titleNode}
         {children}
-      </div>
+      </GroupRoot>
     );
   }
 };
 
-export const Item: FunctionComponent<PropsWithChildren<{ title?: ReactNode; multiline?: boolean; noTitleTypography?: boolean }>> = ({ title, multiline = false, noTitleTypography = false, children }) => {
-  const { classes, cx } = useStyles();
-  const titleClass = cx(classes.itemTitle, multiline && classes.multilineTitle);
+export const Item: FunctionComponent<PropsWithChildren<{ title?: ReactNode; multiline?: boolean; noTitleTypography?: boolean }>> = ({ title, multiline = false, noTitleTypography = false, children }) => (
+  <ItemRoot>
+    {title && <ItemTitle multiline={multiline} noTypography={noTitleTypography}>{title}</ItemTitle>}
 
-  return (
-    <div className={classes.item}>
-      {getTitleElement(titleClass, title, noTitleTypography)}
+    {multiline ? (
+      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        {children}
+      </Box>
+    ) : children}
+  </ItemRoot>
+);
 
-      {multiline ? (
-        <div className={classes.multilineWrapper}>
-          {children}
-        </div>
-      ) : children}
-    </div>
-  );
+const ItemTitle: FunctionComponent<PropsWithChildren<{ multiline: boolean; noTypography: boolean }>> = ({ multiline, noTypography, children }) => {
+  const sx = { display: 'flex', width: 150, alignSelf: multiline ? 'flex-start' : undefined };
+
+  return noTypography ? <Box sx={sx}>{children}</Box> : <Typography sx={sx}>{children}</Typography>;
 };
-
-function getTitleElement(titleClass: string, title: ReactNode, noTitleTypography: boolean) {
-  if (!title) {
-    return null;
-  }
-
-  return noTitleTypography ? <div className={titleClass}>{title}</div> : <Typography className={titleClass}>{title}</Typography>
-}
 
 export const useComponentStyles = makeStyles()((theme) => ({
   component: {

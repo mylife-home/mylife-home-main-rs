@@ -1,6 +1,6 @@
 import { FunctionComponent, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 
 import { useAppDispatch } from '../lib/use-app-dispatch';
 import TabPanel from '../lib/tab-panel';
@@ -10,28 +10,22 @@ import Status from './status';
 import { closeTab, activateTab, moveTab } from '../../store/tabs/slice';
 import { getTabList, getSelectedTabId } from '../../store/tabs/selectors';
 
-const useStyles = makeStyles()((theme) => ({
-  root: {
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  tabPanel: {
-    flex: 1,
-  },
-  status: {
-  }
-}));
+const Root = styled('div')({
+  minHeight: '100vh',
+  display: 'flex',
+  flexDirection: 'column',
+});
+
+const MainPanel = styled(TabPanel)({
+  flex: 1,
+});
 
 const Layout: FunctionComponent = () => {
   const { tabs, selectedId, closeTab, activateTab, moveTab } = useConnect();
-  const { classes } = useStyles();
 
   return (
-    <div className={classes.root}>
-
-      <TabPanel
-        className={classes.tabPanel}
+    <Root>
+      <MainPanel
         items={tabs}
         selectedId={selectedId}
         onClose={closeTab}
@@ -40,9 +34,8 @@ const Layout: FunctionComponent = () => {
         panelComponent={Panel}
       />
 
-      <Status className={classes.status} />
-
-    </div>
+      <Status />
+    </Root>
   );
 };
 

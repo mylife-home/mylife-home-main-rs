@@ -1,18 +1,6 @@
 import { FunctionComponent, PropsWithChildren } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { makeStyles } from 'tss-react/mui';
-
-const useStyles = makeStyles()((theme) => ({
-  idle: {
-    border: `2px solid transparent`,
-  },
-  fileDrag: {
-    border: `2px solid ${theme.palette.primary.main}`,
-  },
-  fileDragError: {
-    border: `2px solid ${theme.palette.error.main}`,
-  },
-}));
+import Box from '@mui/material/Box';
 
 export interface UploadZoneProps {
   className?: string;
@@ -23,26 +11,22 @@ export interface UploadZoneProps {
 
 const UploadZone: FunctionComponent<PropsWithChildren<UploadZoneProps>> = ({ className, children, onUploadFiles, accept, multiple = false }) => {
   const { getRootProps, getInputProps, isDragActive, isDragReject } = useDropzone({ accept: accept && { [accept]: [] }, multiple, onDrop: onUploadFiles, noClick: true, noKeyboard: true, noPaste: true });
-  const { cx } = useStyles();
-  const rootClasses = useRootClasses(isDragActive, isDragReject);
-  const rootProps = getRootProps({ className: cx(rootClasses, className) });
+  const borderColor = getBorderColor(isDragActive, isDragReject);
 
   return (
-    <div {...rootProps}>
+    <Box {...getRootProps({ className })} sx={{ border: 2, borderColor }}>
       <input {...getInputProps()} />
       {children}
-    </div>
+    </Box>
   );
 };
 
 export default UploadZone;
 
-function useRootClasses(isDragActive: boolean, isDragReject: boolean) {
-  const { classes } = useStyles();
-
+function getBorderColor(isDragActive: boolean, isDragReject: boolean) {
   if (!isDragActive) {
-    return classes.idle;
+    return 'transparent';
   }
 
-  return isDragReject ? classes.fileDragError : classes.fileDrag;
+  return isDragReject ? 'error.main' : 'primary.main';
 }

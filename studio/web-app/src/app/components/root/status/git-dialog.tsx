@@ -1,7 +1,7 @@
 import React, { FunctionComponent, PropsWithChildren, useCallback, useState, useEffect, useMemo } from 'react';
 import { useModal } from 'react-modal-hook';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -30,29 +30,6 @@ import { AppState } from '../../../store/types';
 import { gitCommit, gitRestore, gitDiff, gitDiffDataClear, gitDiffStage } from '../../../store/git/slice';
 import { getGitAppUrl, makeGetGitStagingFeatures, makeGetGitStagingFiles, getGitDiffFeature, getGitDiffFile, hasGitDiffStaging, makeGetGitDiffDiscardFiles } from '../../../store/git/selectors';
 import DiffView from './git-diff-view';
-
-const useStyles = makeStyles()((theme) => ({
-  commitPanel: {
-    width: '100%',
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'baseline',
-  },
-  list: {
-    height: '50vh',
-    overflowY: 'auto',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-  indent0: {
-    paddingLeft: theme.spacing(4),
-  },
-  indent1: {
-    paddingLeft: theme.spacing(8),
-  },
-  indent2: {
-    paddingLeft: theme.spacing(12),
-  },
-}));
 
 export function useShowGitDialog() {
   const [onResult, setOnResult] = useState<() => void>();
@@ -130,7 +107,6 @@ const GitDialogContent: FunctionComponent = () => {
 };
 
 const CommitPanel: FunctionComponent = () => {
-  const { classes } = useStyles();
   const dispatch = useAppDispatch();
   const fireAsync = useFireAsync();
   const { enqueueSnackbar } = useSnackbar();
@@ -150,7 +126,7 @@ const CommitPanel: FunctionComponent = () => {
   });
 
   return (
-    <div className={classes.commitPanel}>
+    <Box sx={{ width: '100%', display: 'flex', flexDirection: 'row', alignItems: 'baseline' }}>
       <TextField
         value={message}
         onChange={(e) => setMessage(e.target.value)}
@@ -162,21 +138,17 @@ const CommitPanel: FunctionComponent = () => {
       <Button onClick={commit} disabled={working || !hasStaging || !message}>
         {working ? '...' : 'Commit'}
       </Button>
-    </div>
+    </Box>
   );
 
 };
 
-const FeatureList: FunctionComponent = () => {
-  const { classes } = useStyles();
-
-  return (
-    <List className={classes.list}>
-      <ChangesItem staged={true} />
-      <ChangesItem staged={false} />
-    </List>
-  );
-};
+const FeatureList: FunctionComponent = () => (
+  <List sx={{ height: '50vh', overflowY: 'auto', border: 1, borderColor: 'divider' }}>
+    <ChangesItem staged={true} />
+    <ChangesItem staged={false} />
+  </List>
+);
 
 const ChangesItem: FunctionComponent<{ staged: boolean; }> = ({ staged }) => {
   const getFeatures = useMemo(() => makeGetGitStagingFeatures(), []);
@@ -240,7 +212,6 @@ interface ListItemWithChildrenProps {
 
 const ListItemWithChildren: FunctionComponent<PropsWithChildren<ListItemWithChildrenProps>> = ({ title, indent, initialOpened, staged, onMainClick, onDiscardClick, children }) => {
   const [open, setOpen] = useState(initialOpened);
-  const indentClass = useIndentClass(indent);
 
   const handleClick = () => {
     setOpen(!open);
@@ -263,7 +234,7 @@ const ListItemWithChildren: FunctionComponent<PropsWithChildren<ListItemWithChil
           </>
         }
       >
-        <ListItemButton onClick={handleClick} className={indentClass}>
+        <ListItemButton onClick={handleClick} sx={{ pl: 4 * (indent + 1) }}>
           <ListItemIcon>
             {open ? <ExpandMore /> : <NavigateNextIcon />}
           </ListItemIcon>
@@ -277,22 +248,6 @@ const ListItemWithChildren: FunctionComponent<PropsWithChildren<ListItemWithChil
       </Collapse>
     </>
   );
-}
-
-function useIndentClass(indent: 0 | 1 | 2) {
-  const { classes } = useStyles();
-
-  switch (indent) {
-    case 0:
-      return classes.indent0;
-    case 1:
-      return classes.indent1;
-    case 2:
-      return classes.indent2;
-    default:
-      console.error('Unsupported indent', indent);
-      return null;
-  }
 }
 
 function useStage(stage: boolean, type: 'feature' | 'file' | 'all', id?: string) {

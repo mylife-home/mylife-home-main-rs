@@ -1,6 +1,6 @@
 import { FunctionComponent } from 'react';
 import { ErrorBoundary, FallbackProps } from 'react-error-boundary'
-import { makeStyles } from 'tss-react/mui';
+import Box from '@mui/material/Box';
 
 import { useTabSelector } from '../lib/use-tab-selector';
 import StartPage from '../start-page';
@@ -45,26 +45,10 @@ const UnsafePanel: FunctionComponent = () => {
 };
 
 
-const useStyles = makeStyles()((theme) => ({
-  errorContainer: {
-    marginTop: theme.spacing(8),
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  errorWrapper: {
-    color: theme.palette.error.main,
-  },
-}));
-
-const ErrorFallback: FunctionComponent<FallbackProps> = ({ error }) => {
-  const { classes } = useStyles();
-
-  return (
-    <div className={classes.errorContainer}>
-      <div className={classes.errorWrapper}>
-        <DialogText value={error instanceof Error ? error.stack : String(error)} />
-      </div>
-    </div>
-  );
-};
+const ErrorFallback: FunctionComponent<FallbackProps> = ({ error }) => (
+  <Box sx={{ mt: 8, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+    <Box sx={{ color: 'error.main' }}>
+      <DialogText value={error instanceof Error ? error.stack : String(error)} />
+    </Box>
+  </Box>
+);

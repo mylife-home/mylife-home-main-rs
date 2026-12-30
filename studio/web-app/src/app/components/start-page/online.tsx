@@ -9,14 +9,14 @@ import {
   newOnlineLogsTab,
 } from '../../store/tabs/slice';
 
-const Online: FunctionComponent<{ className?: string }> = ({ className }) => {
+const Online: FunctionComponent = () => {
   const newOnlineComponentsView = useAction(newOnlineComponentsViewTab);
   const newOnlineHistory = useAction(newOnlineHistoryTab);
   const newOnlineInstancesView = useAction(newOnlineInstancesViewTab);
   const newOnlineLogs = useAction(newOnlineLogsTab);
 
   return (
-    <Container className={className}>
+    <Container>
       <Section title="En ligne" />
 
       <ItemLink text="Logs" onClick={newOnlineLogs} />

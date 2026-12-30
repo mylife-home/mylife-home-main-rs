@@ -8,7 +8,7 @@ import { createNewProject, duplicateProject, renameProject, deleteProject } from
 import { newCoreDesignerTab } from '../../store/tabs/slice';
 import { ProjectList, ProjectItem } from './project-list';
 
-const CoreProjectList: FunctionComponent<{ className?: string }> = ({ className }) => {
+const CoreProjectList: FunctionComponent = () => {
   const ids = useSelector(getCoreProjectsIds);
   const createNew = useAction(createNewProject);
   const duplicate = useAction(duplicateProject);
@@ -18,7 +18,6 @@ const CoreProjectList: FunctionComponent<{ className?: string }> = ({ className 
 
   return (
     <ProjectList
-      className={className}
       title="Designers Core"
       ids={ids}
       onCreateNew={(id) => createNew({ type: 'core', id })}

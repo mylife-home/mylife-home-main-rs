@@ -9,7 +9,7 @@ import { createNewProject, duplicateProject, renameProject, deleteProject } from
 import { newUiDesignerTab } from '../../store/tabs/slice';
 import { ProjectList, ProjectItem } from './project-list';
 
-const UiProjectList: FunctionComponent<{ className?: string }> = ({ className }) => {
+const UiProjectList: FunctionComponent = () => {
   const ids = useSelector(getUiProjectsIds);
   const createNew = useAction(createNewProject);
   const duplicate = useAction(duplicateProject);
@@ -19,7 +19,6 @@ const UiProjectList: FunctionComponent<{ className?: string }> = ({ className })
 
   return (
     <ProjectList
-      className={className}
       title="Designers UI"
       ids={ids}
       onCreateNew={(id) => createNew({ type: 'ui', id })}

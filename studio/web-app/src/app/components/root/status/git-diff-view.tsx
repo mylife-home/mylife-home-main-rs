@@ -1,6 +1,6 @@
 import { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 
 import { AppState } from '../../../store/types';
 import { getGitDiffChunk } from '../../../store/git/selectors';
@@ -8,72 +8,60 @@ import { GitDiffChange } from '../../../store/git/types';
 
 // https://github.com/olahol/viewdiff/blob/master/client.js
 
-const useStyles = makeStyles()((theme) => ({
-  table: {
-    fontFamily: `Consolas, 'Liberation Mono', Menlo, Courier, monospace;`,
-    borderCollapse: 'collapse',
-    width: '100%',
-  },
+const Table = styled('table')({
+  fontFamily: `Consolas, 'Liberation Mono', Menlo, Courier, monospace;`,
+  borderCollapse: 'collapse',
+  width: '100%',
 
-  td: {
+  '& td': {
     padding: '5px 10px',
     fontSize: '12px',
   },
 
-  noStretch: {
+  '& .line-number': {
     width: '1%',
     whiteSpace: 'nowrap',
   },
 
-  chunkTd: {
-    padding: '15px 10px',
-    fontSize: '12px',
-  },
-
-  chunk: {
+  '& .chunk': {
     backgroundColor: '#f4f7fb',
     color: '#bbb',
+
+    '& .line-number': {
+      padding: '15px 10px',
+    },
   },
 
-  normal: {
-
-  },
-
-  add: {
+  '& .add': {
     backgroundColor: '#dbffdb',
     fontWeight: 600,
   },
 
-  del: {
+  '& .del': {
     backgroundColor: '#ffdddd',
     fontWeight: 600,
-  }
-}));
+  },
+});
 
-const DiffView: FunctionComponent<{ chunks: string[]; }> = ({ chunks }) => {
-  const { classes } = useStyles();
-
-  return (
-    <table className={classes.table}>
-      {chunks.map(chunkId => (
-        <ChunkView key={chunkId} chunkId={chunkId} />
-      ))}
-    </table>
-  );
-};
+const DiffView: FunctionComponent<{ chunks: string[]; }> = ({ chunks }) => (
+  <Table>
+    {chunks.map(chunkId => (
+      <ChunkView key={chunkId} chunkId={chunkId} />
+    ))}
+  </Table>
+);
 
 export default DiffView;
 
 const ChunkView: FunctionComponent<{ chunkId: string }> = ({ chunkId }) => {
-  const { classes, cx } = useStyles();
   const chunk = useSelector((store: AppState) => getGitDiffChunk(store, chunkId));
 
   return (
     <tbody>
-      <tr className={classes.chunk}>
-        <td className={cx(classes.noStretch, classes.chunkTd)}>---</td>
-        <td className={cx(classes.noStretch, classes.chunkTd)}>+++</td>
-        <td className={classes.td}>{chunk.content}</td>
+      <tr className="chunk">
+        <td className="line-number">---</td>
+        <td className="line-number">+++</td>
+        <td>{chunk.content}</td>
       </tr>
       {chunk.changes.map((change, index) => (
         <Change key={index} change={change} />
@@ -83,19 +71,18 @@ const ChunkView: FunctionComponent<{ chunkId: string }> = ({ chunkId }) => {
 };
 
 const Change: FunctionComponent<{ change: GitDiffChange }> = ({ change }) => {
-  const { classes, cx } = useStyles();
   const ln1 = change.type === 'normal' ? change.ln1 : change.ln;
   const ln2 = change.type === 'normal' ? change.ln2 : change.ln;
 
   return (
-    <tr className={classes[change.type]}>
-      <td className={cx(classes.noStretch, classes.td)}>
+    <tr className={change.type}>
+      <td className="line-number">
         {change.type !== 'add' && ln1}
       </td>
-      <td className={cx(classes.noStretch, classes.td)}>
+      <td className="line-number">
         {change.type !== 'del' && ln2}
       </td>
-      <td className={classes.td}>
+      <td>
         {change.content}
       </td>
     </tr>

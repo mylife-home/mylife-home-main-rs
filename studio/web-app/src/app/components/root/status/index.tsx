@@ -1,6 +1,5 @@
 import { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckIcon from '@mui/icons-material/Check';
@@ -12,18 +11,9 @@ import { isTransportConnected } from '../../../store/online-status/selectors';
 import StatusBar, { StatusSeparator, StatusItem } from '../../lib/status-bar';
 import Git from './git';
 
-const useStyles = makeStyles()((theme) => ({
-  errorIcon: {
-    color: theme.palette.error.main,
-  },
-  waitingIcon: {
-    color: theme.palette.warning.main,
-  }
-}));
-
-const Status: FunctionComponent<{ className?: string }> = ({ className }) => {
+const Status: FunctionComponent = () => {
   return (
-    <StatusBar className={className}>
+    <StatusBar>
       <Git />
 
       <StatusSeparator />
@@ -46,31 +36,28 @@ const Version: FunctionComponent = () => {
 };
 
 const Connection: FunctionComponent = () => {
-  const { classes } = useStyles();
   const online = useSelector(isOnline);
 
   return (
     <StatusItem>
       <Typography>{`Connexion `}</Typography>
-      {online ? <CheckIcon /> : <CloseIcon className={classes.errorIcon} />}
+      {online ? <CheckIcon /> : <CloseIcon color="error" />}
     </StatusItem>
   );
 };
 
 const TransportConnection: FunctionComponent = () => {
-  const { classes } = useStyles();
   const online = useSelector(isTransportConnected);
 
   return (
     <StatusItem>
       <Typography>{`Connexion au bus `}</Typography>
-      {online ? <CheckIcon /> : <CloseIcon className={classes.errorIcon} />}
+      {online ? <CheckIcon /> : <CloseIcon color="error" />}
     </StatusItem>
   );
 };
 
 const RunningRequests: FunctionComponent = () => {
-  const { classes } = useStyles();
   const ids = useSelector(getRunningRequestsIds);
   // TODO: popup with requests detail (when it becomes relevant)
 
@@ -80,7 +67,7 @@ const RunningRequests: FunctionComponent = () => {
   return (
     <StatusItem>
       <Typography>{`${count} ${name} en cours `}</Typography>
-      {count > 0 ? <HourglassEmptyIcon className={classes.waitingIcon} /> : <CheckIcon />}
+      {count > 0 ? <HourglassEmptyIcon color="warning" /> : <CheckIcon />}
     </StatusItem>
   );
 };

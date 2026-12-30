@@ -1,28 +1,26 @@
 import { FunctionComponent, ReactNode, useState } from 'react';
-import { darken } from '@mui/material/styles';
-import { makeStyles } from 'tss-react/mui';
-import { SplitPane as BaseSplitPane, Pane, Size } from 'react-split-pane';
+import { darken, styled } from '@mui/material/styles';
+import { SplitPane as BaseSplitPane, SplitPaneProps as BaseSplitPaneProps, Pane, Size } from 'react-split-pane';
 
 const RESIZER_WIDTH = 5;
 const RESIZER_MARGIN = (RESIZER_WIDTH - 1) / 2;
 
-const useStyles = makeStyles()(theme => ({
-  resizer: {
-    backgroundColor: darken(theme.palette.background.paper, 0.1),
-    zIndex: 1,
-    boxSizing: 'border-box',
-    backgroundClip: 'padding-box',
+// The library takes the style of the divider as a class name
+const StyledSplitPane = styled(({ className, ...props }: BaseSplitPaneProps) => <BaseSplitPane dividerClassName={className} {...props} />)(({ theme }) => ({
+  backgroundColor: darken(theme.palette.background.paper, 0.1),
+  zIndex: 1,
+  boxSizing: 'border-box',
+  backgroundClip: 'padding-box',
 
-    marginLeft: -RESIZER_MARGIN,
-    marginRight: -RESIZER_MARGIN,
+  marginLeft: -RESIZER_MARGIN,
+  marginRight: -RESIZER_MARGIN,
 
-    borderLeft: `${RESIZER_MARGIN}px solid transparent`,
-    borderRight: `${RESIZER_MARGIN}px solid transparent`,
+  borderLeft: `${RESIZER_MARGIN}px solid transparent`,
+  borderRight: `${RESIZER_MARGIN}px solid transparent`,
 
-    '&:hover': {
-      backgroundColor: darken(theme.palette.background.paper, 0.2),
-    }
-  },
+  '&:hover': {
+    backgroundColor: darken(theme.palette.background.paper, 0.2),
+  }
 }));
 
 export interface SplitPaneProps {
@@ -35,14 +33,12 @@ export interface SplitPaneProps {
 
 // Two panes side by side
 const SplitPane: FunctionComponent<SplitPaneProps> = ({ primary = 'first', defaultSize, minSize, children }) => {
-  const { classes } = useStyles();
   const [size, setSize] = useState(defaultSize);
   const primaryIndex = primary === 'first' ? 0 : 1;
 
   return (
-    <BaseSplitPane
+    <StyledSplitPane
       style={{ position: 'absolute' }}
-      dividerClassName={classes.resizer}
       dividerStyle={{ width: RESIZER_WIDTH }}
       onResize={sizes => setSize(sizes[primaryIndex])}
     >
@@ -51,7 +47,7 @@ const SplitPane: FunctionComponent<SplitPaneProps> = ({ primary = 'first', defau
           {child}
         </Pane>
       ))}
-    </BaseSplitPane>
+    </StyledSplitPane>
   );
 };
 

@@ -1,7 +1,6 @@
 import { FunctionComponent, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { keyframes } from 'tss-react';
-import { makeStyles } from 'tss-react/mui';
+import { keyframes } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import { createSvgIcon } from '@mui/material/utils';
 import CachedIcon from '@mui/icons-material/Cached';
@@ -19,21 +18,7 @@ const rotate = keyframes({
   to: { transform: 'rotate(360deg)' }
 });
 
-const useStyles = makeStyles()((theme) => ({
-  gitIcon: {
-    padding: theme.spacing(0.5),
-    marginRight: theme.spacing(1)
-  },
-  commitsButtonSeparator: {
-    width: theme.spacing(2)
-  },
-  refreshing: {
-    animation: `${rotate} 1.5s linear infinite`
-  }
-}));
-
 const Git: FunctionComponent = () => {
-  const { classes } = useStyles();
   const branch = useSelector(getGitBranch);
   const changedFeatures = useSelector(getGitChangedFeatures);
   const showGitDialog = useShowGitDialog();
@@ -46,7 +31,7 @@ const Git: FunctionComponent = () => {
   return (
     <StatusItem>
       <StatusButton onClick={showGitDialog}>
-        <GitBranchIcon className={classes.gitIcon} />
+        <GitBranchIcon sx={{ p: 0.5, mr: 1 }} />
         <Typography>{text}</Typography>
       </StatusButton>
 
@@ -64,7 +49,6 @@ const GitBranchIcon = createSvgIcon(
 );
 
 const GitRefreshButton: FunctionComponent = () => {
-  const { classes, cx } = useStyles();
   const { ahead, behind } = useSelector(getGitCommitsCount);
   const [refreshing, setRefreshing] = useState(false);
   const fireAsync = useFireAsync();
@@ -89,18 +73,14 @@ const GitRefreshButton: FunctionComponent = () => {
 
   return (
     <StatusButton onClick={handleRefresh}>
-      <CachedIcon className={cx({ [classes.refreshing]: refreshing })} />
+      <CachedIcon sx={{ animation: refreshing ? `${rotate} 1.5s linear infinite` : undefined }} />
 
       {showCommitsCount && (
         <>
-          <div className={classes.commitsButtonSeparator} />
-
-          <Typography>{`${behind}`}</Typography>
+          <Typography sx={{ ml: 2 }}>{`${behind}`}</Typography>
           <ArrowDownwardIcon />
 
-          <div className={classes.commitsButtonSeparator} />
-
-          <Typography>{`${ahead}`}</Typography>
+          <Typography sx={{ ml: 2 }}>{`${ahead}`}</Typography>
           <ArrowUpwardIcon />
         </>
       )}

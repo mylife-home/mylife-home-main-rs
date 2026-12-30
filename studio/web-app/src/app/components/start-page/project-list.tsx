@@ -1,6 +1,5 @@
 import { FunctionComponent, PropsWithChildren, createContext, useContext, useMemo } from 'react';
-import { darken } from '@mui/material/styles';
-import { makeStyles } from 'tss-react/mui';
+import { darken, styled } from '@mui/material/styles';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
@@ -14,23 +13,14 @@ import DeleteButton from '../lib/delete-button';
 import { useFireAsync } from '../lib/use-error-handling';
 import { useInputDialog } from '../dialogs/input';
 
-import { useLayoutStyles, Container, Section, ItemLink } from './layout';
+import { Container, Section, ItemLink } from './layout';
 
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    minWidth: 500,
-  },
-  list: {
-    maxWidth: 500,
-    overflowY: 'auto',
-
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: darken(theme.palette.background.paper, 0.1),
-  },
-  newButton: {
-    color: theme.palette.success.main,
-  },
+const Projects = styled(List)(({ theme }) => ({
+  marginTop: theme.spacing(3),
+  flex: 1,
+  maxWidth: 500,
+  overflowY: 'auto',
+  border: `1px solid ${darken(theme.palette.background.paper, 0.1)}`,
 }));
 
 type CreateNewCallback = (id: string) => void;
@@ -50,7 +40,6 @@ interface ListContextProps {
 const ListContext = createContext<ListContextProps>(null);
 
 export interface ProjectListProps {
-  className?: string;
   title: string;
   ids: string[];
   onCreateNew: CreateNewCallback;
@@ -60,20 +49,18 @@ export interface ProjectListProps {
   onOpen: OpenCallback;
 }
 
-export const ProjectList: FunctionComponent<PropsWithChildren<ProjectListProps>> = ({ className, title, ids, onCreateNew, onDelete, onRename, onDuplicate, onOpen, children }) => {
-  const { classes: layoutClasses } = useLayoutStyles();
-  const { classes, cx } = useStyles();
+export const ProjectList: FunctionComponent<PropsWithChildren<ProjectListProps>> = ({ title, ids, onCreateNew, onDelete, onRename, onDuplicate, onOpen, children }) => {
   const contextProps = useMemo(() => ({ ids, onDelete, onRename, onDuplicate, onOpen }), [ids, onDelete, onRename, onDuplicate, onOpen]);
 
   return (
-    <Container className={cx(classes.container, className)}>
+    <Container sx={{ minWidth: 500 }}>
       <Section title={title} />
 
       <CreateNewLink ids={ids} onCreateNew={onCreateNew} />
 
-      <List className={cx(classes.list, layoutClasses.item, layoutClasses.fullHeight)}>
+      <Projects>
         <ListContext.Provider value={contextProps}>{children}</ListContext.Provider>
-      </List>
+      </Projects>
     </Container>
   );
 };
@@ -84,7 +71,6 @@ export interface ProjectItemProps {
 }
 
 export const ProjectItem: FunctionComponent<ProjectItemProps> = ({ id, info }) => {
-  const { classes } = useStyles();
   const { onDelete, onOpen } = useContext(ListContext);
   const handleDelete = () => onDelete(id);
   const handleOpen = () => onOpen(id);
@@ -94,7 +80,7 @@ export const ProjectItem: FunctionComponent<ProjectItemProps> = ({ id, info }) =
       disablePadding
       secondaryAction={
         <>
-          <DuplicateButton id={id} className={classes.newButton} />
+          <DuplicateButton id={id} />
           <RenameButton id={id} />
           <DeleteButton icon tooltip="Supprimer" onConfirmed={handleDelete} />
         </>
@@ -122,7 +108,7 @@ const CreateNewLink: FunctionComponent<{ ids: string[]; onCreateNew: CreateNewCa
   return <ItemLink text="Créer un nouveau projet" onClick={handleClick} />;
 };
 
-const DuplicateButton: FunctionComponent<{ className?: string; id: string }> = ({ className, id }) => {
+const DuplicateButton: FunctionComponent<{ id: string }> = ({ id }) => {
   const { ids, onDuplicate } = useContext(ListContext);
   const fireAsync = useFireAsync();
   const showNewNewDialog = useNewNameDialog('Duplication de projet', 'Entrer le nom du projet dupliqué', ids);
@@ -137,14 +123,14 @@ const DuplicateButton: FunctionComponent<{ className?: string; id: string }> = (
 
   return (
     <Tooltip title="Dupliquer">
-      <IconButton onClick={handleDuplicate} className={className}>
+      <IconButton onClick={handleDuplicate} sx={{ color: 'success.main' }}>
         <FileCopyIcon />
       </IconButton>
     </Tooltip>
   );
 };
 
-const RenameButton: FunctionComponent<{ className?: string; id: string }> = ({ className, id }) => {
+const RenameButton: FunctionComponent<{ id: string }> = ({ id }) => {
   const { ids, onRename } = useContext(ListContext);
   const fireAsync = useFireAsync();
   const showNewNewDialog = useNewNameDialog('Renommage', 'Entrer le nouveau nom du projet', ids, id);
@@ -159,7 +145,7 @@ const RenameButton: FunctionComponent<{ className?: string; id: string }> = ({ c
 
   return (
     <Tooltip title="Renommer">
-      <IconButton onClick={handleRename} className={className}>
+      <IconButton onClick={handleRename}>
         <EditIcon />
       </IconButton>
     </Tooltip>

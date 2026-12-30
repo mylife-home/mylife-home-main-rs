@@ -1,15 +1,9 @@
 import React, { FunctionComponent, PropsWithChildren, ReactNode, useState } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 import Badge from '@mui/material/Badge';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
-
-const useStyles = makeStyles()((theme) => ({
-  badgeIcon: {
-    color: theme.palette.primary.main,
-  },
-}));
 
 interface ToolbarIconButtonProps {
   title: ReactNode;
@@ -59,12 +53,14 @@ export const ToolbarMenuIconButton: FunctionComponent<PropsWithChildren<ToolbarM
   );
 };
 
-export const IconWithBadge: FunctionComponent<{ main: ReactNode, badge: ReactNode }> = ({ main, badge }) => {
-  const { classes } = useStyles();
+const PrimaryBadge = styled(Badge)(({ theme }) => ({
+  '& .MuiBadge-badge': {
+    color: theme.palette.primary.main,
+  },
+}));
 
-  return (
-    <Badge badgeContent={badge} classes={{badge: classes.badgeIcon}}>
-      {main}
-    </Badge>
-  );
-};
+export const IconWithBadge: FunctionComponent<{ main: ReactNode, badge: ReactNode }> = ({ main, badge }) => (
+  <PrimaryBadge badgeContent={badge}>
+    {main}
+  </PrimaryBadge>
+);

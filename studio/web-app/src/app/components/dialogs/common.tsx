@@ -1,13 +1,8 @@
 import { FunctionComponent, useMemo } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 import { Transition } from 'react-transition-group'; // used by material-ui
+import DialogTitle, { DialogTitleProps } from '@mui/material/DialogTitle';
 import Typography from '@mui/material/Typography';
-
-const useStyles = makeStyles()((theme) => ({
-  separator: {
-    height: theme.spacing(8),
-  },
-}));
 
 export const DialogText: FunctionComponent<{ value?: string; }> = ({ value }) => {
   const lines = useMemo(() => (value ||'').split('\n'), [value]);
@@ -24,9 +19,17 @@ export const DialogText: FunctionComponent<{ value?: string; }> = ({ value }) =>
 
 export type TransitionProps = Transition<HTMLElement>['props'];
 
-export const DialogSeparator: FunctionComponent = () => {
-  const { classes } = useStyles();
-  return (
-    <div className={classes.separator} />
-  );
-};
+export const DialogSeparator = styled('div')(({ theme }) => ({
+  height: theme.spacing(8),
+}));
+
+/** Title made of an icon and a heading */
+export const DialogTitleWithIcon = styled((props: DialogTitleProps) => <DialogTitle component="div" {...props} />)(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+
+  '& > svg': {
+    marginRight: theme.spacing(2),
+    fontSize: '1.4rem',
+  },
+}));

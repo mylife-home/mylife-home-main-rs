@@ -1,36 +1,33 @@
 import { FunctionComponent } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 
 import UiProjectList from './ui-project-list';
 import CoreProjectList from './core-project-list';
 import Online from './online';
 
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
+// Three columns of the same width
+const Root = styled('div')({
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  top: 0,
+  bottom: 0,
 
-    display: 'flex',
-    flexDirection: 'row',
-  },
-  column: {
+  display: 'flex',
+  flexDirection: 'row',
+
+  '& > *': {
     width: 0,
     flex: 1,
   },
-}));
+});
 
-const StartPage: FunctionComponent = () => {
-  const { classes } = useStyles();
-  return (
-    <div className={classes.container}>
-      <CoreProjectList className={classes.column} />
-      <UiProjectList className={classes.column} />
-      <Online className={classes.column} />
-    </div>
-  );
-};
+const StartPage: FunctionComponent = () => (
+  <Root>
+    <CoreProjectList />
+    <UiProjectList />
+    <Online />
+  </Root>
+);
 
 export default StartPage;
