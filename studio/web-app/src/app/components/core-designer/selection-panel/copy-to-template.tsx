@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import Popover from '@mui/material/Popover';
@@ -66,17 +66,7 @@ const CopyToTemplateButton: FunctionComponent<CopyToTemplateButtonProps> = ({ co
   );
 };
 
-const useTemplateSelectorStyles = makeStyles({ name: 'properties-component-new-binding' })((theme) => ({
-  container: {
-    padding: theme.spacing(2),
-  },
-  selector: {
-    width: 300
-  }
-}));
-
 const TemplateSelectorPopoverContent: FunctionComponent<{ componentsIds: string[]; onClose: () => void; }> = ({ componentsIds, onClose }) => {
-  const { classes } = useTemplateSelectorStyles();
   const list = useTabSelector((state, tabId) => getTemplateIds(state, tabId));
   const copyToTemplate = useCopyToTemplate();
 
@@ -86,19 +76,19 @@ const TemplateSelectorPopoverContent: FunctionComponent<{ componentsIds: string[
   };
 
   return (
-    <div className={classes.container}>
-      <TemplateSelector className={classes.selector} list={list} onSelect={onSelect} />
-    </div>
+    <Box sx={{ p: 2 }}>
+      <TemplateSelector list={list} onSelect={onSelect} />
+    </Box>
   );
 };
 
-const TemplateSelector: FunctionComponent<{ className?: string; list: string[]; onSelect: (value: string) => void; }> = ({ className, list, onSelect }) => {
+const TemplateSelector: FunctionComponent<{ list: string[]; onSelect: (value: string) => void; }> = ({ list, onSelect }) => {
   const [inputValue, setInputValue] = useState('');
   const templatesMap = useSelector(getTemplatesMap);
 
   return (
     <Autocomplete
-      className={className}
+      sx={{ width: 300 }}
       value={null}
       onChange={(event, newValue: string) => {
         onSelect(newValue);
@@ -135,7 +125,6 @@ function useCopyToTemplate() {
   const fireAsync = useFireAsync();
   const { enqueueSnackbar } = useSnackbar();
   return useCallback((componentsIds: string[], templateId: string) => {
-
     fireAsync(async () => {
       const stats = await dispatch(copyComponentsToTemplate({ componentsIds, templateId }));
       enqueueSnackbar(formatStats(stats), { variant: 'success' });

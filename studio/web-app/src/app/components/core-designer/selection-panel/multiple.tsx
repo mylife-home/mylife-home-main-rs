@@ -1,5 +1,4 @@
 import { FunctionComponent, useMemo, useCallback } from 'react';
-import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
 import Link from '@mui/material/Link';
 
@@ -7,7 +6,7 @@ import { useAppDispatch } from '../../lib/use-app-dispatch';
 import DeleteButton from '../../lib/delete-button';
 import { useTabSelector } from '../../lib/use-tab-selector';
 import { useReportError } from '../../lib/use-error-handling';
-import { Group, Item } from '../../lib/properties-layout';
+import { Group, Item, GroupActions } from '../../lib/properties-layout';
 import { useCanvasTheme } from '../drawing/theme';
 import { computeComponentRect, mergeRects, computeCenter } from '../drawing/shapes';
 import { useSelectComponent } from '../selection';
@@ -18,16 +17,7 @@ import { AppState } from '../../../store/types';
 import { getComponentsMap, getSelectedComponentsArray, getComponent, makeGetExportedComponentIds, getComponentDefinitionPropertiesGetter } from '../../../store/core-designer/selectors';
 import { clearComponents } from '../../../store/core-designer/actions';
 
-const useStyles = makeStyles({ name: 'properties-multiple' })((theme) => ({
-  actions: {
-    margin: theme.spacing(1),
-    display: 'flex',
-    flexDirection: 'row',
-  },
-}));
-
 const Multiple: FunctionComponent<{ className?: string; }> = ({ className }) => {
-  const { classes } = useStyles();
   const componentsIds = useTabSelector(getSelectedComponentsArray);
   const { clearAll } = useActionsConnect(componentsIds);
   const centerPosition = useCenterPosition(componentsIds);
@@ -35,11 +25,11 @@ const Multiple: FunctionComponent<{ className?: string; }> = ({ className }) => 
   return (
     <div className={className}>
       <Group title="Sélection multiple">
-        <div className={classes.actions}>
+        <GroupActions>
           <CenterButton position={centerPosition} />
           <CopyToTemplateButton componentsIds={componentsIds} />
           <DeleteButton icon tooltip="Supprimer tous les composants" confirmText="Êtes-vous sûr de vouloir supprimer tous les composants ?" onConfirmed={clearAll} />
-        </div>
+        </GroupActions>
 
         <Item title="Composants" multiline>
           {componentsIds.map(id => (

@@ -1,60 +1,25 @@
-import React, { FunctionComponent } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { FunctionComponent } from 'react';
+import { styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import Divider from '@mui/material/Divider';
 import SvgIcon from '@mui/material/SvgIcon';
 
+import { Title as BaseTitle } from '../../lib/main-view-layout';
 import { NodeType, ICONS_BY_TYPE } from '../common';
 
-const useTitleStyles = makeStyles()((theme) => ({
-  container: {
-    display: 'flex',
-    alignItems: 'center',
-    marginBottom: theme.spacing(3),
+export const Title: FunctionComponent<{ type?: NodeType; title: string; }> = ({ type, title }) => (
+  <BaseTitle icon={ICONS_BY_TYPE[type]} text={title} />
+);
 
-    '&& *': {
-      marginRight: theme.spacing(3),
-    }
-  }
-}));
+export const SectionDivider: FunctionComponent = () => <Divider sx={{ my: 2 }} />;
 
-export const Title: FunctionComponent<{ type?: NodeType; title: string; }> = ({ type, title }) => {
-  const { classes } = useTitleStyles();
-  const Icon = ICONS_BY_TYPE[type] || React.Fragment;
+const ItemRoot = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
 
-  return (
-    <div className={classes.container}>
-      <Icon />
-      <Typography variant='h6' >
-        {title}
-      </Typography>
-    </div>
-  );
-};
-
-const useDividerStyles = makeStyles()((theme) => ({
-  divider: {
-    marginTop: theme.spacing(2),
-    marginBottom: theme.spacing(2),
-  }
-}));
-
-export const SectionDivider: FunctionComponent = () => {
-  const { classes } = useDividerStyles();
-  return (
-    <Divider className={classes.divider} />
-  );
-};
-
-const useItemStyles = makeStyles()((theme) => ({
-  container: {
-    display: 'flex',
-    alignItems: 'center',
-  
-    '&& *': {
-      marginRight: theme.spacing(1),
-    }
-  }
+  '&& *': {
+    marginRight: theme.spacing(1),
+  },
 }));
 
 interface ItemProps {
@@ -63,31 +28,21 @@ interface ItemProps {
   value: string; 
 };
 
-export const Item: FunctionComponent<ItemProps> = ({ className, icon, value }) => {
-  const { classes, cx } = useItemStyles();
+const Item: FunctionComponent<ItemProps> = ({ className, icon, value }) => {
   const Icon = icon;
   return (
-    <div className={cx(classes.container, className)}>
+    <ItemRoot className={className}>
       {Icon && (<Icon fontSize='small' />)}
       <Typography>
         {value}
       </Typography>
-    </div>
+    </ItemRoot>
   );
 };
 
-const useSectionTitleStyles = makeStyles()((theme) => ({
-  item: {
-    marginBottom: theme.spacing(2),
-  }
+export const SectionTitle = styled(Item)(({ theme }) => ({
+  marginBottom: theme.spacing(2),
 }));
-
-export const SectionTitle: FunctionComponent<Omit<ItemProps, 'className'> > = (props) => {
-  const { classes } = useSectionTitleStyles();
-  return (
-    <Item className={classes.item} {...props} />
-  );
-};
 
 export const Count: FunctionComponent<{ icon?: typeof SvgIcon; value: number; singular: string; plural: string; }> = ({ icon, value, singular, plural }) => (
   <Item icon={icon} value={`${value} ${value > 1 ? plural : singular}`} />

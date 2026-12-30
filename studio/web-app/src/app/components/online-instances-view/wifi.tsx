@@ -1,6 +1,6 @@
 import { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import SignalWifi0BarIcon from '@mui/icons-material/SignalWifi0Bar';
 import SignalWifi1BarIcon from '@mui/icons-material/SignalWifi1Bar';
@@ -11,18 +11,7 @@ import SignalWifi4BarIcon from '@mui/icons-material/SignalWifi4Bar';
 import { AppState } from '../../store/types';
 import { getInstanceInfo } from '../../store/online-instances-view/selectors';
 
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    display: 'flex',
-  },
-  text: {
-    // whiteSpace: 'nowrap',
-    marginLeft: theme.spacing(1),
-  }
-}));
-
 const Wifi: FunctionComponent<{ instanceName: string }> = ({ instanceName }) => {
-  const { classes } = useStyles();
   const instanceInfo = useInstanceInfo(instanceName)
   if (!instanceInfo || !instanceInfo.capabilities.includes('wifi-client')) {
     return null;
@@ -32,10 +21,10 @@ const Wifi: FunctionComponent<{ instanceName: string }> = ({ instanceName }) => 
   const SignalWifiIcon = getSignalWifiIcon(wifi.rssi);
 
   return (
-    <div className={classes.container}>
+    <Box sx={{ display: 'flex' }}>
       <SignalWifiIcon />
-      <Typography className={classes.text}>{wifi.rssi} dBm</Typography>
-    </div>
+      <Typography sx={{ ml: 1 }}>{wifi.rssi} dBm</Typography>
+    </Box>
   );
 };
 

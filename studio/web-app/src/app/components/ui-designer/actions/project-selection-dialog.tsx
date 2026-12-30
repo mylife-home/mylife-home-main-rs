@@ -1,29 +1,18 @@
 import React, { FunctionComponent, useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
-import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 
-import { TransitionProps, DialogText } from '../../dialogs/common';
+import { TransitionProps, DialogText, DialogList } from '../../dialogs/common';
 import type { AppState } from '../../../store/types';
 import { getCoreProjectsIds, getCoreProjectInfo } from '../../../store/projects-list/selectors';
 import { PluginUsage } from '../../../store/projects-list/types';
 
-const useStyles = makeStyles()((theme) => ({
-  list: {
-    maxHeight: '50vh',
-    overflowY: 'auto',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-}));
-
 export function useProjectSelectionDialog() {
-  const { classes } = useStyles();
   const [onResult, setOnResult] = useState<(projectId: string) => void>();
 
   const [showModal, hideModal] = useModal(
@@ -55,11 +44,11 @@ export function useProjectSelectionDialog() {
           <DialogContent dividers>
             <DialogText value={'Sélectionner un projet à partir duquel importer les composants'} />
 
-            <List className={classes.list}>
+            <DialogList>
               {ids.map((id) => (
                 <ProjectItem key={id} id={id} onSelect={createSelect(id)} />
               ))}
-            </List>
+            </DialogList>
           </DialogContent>
         </Dialog>
       );

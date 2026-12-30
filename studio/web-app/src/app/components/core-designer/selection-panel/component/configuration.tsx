@@ -1,6 +1,5 @@
 import { FunctionComponent, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
 import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
 import FormControl from '@mui/material/FormControl';
@@ -15,12 +14,6 @@ import type { AppState } from '../../../../store/types';
 import { type ConfigItem, ConfigType, type Template } from '../../../../store/core-designer/types';
 import { configureComponent } from '../../../../store/core-designer/actions';
 import { getSelectedComponent, getActiveTemplate } from '../../../../store/core-designer/selectors';
-
-const useStyles = makeStyles({ name: 'properties-component-configuration' })((theme) => ({
-  editor: {
-    width: '100%',
-  },
-}));
 
 const Configuration: FunctionComponent = () => {
   const { component, definition } = useComponentData();
@@ -87,10 +80,9 @@ const Editor: FunctionComponent<EditorProps> = (props) => {
 };
 
 const ExportedEditor: FunctionComponent<EditorProps> = ({ item }) => {
-  const { classes } = useStyles();
   return (
     <TextField
-      className={classes.editor}
+      fullWidth
       disabled
       helperText={getHelperText(item)}
       value={'<exporté>'}
@@ -99,10 +91,9 @@ const ExportedEditor: FunctionComponent<EditorProps> = ({ item }) => {
 };
 
 const StringEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }) => {
-  const { classes } = useStyles();
   return (
     <TextField
-      className={classes.editor}
+      fullWidth
       helperText={getHelperText(item)}
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -111,9 +102,8 @@ const StringEditor: FunctionComponent<EditorProps> = ({ item, value, onChange })
 };
 
 const BoolEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }) => {
-  const { classes } = useStyles();
   return (
-    <FormControl className={classes.editor}>
+    <FormControl fullWidth>
       <Checkbox color="primary" checked={value} onChange={() => onChange(!value)} />
       <FormHelperText>{getHelperText(item)}</FormHelperText>
     </FormControl>
@@ -121,10 +111,9 @@ const BoolEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }) =
 };
 
 const IntegerEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }) => {
-  const { classes } = useStyles();
   return (
     <TextField
-      className={classes.editor}
+      fullWidth
       helperText={getHelperText(item)}
       value={formatNumber(value)}
       onChange={(e) => onChange(parseNumber(e.target.value, 'int'))}
@@ -135,10 +124,9 @@ const IntegerEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }
 };
 
 const FloatEditor: FunctionComponent<EditorProps> = ({ item, value, onChange }) => {
-  const { classes } = useStyles();
   return (
     <TextField
-      className={classes.editor}
+      fullWidth
       helperText={getHelperText(item)}
       value={formatNumber(value)}
       onChange={(e) => onChange(parseNumber(e.target.value, 'float'))}

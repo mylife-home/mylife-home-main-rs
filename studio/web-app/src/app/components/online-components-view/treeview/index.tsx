@@ -1,5 +1,6 @@
 import React, { FunctionComponent, useContext, useMemo, useEffect, useState } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import { SimpleTreeView } from '@mui/x-tree-view/SimpleTreeView';
 
@@ -13,39 +14,26 @@ import { Instances, Plugins, Components } from './nodes';
 export type OnNodeClick = (type: NodeType, id: string) => void;
 
 export interface TreeViewProps {
-  className?: string;
   selection: Selection;
   onSelect: (selection: Selection) => void;
 }
 
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  typeSelector: {},
-  actions: {},
-  treeContainer: {
-    flex: 1,
-  },
-  tree: {
-    overflowY: 'auto',
-  },
-}));
+const Root = styled('div')({
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  top: 0,
+  bottom: 0,
+  display: 'flex',
+  flexDirection: 'column',
+});
 
-const TreeView: FunctionComponent<TreeViewProps> = ({ className, selection, onSelect }) => {
+const TreeView: FunctionComponent<TreeViewProps> = ({ selection, onSelect }) => {
   const [type, setType] = useState<Type>('instances-plugins-components');
   const [expanded, setExpanded] = useState<string[]>([]);
 
   const config = useMemo(() => buildConfig(type), [type]);
   const nodeRepository = useMemo(() => new Map<string, { type: string; id: string }>() as NodeRepository, []);
-
-  const { classes, cx } = useStyles();
 
   const handleToggle = (event: React.SyntheticEvent, itemIds: string[]) => {
     setExpanded(itemIds);
@@ -73,13 +61,13 @@ const TreeView: FunctionComponent<TreeViewProps> = ({ className, selection, onSe
   }, [type]);
 
   return (
-    <div className={cx(classes.container, className)}>
-      <TypeSelector type={type} setType={setType} className={classes.typeSelector} />
-      <Actions className={classes.actions} onCollapse={handleCollapse} onExpand={handleExpand} />
+    <Root>
+      <TypeSelector type={type} setType={setType} />
+      <Actions onCollapse={handleCollapse} onExpand={handleExpand} />
 
       <Divider />
 
-      <div className={classes.treeContainer}>
+      <Box sx={{ flex: 1 }}>
         <AutoSizer>
           {({ height, width }) => (
             <ConfigContext.Provider value={config}>
@@ -91,16 +79,16 @@ const TreeView: FunctionComponent<TreeViewProps> = ({ className, selection, onSe
                   selectedItems={selected}
                   onExpandedItemsChange={handleToggle}
                   onSelectedItemsChange={handleSelect}
-                  className={classes.tree}
+                  sx={{ overflowY: 'auto' }}
                 >
-                  <Root />
+                  <RootNodes />
                 </SimpleTreeView>
               </NodeRepositoryContext.Provider>
             </ConfigContext.Provider>
           )}
         </AutoSizer>
-      </div>
-    </div>
+      </Box>
+    </Root>
   );
 };
 
@@ -142,7 +130,7 @@ function buildConfig(type: Type): Config {
   }
 }
 
-const Root: FunctionComponent = () => {
+const RootNodes: FunctionComponent = () => {
   const { root } = useContext(ConfigContext);
   switch (root) {
     case 'instances':

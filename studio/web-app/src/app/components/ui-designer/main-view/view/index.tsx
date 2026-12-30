@@ -1,6 +1,6 @@
 import { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 
 import { Container, Title } from '../../../lib/main-view-layout';
 import { WindowIcon, TemplateIcon } from '../../../lib/icons';
@@ -14,16 +14,13 @@ import Canvas from './canvas';
 import Toolbox from './toolbox';
 import { SnapContextProvider } from './snap';
 
-const useStyles = makeStyles()((theme) => ({
-  titleActions: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-}));
+const TitleActions = styled('div')({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+});
 
 export const Window: FunctionComponent<{ id: string }> = ({ id }) => {
-  const { classes } = useStyles();
   const window = useSelector((state: AppState) => getWindow(state, id));
 
   return (
@@ -32,9 +29,9 @@ export const Window: FunctionComponent<{ id: string }> = ({ id }) => {
         <>
           <Title text={`Fenêtre ${window.windowId}`} icon={WindowIcon} />
 
-          <div className={classes.titleActions}>
+          <TitleActions>
             <WindowActions id={id} />
-          </div>
+          </TitleActions>
         </>
       }
     >
@@ -51,7 +48,6 @@ export const Window: FunctionComponent<{ id: string }> = ({ id }) => {
 };
 
 export const Template: FunctionComponent<{ id: string }> = ({ id }) => {
-  const { classes } = useStyles();
   const template = useSelector((state: AppState) => getTemplate(state, id));
 
   return (
@@ -60,9 +56,9 @@ export const Template: FunctionComponent<{ id: string }> = ({ id }) => {
         <>
           <Title text={`Template ${template.templateId}`} icon={TemplateIcon} />
 
-          <div className={classes.titleActions}>
+          <TitleActions>
             <TemplateActions id={id} />
-          </div>
+          </TitleActions>
         </>
       }
     >

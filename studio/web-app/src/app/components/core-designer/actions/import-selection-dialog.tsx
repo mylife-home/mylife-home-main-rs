@@ -1,13 +1,11 @@
 import React, { FunctionComponent, useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
-import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import FormGroup from '@mui/material/FormGroup';
@@ -17,24 +15,10 @@ import RadioGroup from '@mui/material/RadioGroup';
 import Radio from '@mui/material/Radio';
 
 import { ConfirmResult } from '../../dialogs/confirm';
-import { TransitionProps, DialogText } from '../../dialogs/common';
+import { TransitionProps, DialogText, DialogList, DialogSeparator } from '../../dialogs/common';
 import { AppState } from '../../../store/types';
 import { getCoreProjectsIds, getCoreProjectInfo, countCoreProjectComponents } from '../../../store/projects-list/selectors';
 import { ImportFromOnlineConfig, ImportFromProjectConfig } from '../../../store/core-designer/types';
-
-const useStyles = makeStyles()((theme) => ({
-  list: {
-    maxHeight: '50vh',
-    overflowY: 'auto',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-  spacer: {
-    height: theme.spacing(8),
-  },
-  componentsOptions: {
-    paddingLeft: theme.spacing(4)
-  }
-}));
 
 const DEFAULT_CONFIG: ImportFromProjectConfig = { projectId: null, importPlugins: false, importComponents: null };
 
@@ -67,7 +51,6 @@ export function useImportFromProjectSelectionDialog() {
 }
 
 export function useImportSelectionDialog(showProjectSelection: boolean, showImportComponentsType: boolean) {
-  const { classes } = useStyles();
   const [onResult, setOnResult] = useState<(result: ImportFromProjectDialogResult) => void>();
 
   const [showModal, hideModal] = useModal(
@@ -117,13 +100,13 @@ export function useImportSelectionDialog(showProjectSelection: boolean, showImpo
               <>
                 <DialogText value={'Sélectionner un projet à partir duquel importer'} />
 
-                <List className={classes.list}>
+                <DialogList>
                   {ids.map((id) => (
                     <ProjectItem key={id} id={id} onSelect={createSelectHandler(id)} selected={config.projectId === id} />
                   ))}
-                </List>
+                </DialogList>
 
-                <div className={classes.spacer} />
+                <DialogSeparator />
               </>
             )}
 
@@ -132,7 +115,7 @@ export function useImportSelectionDialog(showProjectSelection: boolean, showImpo
               <CheckBoxWithLabel label="Importer les plugins" value={config.importPlugins} onChange={importPlugins => updateConfig(config => ({ ...config, importPlugins}))} />
               <CheckBoxWithLabel label="Importer les composants" value={!!config.importComponents} onChange={value => updateConfig(config => ({ ...config, importComponents: (value ? 'external' : null)}))} />
               {showImportComponentsType && (
-                <RadioGroup className={classes.componentsOptions} value={config.importComponents} onChange={handleRadioChange}>
+                <RadioGroup sx={{ pl: 4 }} value={config.importComponents} onChange={handleRadioChange}>
                   <FormControlLabel disabled={!config.importComponents} value={'external'} control={<Radio color='primary' />} label="Comme externes (ex: depuis un projet de composants drivers)" />
                   <FormControlLabel disabled={!config.importComponents} value={'standard'} control={<Radio color='primary' />} label="Comme normaux (ex: pour fusionner 2 projets)" />
                 </RadioGroup>

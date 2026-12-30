@@ -1,5 +1,5 @@
 import { FunctionComponent, useMemo } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import Box from '@mui/material/Box';
 import Checkbox from '@mui/material/Checkbox';
@@ -9,21 +9,19 @@ import MenuItem from '@mui/material/MenuItem';
 import Slider from '@mui/material/Slider';
 
 import { ControlDisplayMapItem } from '../../../../../api/ui-model';
-import { useComponentStyles } from '../../../../lib/properties-layout';
 import StringEditor from '../../common/string-editor';
 import { parseType, Range, Enum } from '../../../../lib/member-types';
 
-const useStyles = makeStyles({ name: 'properties-type-editor' })((theme) => ({
-  floatEditorContainer: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
+const Editors = styled('div')(({ theme }) => ({
+  flex: 1,
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
 
-    '&& > *': {
-      flex: 1,
-      marginLeft: theme.spacing(1),
-      marginRight: theme.spacing(1),
-    }
+  '&& > *': {
+    flex: 1,
+    marginLeft: theme.spacing(1),
+    marginRight: theme.spacing(1),
   },
 }));
 
@@ -77,28 +75,25 @@ function useType(value: string) {
 }
 
 const Unhandled: FunctionComponent<{ reason: string }> = ({ reason }) => {
-  const { classes } = useComponentStyles();
   return (
-    <Box sx={{ fontStyle: 'italic' }} className={classes.component}>
+    <Box sx={{ flex: 1, fontStyle: 'italic' }}>
       ({reason})
     </Box>
   );
 };
 
 const RangeEditor: FunctionComponent<ItemProps & { min: number; max: number }> = ({ item, onChange, min, max }) => {
-  const { classes: componentClasses } = useComponentStyles();
-  const { classes, cx } = useStyles();
   const onSliderChange = (event: Event, newValue: number[]) => {
     const [min, max] = newValue;
     onChange({ min, max });
   };
 
   return (
-    <div className={cx(componentClasses.component, classes.floatEditorContainer)}>
+    <Editors>
       <TextField label="min" value={format(item.min)} onChange={(e) => onChange({ min: parse(e.target.value, 'int') })} type="number" slotProps={{ htmlInput: { min, max } }} />
       <TextField label="max" value={format(item.max)} onChange={(e) => onChange({ max: parse(e.target.value, 'int') })} type="number" slotProps={{ htmlInput: { min, max } }} />
       <Slider min={min} max={max} value={[item.min, item.max]} onChange={onSliderChange} />
-    </div>
+    </Editors>
   );
 };
 
@@ -107,21 +102,18 @@ const TextEditor: FunctionComponent<ItemProps> = ({ item, onChange }) => {
 };
 
 const FloatEditor: FunctionComponent<ItemProps> = ({ item, onChange }) => {
-  const { classes: componentClasses } = useComponentStyles();
-  const { classes, cx } = useStyles();
   return (
-    <div className={cx(componentClasses.component, classes.floatEditorContainer)}>
+    <Editors>
       <TextField label="min" value={format(item.min)} onChange={(e) => onChange({ min: parse(e.target.value, 'float') })} type="number" />
       <TextField label="max" value={format(item.max)} onChange={(e) => onChange({ max: parse(e.target.value, 'float') })} type="number" />
-    </div>
+    </Editors>
   );
 };
 
 const BoolEditor: FunctionComponent<ItemProps> = ({ item, onChange }) => {
-  const { classes } = useComponentStyles();
   return (
     <FormControlLabel
-      className={classes.component}
+      sx={{ flex: 1 }}
       label="Valeur"
       labelPlacement="start"
       control={<Checkbox color="primary" checked={(item.value as boolean) || false} indeterminate={item.value == null} onChange={(e) => onChange({ value: e.target.checked })} />}
@@ -130,9 +122,8 @@ const BoolEditor: FunctionComponent<ItemProps> = ({ item, onChange }) => {
 };
 
 const EnumEditor: FunctionComponent<ItemProps & { options: string[] }> = ({ options, item, onChange }) => {
-  const { classes } = useComponentStyles();
   return (
-    <Select className={classes.component} value={item.value as string} onChange={e => onChange({ value: e.target.value as string })}>
+    <Select sx={{ flex: 1 }} value={item.value as string} onChange={e => onChange({ value: e.target.value as string })}>
       {options.map(option => (
         <MenuItem key={option} value={option}>{option}</MenuItem>
       ))}

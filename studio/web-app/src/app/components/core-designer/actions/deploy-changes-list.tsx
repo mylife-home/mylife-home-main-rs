@@ -1,5 +1,4 @@
 import { FunctionComponent, useState, useMemo } from 'react';
-import { makeStyles } from 'tss-react/mui';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
@@ -7,29 +6,18 @@ import ListItemText from '@mui/material/ListItemText';
 import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
+import { DialogList } from '../../dialogs/common';
 import { DeployChanges } from '../../../store/core-designer/types';
 import { ChangeType } from '../../../api/project-manager';
 
-const useStyles = makeStyles()((theme) => ({
-  list: {
-    height: '50vh',
-    overflowY: 'auto',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-  changeItem: {
-    paddingLeft: theme.spacing(8),
-  },
-}));
-
-const DeployChangesList: FunctionComponent<{ className?: string; changes: DeployChanges; bindingsInstanceName?: string }> = ({ className, changes, bindingsInstanceName }) => {
+const DeployChangesList: FunctionComponent<{ changes: DeployChanges; bindingsInstanceName?: string }> = ({ changes, bindingsInstanceName }) => {
   const data = useMemo(() => buildChanges(changes, bindingsInstanceName), [changes, bindingsInstanceName]);
-  const { classes, cx } = useStyles();
   return (
-    <List className={cx(classes.list, className)}>
+    <DialogList sx={{ height: '50vh' }}>
       {data.map((instance) => (
         <InstanceItem key={instance.name} instance={instance} />
       ))}
-    </List>
+    </DialogList>
   );
 };
 
@@ -75,14 +63,12 @@ const OBJECT_TYPE_LABELS = {
 };
 
 const ChangeItem: FunctionComponent<{ change: Change }> = ({ change }) => {
-  const { classes } = useStyles();
-
   const operation = CHANGE_TYPE_LABELS[change.changeType];
   const objectType = OBJECT_TYPE_LABELS[change.objectType];
   const label = `${operation} du ${objectType} '${change.objectId}'`;
 
   return (
-    <ListItem className={classes.changeItem}>
+    <ListItem sx={{ pl: 8 }}>
       <ListItemText primary={label} />
     </ListItem>
   );

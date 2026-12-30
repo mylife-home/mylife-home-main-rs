@@ -1,6 +1,6 @@
 import { FunctionComponent, useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
@@ -20,29 +20,7 @@ import { getActiveTemplateId, getTemplate, getComponent, PropertyItem, getTempla
 import { setTemplateExport } from '../../store/core-designer/actions';
 import { useClearTemplateExport } from './actions/behaviors';
 
-const useStyles = makeStyles({ name: 'template-exports' })((theme) => ({
-  button: {
-    color: theme.palette.success.main,
-  },
-  target: {
-    marginLeft: theme.spacing(1),
-    flex: 1,
-  },
-  targetLabel: {
-    display: 'flex',
-  },
-  titleIcon: {
-    marginRight: theme.spacing(1),
-  },
-  targetText: {
-    flex: 1
-  },
-  targetType: {
-
-  }
-}));
-
-const TemplateExports: FunctionComponent<{ className?: string; }> = ({ className }) => {
+const TemplateExports: FunctionComponent = () => {
   const template = useActiveTemplate();
   const configIds = useMemo(() => Object.keys(template.exports.config).sort(), [template]);
   const memberIds = useMemo(() => Object.keys(template.exports.members).sort(), [template]);
@@ -50,7 +28,7 @@ const TemplateExports: FunctionComponent<{ className?: string; }> = ({ className
   const memberList = useSelector((state: AppState) => getTemplateCandidateMemberExports(state, template.id));
 
   return (
-    <div className={className}>
+    <div>
       <Group title="Configuration">
         {configIds.map(id => (<ConfigItem key={id} id={id} />))}
 
@@ -115,27 +93,26 @@ function getMemberIcon(memberType: MemberType) {
 }
 
 const ExportItem: FunctionComponent<{ id: string; description: string; icon?: typeof SvgIcon; text: string; type: string; exportType: 'config' | 'member'; }> = ({ id, description, icon, text, type, exportType }) => {
-  const { classes, cx } = useStyles();
   const Icon = icon;
   const clear = useClearTemplateExport(exportType, id);
 
   return (
     <Item title={
       <>
-        {Icon && <Icon className={classes.titleIcon} />}
+        {Icon && <Icon sx={{ mr: 1 }} />}
         {id}
       </>
     }>
       <Tooltip title={description || ''}>
-        <div className={cx(classes.target, classes.targetLabel)}>
-          <Typography className={classes.targetText}>
+        <Box sx={{ ml: 1, flex: 1, display: 'flex' }}>
+          <Typography sx={{ flex: 1 }}>
             {text}
           </Typography>
 
-          <Typography variant="overline" className={classes.targetType}>
+          <Typography variant="overline">
             {type}
           </Typography>
-        </div>
+        </Box>
       </Tooltip>
 
       <DeleteButton icon tooltip="Supprimer" onConfirmed={clear} />
@@ -144,7 +121,6 @@ const ExportItem: FunctionComponent<{ id: string; description: string; icon?: ty
 };
 
 const NewItem: FunctionComponent<{ existingIds: string[]; propertyList: PropertyItem[]; exportType: 'config' | 'member'; }> = ({ existingIds, propertyList, exportType }) => {
-  const { classes } = useStyles();
   const [id, setId] = useState<string>('');
   const [property, setProperty] = useState<PropertyItem>(null);
   const { valid, reason } = useMemo(() => validateId(id, existingIds), [id, existingIds]);
@@ -159,9 +135,9 @@ const NewItem: FunctionComponent<{ existingIds: string[]; propertyList: Property
   return (
     <Item title={<TextField fullWidth value={id} onChange={(e) => setId(e.target.value)} error={!!reason} helperText={reason} />} noTitleTypography>
       
-      <PropertySelector className={classes.target} list={propertyList} value={property} onSelect={setProperty} />
+      <PropertySelector list={propertyList} value={property} onSelect={setProperty} />
 
-      <IconButton className={classes.button} onClick={onNewClick} disabled={!valid || !id}>
+      <IconButton sx={{ color: 'success.main' }} onClick={onNewClick} disabled={!valid || !id}>
         <AddIcon />
       </IconButton>
 
@@ -181,12 +157,12 @@ function validateId(value: string, existingIds: string[]): { valid: boolean, rea
   return { valid: true };
 }
 
-const PropertySelector: FunctionComponent<{ className?: string; list: PropertyItem[]; value: PropertyItem; onSelect: (value: PropertyItem) => void; }> = ({ className, list, value, onSelect }) => {
+const PropertySelector: FunctionComponent<{ list: PropertyItem[]; value: PropertyItem; onSelect: (value: PropertyItem) => void; }> = ({ list, value, onSelect }) => {
   const [inputValue, setInputValue] = useState('');
 
   return (
     <Autocomplete
-      className={className}
+      sx={{ ml: 1, flex: 1 }}
       value={value}
       onChange={(event, newValue: PropertyItem) => {
         onSelect(newValue);

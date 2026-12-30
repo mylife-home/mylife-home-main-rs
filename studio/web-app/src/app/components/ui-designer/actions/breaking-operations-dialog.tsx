@@ -1,46 +1,24 @@
 import React, { useCallback, useState } from 'react';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 
 import { ConfirmResult } from '../../dialogs/confirm';
-import { TransitionProps, DialogText, DialogSeparator } from '../../dialogs/common';
+import { TransitionProps, DialogText, DialogList, DialogSeparator } from '../../dialogs/common';
 import { UiBreakingOperation } from '../../../api/project-manager';
 import ElementPathBreadcrumbs from '../main-view/common/element-path-breadcrumbs';
 
-const useStyles = makeStyles()((theme) => ({
-  list: {
-    maxHeight: '50vh',
-    overflowY: 'auto',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-  operationItem: {
-    paddingTop: theme.spacing(1),
-    paddingBottom: theme.spacing(1),
-  },
-  usageItem: {
-    paddingTop: theme.spacing(1),
-    paddingBottom: theme.spacing(1),
-
-    paddingLeft: theme.spacing(8)
-  }
-}));
-
 export function useShowBreakingOperationsDialog() {
-  const { classes } = useStyles();
   const [breakingOperations, setBreakingOperations] = useState<UiBreakingOperation[]>();
   const [onResult, setOnResult] = useState<(value: ConfirmResult) => void>();
 
   const [showModal, hideModal] = useModal(
     ({ in: open, onExited }: TransitionProps) => {
-
       const cancel = () => {
         hideModal();
         onResult({ status: 'cancel' });
@@ -70,17 +48,17 @@ export function useShowBreakingOperationsDialog() {
           <DialogContent dividers>
             <DialogText value={'Importer les composants modifierait le projet :'} />
 
-            <List className={classes.list}>
+            <DialogList>
               {breakingOperations.map((breakingOperation, index) => (
                 <React.Fragment key={index}>
-                  <ListItem className={classes.operationItem}>
+                  <ListItem sx={{ py: 1 }}>
                     <ListItemText>
                       {getLabel(breakingOperation)}
                     </ListItemText>
                   </ListItem>
 
                   {breakingOperation.usage.map((usage, index) => (
-                    <ListItem className={classes.usageItem} key={index}>
+                    <ListItem sx={{ py: 1, pl: 8 }} key={index}>
                       <ListItemText>
                         <ElementPathBreadcrumbs item={usage} />
                       </ListItemText>
@@ -88,7 +66,7 @@ export function useShowBreakingOperationsDialog() {
                   ))}
                 </React.Fragment>
               ))}
-            </List>
+            </DialogList>
             
             <DialogSeparator />
             <DialogText value={'Continuer ?'} />

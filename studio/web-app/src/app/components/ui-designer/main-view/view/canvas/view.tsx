@@ -1,7 +1,7 @@
-import { FunctionComponent, PropsWithChildren, CSSProperties, useMemo } from 'react';
+import { FunctionComponent, CSSProperties, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { darken } from '@mui/material/styles';
-import { makeStyles } from 'tss-react/mui';
+import { darken, styled } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 
 import Image from '../../common/image';
 import { useViewState, useControlState, useTemplateInstanceState } from '../view-state';
@@ -11,62 +11,40 @@ import { AppState } from '../../../../../store/types';
 import { getControl, getStylesMap, getTemplateInstance, getTemplate } from '../../../../../store/ui-designer/selectors';
 import { UiWindow } from '../../../../../store/ui-designer/types';
 
-const useStyles = makeStyles()((theme) => ({
-  wrapper: {
-    height: '100%',
-    width: '100%',
-    border: `1px solid ${theme.palette.divider}`,
+const wrapperOptions = { shouldForwardProp: (prop: PropertyKey) => prop !== 'noPadding' && prop !== 'selected' };
 
-    // Note: must match UI render
-    padding: 2,
-    // display: 'table-cell',
-    // verticalAlign: 'middle',
+const Wrapper = styled('div', wrapperOptions)<{ noPadding?: boolean; selected: boolean }>(({ theme, noPadding, selected }) => ({
+  height: '100%',
+  width: '100%',
+  border: `1px solid ${selected ? theme.palette.primary.main : theme.palette.divider}`,
 
-    // For text children
-    fontSize: 16,
-    lineHeight: 1.5,
-    fontWeight: 400
-  },
-  wrapperNoPadding: {
-    padding: 0,
-  },
-  wrapperSelected: {
-    border: `1px solid ${theme.palette.primary.main}`,
-  },
-  image: {
-    // Note: must match UI render
-    height: '100%',
-    width: '100%',
+  // Note: must match UI render
+  padding: noPadding ? 0 : 2,
+  // display: 'table-cell',
+  // verticalAlign: 'middle',
 
-    margin: 'auto'
-  },
-  text: {
-    // Note: must match UI render
-    margin: 'auto'
-  },
-  templateContainer: {
-    height: '100%',
-    width: '100%',
-    position: 'relative',
-  },
-  templateElement: {
-    position: 'absolute',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-  templateInstanceWrapper: {
-    background: darken(theme.palette.background.paper, 0.03),
-    opacity: 0.5,
-  }
+  // For text children
+  fontSize: 16,
+  lineHeight: 1.5,
+  fontWeight: 400,
 }));
 
-const Wrapper: FunctionComponent<PropsWithChildren<{ style?: CSSProperties; noPadding?: boolean; selected: boolean }>> = ({ style, children, noPadding = false, selected }) => {
-  const { classes, cx } = useStyles();
-
-  return <div className={cx(classes.wrapper, { [classes.wrapperNoPadding]: noPadding, [classes.wrapperSelected]: selected })} style={style}>{children}</div>;
+// Note: must match UI render
+const imageStyle = {
+  height: '100%',
+  width: '100%',
+  margin: 'auto',
 };
 
+const ContentImage = styled(Image)(imageStyle);
+const EmptyContent = styled('div')(imageStyle);
+
+const TemplateElement = styled('div')(({ theme }) => ({
+  position: 'absolute',
+  border: `1px solid ${theme.palette.divider}`,
+}));
+
 export const CanvasViewView = () => {
-  const { classes } = useStyles();
   const { viewType, view, selected } = useViewState();
   const window = viewType === 'window' ? view as UiWindow : null;
   const style = useObjectStyle(window?.style || []);
@@ -74,7 +52,7 @@ export const CanvasViewView = () => {
   return (
     <Wrapper selected={selected} style={style}>
       {window && (
-        <Image resource={window.backgroundResource} className={classes.image} />
+        <ContentImage resource={window.backgroundResource} />
       )}
     </Wrapper>
   );
@@ -91,77 +69,70 @@ export const CanvasControlView: FunctionComponent<{ id: string }> = ({ id }) => 
   );
 };
 
-const TextView: FunctionComponent<{ className?: string; text: UiControlTextData }> = ({ className, text }) => {
+const TextView: FunctionComponent<{ text: UiControlTextData }> = ({ text }) => {
   const value = useTextValue(text);
   return (
-    <p className={className}>
+    <Box component="p" sx={{ m: 'auto' /* must match UI render */ }}>
       {value}
-    </p>
+    </Box>
   )
 }
 
 export const CanvasControlCreationView: FunctionComponent = () => {
-  const { classes } = useStyles();
-
   return (
     <Wrapper selected>
-      <div className={classes.image} />
+      <EmptyContent />
     </Wrapper>
   );
 }
 
 export const CanvasTemplateInstanceView: FunctionComponent<{ id: string }> = ({ id }) => {
-  const { classes } = useStyles();
   const { template, selected } = useTemplateInstanceState(id);
 
   return (
     <Wrapper selected={selected} noPadding>
-      <TemplateContent id={template.id} className={classes.templateInstanceWrapper} />
+      <InstanceContent id={template.id} />
     </Wrapper>
   );
 };
 
 const ControlItem: FunctionComponent<{ id: string }> = ({ id }) => {
-  const { classes } = useStyles();
   const control = useSelector((state: AppState) => getControl(state, id));
   const style = useObjectStyle(control.style);
 
   return (
-    <div style={{ ...style, height: control.height, width: control.width, left: control.x, top: control.y }} className={classes.templateElement}>
+    <TemplateElement style={{ ...style, height: control.height, width: control.width, left: control.x, top: control.y }}>
       <ControlContent id={id} />
-    </div>
+    </TemplateElement>
   );
 };
 
 const ControlContent: FunctionComponent<{ id: string }> = ({ id }) => {
-  const { classes } = useStyles();
   const control = useSelector((state: AppState) => getControl(state, id));
 
   return control.text ? (
-    <TextView className={classes.text} text={control.text} />
+    <TextView text={control.text} />
   ) : (
-    <Image resource={control.display.defaultResource} className={classes.image} />
+    <ContentImage resource={control.display.defaultResource} />
   );
 };
 
 const TemplateInstanceItem: FunctionComponent<{ id: string }> = ({ id }) => {
-  const { classes, cx } = useStyles();
   const templateInstance = useSelector((state: AppState) => getTemplateInstance(state, id));
   const template = useSelector((state: AppState) => getTemplate(state, templateInstance.templateId));
 
   return (
-    <div style={{ height: template.height, width: template.width, left: templateInstance.x, top: templateInstance.y }} className={cx(classes.templateContainer, classes.templateElement)}>
+    <TemplateElement style={{ height: template.height, width: template.width, left: templateInstance.x, top: templateInstance.y }}>
       <TemplateContent id={templateInstance.templateId} />
-    </div>
+    </TemplateElement>
   );
 };
 
-const TemplateContent: FunctionComponent<{ className?: string; id: string }> = ({ className,id }) => {
-  const { classes, cx } = useStyles();
+const TemplateContent: FunctionComponent<{ className?: string; id: string }> = ({ className, id }) => {
   const template = useSelector((state: AppState) => getTemplate(state, id));
 
   return (
-    <div className={cx(classes.templateContainer, className)}>
+    <Box className={className} sx={{ height: '100%', width: '100%', position: 'relative' }}>
       {template.templates.map(id => (
         <TemplateInstanceItem key={id} id={id} />
       ))}
@@ -169,9 +140,14 @@ const TemplateContent: FunctionComponent<{ className?: string; id: string }> = (
       {template.controls.map(id => (
         <ControlItem key={id} id={id} />
       ))}
-    </div>
+    </Box>
   )
 };
+
+const InstanceContent = styled(TemplateContent)(({ theme }) => ({
+  background: darken(theme.palette.background.paper, 0.03),
+  opacity: 0.5,
+}));
 
 function useObjectStyle(style: string[]) {
   const stylesMap = useSelector(getStylesMap);

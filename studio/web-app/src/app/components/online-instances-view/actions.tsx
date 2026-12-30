@@ -1,6 +1,6 @@
 import { FunctionComponent, useCallback } from 'react';
-import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
+import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import SyncIcon from '@mui/icons-material/Sync';
@@ -11,14 +11,7 @@ import { AppState } from '../../store/types';
 import { getInstanceInfo } from '../../store/online-instances-view/selectors';
 import { executeSystemRestart } from '../../store/online-instances-view/slice';
 
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    display: 'flex'
-  }
-}));
-
 const Actions: FunctionComponent<{ instanceName: string }> = ({ instanceName }) => {
-  const { classes } = useStyles();
   const instanceInfo = useInstanceInfo(instanceName)
   const executeSystemRestart = useExecuteSystemRestart(instanceName);
 
@@ -27,7 +20,7 @@ const Actions: FunctionComponent<{ instanceName: string }> = ({ instanceName }) 
   }
 
   return (
-    <div className={classes.container}>
+    <Box sx={{ display: 'flex' }}>
       {instanceInfo.capabilities.includes('restart-api') && (
         <>
           <Tooltip title="Redémarrer">
@@ -43,7 +36,7 @@ const Actions: FunctionComponent<{ instanceName: string }> = ({ instanceName }) 
           </Tooltip>
         </>
       )}
-    </div>
+    </Box>
   );
 };
 

@@ -1,5 +1,5 @@
 import React, { FunctionComponent, PropsWithChildren } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import Box from '@mui/material/Box';
 
 import AutoSizer from '../../../../lib/auto-sizer';
 import { useViewState, useControlState, useTemplateInstanceState } from '../view-state';
@@ -9,26 +9,15 @@ import DragLayer from './drag-layer';
 import CanvasItem from './item';
 import { CanvasViewView, CanvasControlView, CanvasTemplateInstanceView } from './view';
 
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    overflow: 'auto',
-  },
-  wrapper: {
-    position: 'relative', // CanvasItem is absolute
-    margin: '10px',
-  },
-}));
-
-const Canvas: FunctionComponent<{ className?: string }> = ({ className }) => {
-  const { classes, cx } = useStyles();
+const Canvas: FunctionComponent = () => {
   const { view } = useViewState();
 
   return (
     <CanvasContainerContextProvider>
       <AutoSizer>
         {({ height, width }) => (
-          <DropContainer style={{ height, width }} className={cx(classes.container, className)}>
-            <CanvasContainer className={classes.wrapper}>
+          <DropContainer style={{ height, width }}>
+            <CanvasContainer>
 
               <CanvasWindow />
 
@@ -52,14 +41,14 @@ const Canvas: FunctionComponent<{ className?: string }> = ({ className }) => {
 
 export default Canvas;
 
-const DropContainer: FunctionComponent<PropsWithChildren<{ style?: React.CSSProperties, className?: string }>> = ({ style, className, children }) => {
+const DropContainer: FunctionComponent<PropsWithChildren<{ style?: React.CSSProperties }>> = ({ style, children }) => {
   // need to access useDroppable inner CanvasContainerContextProvider
   const drop = useDroppable();
 
   return (
-    <div style={style} className={className} ref={drop}>
+    <Box sx={{ overflow: 'auto' }} style={style} ref={drop}>
       {children}
-    </div>
+    </Box>
   );
 }
 

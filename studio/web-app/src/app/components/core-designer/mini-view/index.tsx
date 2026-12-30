@@ -1,6 +1,5 @@
 import { FunctionComponent, useState, useCallback } from 'react';
-import { darken } from '@mui/material/styles';
-import { makeStyles } from 'tss-react/mui';
+import { darken, styled } from '@mui/material/styles';
 
 import { useTabSelector } from '../../lib/use-tab-selector';
 import { LAYER_SIZE } from '../drawing/defs';
@@ -13,27 +12,18 @@ import { usePosition } from '../drawing/viewport-manips';
 
 import { getComponentIds } from '../../../store/core-designer/selectors';
 
-export interface MiniViewProps {
-  className?: string;
-}
-
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: darken(theme.palette.background.paper, 0.1),
-    position: 'relative',
-  }
+const Root = styled(SquareBox)(({ theme }) => ({
+  border: `1px solid ${darken(theme.palette.background.paper, 0.1)}`,
+  position: 'relative',
 }));
 
-const MiniView: FunctionComponent<MiniViewProps> = ({ className }) => {
-  const { classes, cx } = useStyles();
+const MiniView: FunctionComponent = () => {
   const [size, setSize] = useState(1);
   const scale = size / LAYER_SIZE;
   const clickHandler = useClickHandler(scale);
 
   return (
-    <SquareBox adjust='height' className={cx(classes.container, className)}>
+    <Root adjust='height'>
       <Canvas size={size} scale={scale} onSizeChange={setSize} onClick={clickHandler}>
 
         <Components />
@@ -41,7 +31,7 @@ const MiniView: FunctionComponent<MiniViewProps> = ({ className }) => {
         <MainViewMark scale={scale}/>
 
       </Canvas>
-    </SquareBox>
+    </Root>
   );
 };
 

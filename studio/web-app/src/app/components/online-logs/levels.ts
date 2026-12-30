@@ -1,4 +1,4 @@
-import { makeStyles } from 'tss-react/mui';
+import { CSSObject, Theme } from '@mui/material/styles';
 
 // https://github.com/trentm/node-bunyan#levels
 export interface Level {
@@ -40,37 +40,19 @@ function mapGet<Key, Value>(map: Map<Key, Value>, key: Key) {
   return value;
 }
 
-export const useLevelStyles = makeStyles()((theme) => ({
-  default: {
-  },
-  fatal: {
-    // inverse
-    color: theme.palette.background.default,
-    background: theme.palette.text.primary,
-  },
-  error: {
-    // red
-    color: '#cd3131',
-  },
-  warn: {
-    // magenta
-    color: '#bc05bc',
-  },
-  info: {
-    // cyan
-    color: '#0598bc',
-  },
-  debug: {
-    // yellow
-    color: '#949800',
-  },
-  trace: {
-    // white
-    color: '#555555',
-  },
-}));
+const LEVEL_COLORS: Record<string, string> = {
+  error: '#cd3131', // red
+  warn: '#bc05bc', // magenta
+  info: '#0598bc', // cyan
+  debug: '#949800', // yellow
+  trace: '#555555', // white
+};
 
-export function getLevelClass(classes: ReturnType<typeof useLevelStyles>['classes'], level: Level) {
-  type Ids = 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace';
-  return classes[level ? level.id as Ids : 'default'];
+export function getLevelStyle(theme: Theme, level: Level): CSSObject {
+  if (level?.id === 'fatal') {
+    // inverse
+    return { color: theme.palette.background.default, background: theme.palette.text.primary };
+  }
+
+  return { color: LEVEL_COLORS[level?.id] };
 }

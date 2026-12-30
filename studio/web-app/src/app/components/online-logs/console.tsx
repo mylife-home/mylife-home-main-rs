@@ -1,16 +1,14 @@
 import { FunctionComponent } from 'react';
-import { darken } from '@mui/material/styles';
-import { makeStyles } from 'tss-react/mui';
+import { darken, styled } from '@mui/material/styles';
 
 import { addLineBreaks } from '../lib/add-line-breaks';
 import { LogItem, LogError } from '../../store/online-logs/types';
-import { findLevelByValue, useLevelStyles, getLevelClass } from './levels';
+import { levels, findLevelByValue, getLevelStyle } from './levels';
 
-const useStyles = makeStyles()((theme) => ({
-  list: {
-    overflowY: 'auto',
-  },
-  row: {
+const Root = styled('div')(({ theme }) => ({
+  overflowY: 'auto',
+
+  '& > span': {
     marginLeft: theme.spacing(2),
     fontFamily: 'monospace',
     fontSize: 12,
@@ -18,30 +16,23 @@ const useStyles = makeStyles()((theme) => ({
     whiteSpace: 'pre-wrap',
     overflowWrap: 'break-word',
   },
-  timestamp: {
+
+  '& .secondary': {
     color: darken(theme.palette.background.paper, 0.5),
   },
-  level: {
 
-  },
-  location: {
-    color: darken(theme.palette.background.paper, 0.5),
-  },
-  message: {
-
-  },
-  error: {
+  '& .stack': {
     color: theme.palette.error.main,
-  }
+  },
+
+  ...Object.fromEntries(levels.map((level) => [`& .level-${level.id}`, getLevelStyle(theme, level)])),
 }));
 
-const Console: FunctionComponent<{ className?: string; data: LogItem[]; }> = ({ className, data }) => {
-  const { classes, cx } = useStyles();
-
+const Console: FunctionComponent<{ data: LogItem[]; }> = ({ data }) => {
   return (
-    <div className={cx(classes.list, className)}>
+    <Root>
       {data.map(item => (
-        <span key={item.id} className={classes.row}>
+        <span key={item.id}>
           <Timestamp value={item.time} />
           <Space />
           <Level value={item.level} />
@@ -58,57 +49,50 @@ const Console: FunctionComponent<{ className?: string; data: LogItem[]; }> = ({ 
           <LineEnd />
         </span>
       ))}
-    </div>
+    </Root>
   );
 };
 
 export default Console;
 
 const Timestamp: FunctionComponent<{ value: Date }> = ({ value }) => {
-  const { classes } = useStyles();
   return (
-    <span className={classes.timestamp}>
+    <span className="secondary">
       {value.toLocaleString('fr-FR')}
     </span>
   );
 };
 
 const Level: FunctionComponent<{ value: number }> = ({ value }) => {
-  const { classes } = useStyles();
-  const { classes: levelClasses, cx } = useLevelStyles();
   const level = findLevelByValue(value);
-  const levelClass = getLevelClass(levelClasses, level);
   const levelDisplay = level ? level.id.toUpperCase() : `${value}`;
 
   return (
-    <span className={cx(classes.level, levelClass)}>
+    <span className={level && `level-${level.id}`}>
       {levelDisplay}
     </span>
   );
 };
 
 const Location: FunctionComponent<{ instanceName: string; name: string; }> = ({ instanceName, name }) => {
-  const { classes } = useStyles();
   return (
-    <span className={classes.location}>
+    <span className="secondary">
       {`${name}@${instanceName}`}
     </span>
   );
 };
 
 const Message: FunctionComponent<{ value: string }> = ({ value }) => {
-  const { classes } = useStyles();
   return (
-    <span className={classes.message}>
+    <span>
       {value}
     </span>
   );
 };
 
 const Error: FunctionComponent<{ value: LogError }> = ({ value }) => {
-  const { classes } = useStyles();
   return (
-    <span className={classes.error}>
+    <span className="stack">
       {addLineBreaks(value.stack)}
     </span>
   );

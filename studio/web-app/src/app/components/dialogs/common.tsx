@@ -2,6 +2,7 @@ import { FunctionComponent, useMemo } from 'react';
 import { styled } from '@mui/material/styles';
 import { Transition } from 'react-transition-group'; // used by material-ui
 import DialogTitle, { DialogTitleProps } from '@mui/material/DialogTitle';
+import List from '@mui/material/List';
 import Typography from '@mui/material/Typography';
 
 export const DialogText: FunctionComponent<{ value?: string; }> = ({ value }) => {
@@ -21,6 +22,13 @@ export type TransitionProps = Transition<HTMLElement>['props'];
 
 export const DialogSeparator = styled('div')(({ theme }) => ({
   height: theme.spacing(8),
+}));
+
+/** List with a border, which scrolls when it is too long */
+export const DialogList = styled(List)(({ theme }) => ({
+  maxHeight: '50vh',
+  overflowY: 'auto',
+  border: `1px solid ${theme.palette.divider}`,
 }));
 
 /** Title made of an icon and a heading */

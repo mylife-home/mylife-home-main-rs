@@ -1,4 +1,5 @@
 import React, { FunctionComponent, PropsWithChildren, createContext, useRef, useContext, useCallback } from 'react';
+import Box from '@mui/material/Box';
 
 const CanvasContainerContext = createContext<React.MutableRefObject<HTMLDivElement>>(null);
 
@@ -12,12 +13,12 @@ export const CanvasContainerContextProvider: FunctionComponent<PropsWithChildren
   );
 }
 
-export const CanvasContainer: FunctionComponent<PropsWithChildren<{ className?: string; }>> = ({ className, children }) => {
+export const CanvasContainer: FunctionComponent<PropsWithChildren> = ({ children }) => {
   const containerRef = useContext(CanvasContainerContext);
   return (
-    <div ref={containerRef} className={className}>
+    <Box ref={containerRef} sx={{ position: 'relative' /* CanvasItem is absolute */, m: 2.5 }}>
       {children}
-    </div>
+    </Box>
   );
 };
 

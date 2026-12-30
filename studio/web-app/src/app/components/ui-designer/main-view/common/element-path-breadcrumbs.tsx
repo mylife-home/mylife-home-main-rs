@@ -1,7 +1,7 @@
 import { FunctionComponent } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled, SxProps, Theme } from '@mui/material/styles';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
-import Typography, { TypographyProps } from '@mui/material/Typography';
+import Typography from '@mui/material/Typography';
 import Tooltip from '@mui/material/Tooltip';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import HomeIcon from '@mui/icons-material/Home';
@@ -9,23 +9,20 @@ import HomeIcon from '@mui/icons-material/Home';
 import { UiElementPath, UiElementPathNode } from '../../../../store/ui-designer/types';
 import { WindowIcon, TemplateIcon, ImageIcon, TextIcon, ActionIcon, BindingIcon } from '../../../lib/icons';
 
-const useStyles = makeStyles()((theme) => ({
-  node: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-  icon: {
+const Node = styled(Typography)(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+
+  '& > svg': {
     marginRight: theme.spacing(1),
-    width: '1em',
-    height: '1em',
   },
 }));
 
-const ElementPathBreadcrumbs: FunctionComponent<{ className?: string; item: UiElementPath }> = ({ className, item }) => {
+const ElementPathBreadcrumbs: FunctionComponent<{ sx?: SxProps<Theme>; item: UiElementPath }> = ({ sx, item }) => {
   return (
-    <Breadcrumbs separator={<NavigateNextIcon fontSize="small" />} className={className}>
+    <Breadcrumbs separator={<NavigateNextIcon fontSize="small" />} sx={sx}>
       {item.map((node, index) => (
-        <ElementPathNode key={index} color="textPrimary" node={node} />
+        <ElementPathNode key={index} node={node} />
       ))}
     </Breadcrumbs>
   );
@@ -33,92 +30,91 @@ const ElementPathBreadcrumbs: FunctionComponent<{ className?: string; item: UiEl
 
 export default ElementPathBreadcrumbs;
 
-export const ElementPathNode: FunctionComponent<TypographyProps & { node: UiElementPathNode }> = ({ node, className, ...props }) => {
-  const { classes, cx } = useStyles();
+export const ElementPathNode: FunctionComponent<{ node: UiElementPathNode }> = ({ node }) => {
   return (
-    <Typography className={cx(classes.node, className)}>
-      {renderIcon(node, classes.icon)}
+    <Node>
+      {renderIcon(node)}
       {node.id}
-    </Typography>
+    </Node>
   );
 };
 
-function renderIcon(node: UiElementPathNode, className: string) {
+function renderIcon(node: UiElementPathNode) {
   switch (node.type) {
     case 'default-window':
       return (
         <Tooltip title="Fenêtre par défaut">
-          <HomeIcon className={className} />
+          <HomeIcon />
         </Tooltip>
       );
 
     case 'window':
       return (
         <Tooltip title="Fenêtre">
-          <WindowIcon className={className} />
+          <WindowIcon />
         </Tooltip>
       );
 
     case 'template':
       return (
         <Tooltip title="Template">
-          <TemplateIcon className={className} />
+          <TemplateIcon />
         </Tooltip>
       );
   
     case 'control':
       return (
         <Tooltip title="Contrôle">
-          <ImageIcon className={className} />
+          <ImageIcon />
         </Tooltip>
       );
   
     case 'control-type':
       return (
         <Tooltip title="Type de contrôle">
-          <ImageIcon className={className} />
+          <ImageIcon />
         </Tooltip>
       );
 
     case 'template-instance':
       return (
         <Tooltip title="Instance de template">
-          <TemplateIcon className={className} />
+          <TemplateIcon />
         </Tooltip>
       );
 
     case 'action':
       return (
         <Tooltip title="Action">
-          <ActionIcon className={className} />
+          <ActionIcon />
         </Tooltip>
       );
 
     case 'action-type':
       return (
         <Tooltip title="Type d'action">
-          <ActionIcon className={className} />
+          <ActionIcon />
         </Tooltip>
       );
 
     case 'context-item':
       return (
         <Tooltip title="Item de contexte de texte">
-          <TextIcon className={className} />
+          <TextIcon />
         </Tooltip>
       );
 
     case 'map-item':
       return (
         <Tooltip title="Item de mapping d'image">
-          <ImageIcon className={className} />
+          <ImageIcon />
         </Tooltip>
       );
 
     case 'template-binding':
       return (
         <Tooltip title="Binding">
-          <BindingIcon className={className} />
+          <BindingIcon />
         </Tooltip>
       );
 

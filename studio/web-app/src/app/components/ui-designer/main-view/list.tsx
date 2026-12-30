@@ -1,6 +1,6 @@
 import { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
@@ -16,14 +16,11 @@ import { useSelection } from '../selection';
 import { WindowsActions, WindowActions } from './common/window-actions';
 import { TemplatesActions, TemplateActions } from './common/template-actions';
 
-const useStyles = makeStyles()((theme) => ({
-  list: {
-    width: 900,
-  },
-}));
+const ItemList = styled(List)({
+  width: 900,
+});
 
 export const Windows: FunctionComponent = () => {
-  const { classes } = useStyles();
   const windowsIds = useTabSelector(getWindowsIds);
 
   return (
@@ -35,11 +32,11 @@ export const Windows: FunctionComponent = () => {
         </>
       }
     >
-      <List disablePadding className={classes.list}>
+      <ItemList disablePadding>
         {windowsIds.map((id) => (
           <WindowItem key={id} id={id} />
         ))}
-      </List>
+      </ItemList>
     </Container>
   );
 };
@@ -65,7 +62,6 @@ const WindowItem: FunctionComponent<{ id: string }> = ({ id }) => {
 };
 
 export const Templates: FunctionComponent = () => {
-  const { classes } = useStyles();
   const templatesIds = useTabSelector(getTemplatesIds);
 
   return (
@@ -77,11 +73,11 @@ export const Templates: FunctionComponent = () => {
         </>
       }
     >
-      <List disablePadding className={classes.list}>
+      <ItemList disablePadding>
         {templatesIds.map((id) => (
           <TemplateItem key={id} id={id} />
         ))}
-      </List>
+      </ItemList>
     </Container>
   );
 };

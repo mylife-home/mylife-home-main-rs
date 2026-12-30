@@ -1,11 +1,11 @@
-import React, { FunctionComponent, PropsWithChildren, forwardRef } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import React, { FunctionComponent, PropsWithChildren } from 'react';
+import { styled, CSSObject } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 
 import { useMoveable, useResizable } from './dnd';
 import { Position, Size, ResizeDirection } from './types';
 
 export interface CanvasItemProps {
-  className?: string;
   type?: 'control' | 'template-instance';
   id?: string;
 
@@ -19,18 +19,11 @@ export interface CanvasItemProps {
   onMove?: (position: Position) => void;
 }
 
-const useStyles = makeStyles()((theme) => ({
-  moveable: {
-    position: 'absolute',
-  },
-  resizable: {
-    position: 'relative',
-  },
-}));
+const Resizable = styled('div')({
+  position: 'relative',
+});
 
-const CanvasItem: FunctionComponent<PropsWithChildren<CanvasItemProps>> = ({ className, children, type = null, id = null, size, onResize = null, position, onMove, selected, onSelect }) => {
-  const { classes } = useStyles();
-
+const CanvasItem: FunctionComponent<PropsWithChildren<CanvasItemProps>> = ({ children, type = null, id = null, size, onResize = null, position, onMove, selected, onSelect }) => {
   const onMouseDown = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     onSelect();
@@ -41,20 +34,20 @@ const CanvasItem: FunctionComponent<PropsWithChildren<CanvasItemProps>> = ({ cla
       {children}
     </ResizableItem>
   ) : (
-    <div className={classes.resizable} style={{ width: size.width, height: size.height }}>
+    <Resizable style={{ width: size.width, height: size.height }}>
       {children}
-    </div>
+    </Resizable>
   );
 
   if(position) {
     return (
-      <MoveableItem className={className} type={type} id={id} onMouseDown={onMouseDown} position={position} onMove={onMove}>
+      <MoveableItem type={type} id={id} onMouseDown={onMouseDown} position={position} onMove={onMove}>
         {content}
       </MoveableItem>
     );
   } else {
     return (
-      <div className={className} onMouseDown={onMouseDown}>
+      <div onMouseDown={onMouseDown}>
         {content}
       </div>
     );
@@ -63,27 +56,31 @@ const CanvasItem: FunctionComponent<PropsWithChildren<CanvasItemProps>> = ({ cla
 
 export default CanvasItem;
 
-interface MoveableItemProps extends React.DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement> {
+interface MoveableItemProps {
   type: 'control' | 'template-instance';
   id: string;
   position: Position;
   onMove: (position: Position) => void;
+  onMouseDown: (e: React.MouseEvent) => void;
 }
 
-const MoveableItem: FunctionComponent<MoveableItemProps> = ({ type, id, position, onMove, className, ...props }) => {
-  const { classes, cx } = useStyles();
+const MoveableItem: FunctionComponent<PropsWithChildren<MoveableItemProps>> = ({ type, id, position, onMove, onMouseDown, children }) => {
   const { ref, isMoving } = useMoveable(type, id, position, onMove);
-  return <div {...props} className={cx(classes.moveable, className)} ref={ref} style={{ left: position.x, top: position.y, opacity: isMoving ? 0 : 1 }} />;
+
+  return (
+    <Box sx={{ position: 'absolute' }} ref={ref} style={{ left: position.x, top: position.y, opacity: isMoving ? 0 : 1 }} onMouseDown={onMouseDown}>
+      {children}
+    </Box>
+  );
 };
 
-interface ResizableItemProps extends React.DetailedHTMLProps<React.HTMLAttributes<HTMLDivElement>, HTMLDivElement> {
+interface ResizableItemProps {
   id: string;
   size: Size;
   onResize: (size: Size) => void;
 }
 
-const ResizableItem: FunctionComponent<PropsWithChildren<ResizableItemProps>> = ({ id, size, onResize, className, children, ...props }) => {
-  const { classes, cx } = useStyles();
+const ResizableItem: FunctionComponent<PropsWithChildren<ResizableItemProps>> = ({ id, size, onResize, children }) => {
   const right = useResizable(id, 'right', size, onResize);
   const bottom = useResizable(id, 'bottom', size, onResize);
   const bottomRight = useResizable(id, 'bottomRight', size, onResize);
@@ -91,26 +88,18 @@ const ResizableItem: FunctionComponent<PropsWithChildren<ResizableItemProps>> = 
   const isResizing = right.isResizing || bottom.isResizing || bottomRight.isResizing;
 
   return (
-    <div {...props} className={cx(classes.resizable, className)} style={{ width: size.width, height: size.height, opacity: isResizing ? 0 : 1 }}>
+    <Resizable style={{ width: size.width, height: size.height, opacity: isResizing ? 0 : 1 }}>
       {children}
       <Resizer ref={right.resizerRef} direction='right'/>
       <Resizer ref={bottom.resizerRef} direction='bottom'/>
       <Resizer ref={bottomRight.resizerRef} direction='bottomRight'/>
-    </div>
+    </Resizable>
   );
 };
 
-interface ResizerProps {
-  direction: ResizeDirection;
-}
-
 const RESIZER_WIDTH = 5; // on each side
 
-const useResizerStyles = makeStyles()((theme) => ({
-  common: {
-    position: 'absolute',
-    userSelect: 'none',
-  },
+const RESIZER_STYLES: { [direction in ResizeDirection]: CSSObject } = {
   bottom: {
     height: RESIZER_WIDTH * 2,
     bottom: -RESIZER_WIDTH,
@@ -138,9 +127,10 @@ const useResizerStyles = makeStyles()((theme) => ({
 
     cursor: 'se-resize',
   },
-}));
+};
 
-const Resizer = forwardRef<HTMLDivElement, ResizerProps>(({ direction }, ref) => {
-  const { classes, cx } = useResizerStyles();
-  return <div ref={ref} className={cx(classes.common, classes[direction])} />
-});
+const Resizer = styled('div', { shouldForwardProp: (prop) => prop !== 'direction' })<{ direction: ResizeDirection }>(({ direction }) => ({
+  position: 'absolute',
+  userSelect: 'none',
+  ...RESIZER_STYLES[direction],
+}));

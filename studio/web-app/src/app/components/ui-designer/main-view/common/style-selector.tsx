@@ -1,6 +1,6 @@
 import React, { FunctionComponent, useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
@@ -13,28 +13,14 @@ import { useTabSelector } from '../../../lib/use-tab-selector';
 import { AppState } from '../../../../store/types';
 import { getStyle, getStylesIds } from '../../../../store/ui-designer/selectors';
 
-const useStyles = makeStyles({ name: 'properties-style-selector' })((theme) => ({
-  item: {
-    display: 'flex',
-    alignItems: 'center',
+const ValueRoot = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
 
-    '&& > :not(:last-child)': {
-      flex: '1 1 auto'
-    }
+  '&& > :not(:last-child)': {
+    flex: '1 1 auto',
   },
-  newButton: {
-    alignSelf: 'flex-start',
-
-    color: theme.palette.success.main,
-    padding: theme.spacing(0.5),
-    margin: theme.spacing(-0.5),
-  },
-  deleteButton: {
-    color: theme.palette.error.main,
-    padding: theme.spacing(0.5),
-    margin: theme.spacing(-0.5),
-  }
-}));
+});
 
 const StyleSelector: FunctionComponent<{ value: string[], onChange: (value: string[]) => void; }> = ({ value, onChange }) => {
   const handleDelete = (id: string) => {
@@ -59,24 +45,22 @@ const StyleSelector: FunctionComponent<{ value: string[], onChange: (value: stri
 export default StyleSelector;
 
 const StyleValue: FunctionComponent<{ id: string; onDelete: () => void; }> = ({ id, onDelete }) => {
-  const { classes } = useStyles();
   const style = useSelector((state: AppState) => getStyle(state, id));
 
   return (
-    <div className={classes.item}>
+    <ValueRoot>
       <Typography>{style.styleId}</Typography>
 
       <Tooltip title="Supprimer l'élément de style">
-        <IconButton className={classes.deleteButton} onClick={onDelete}>
+        <IconButton sx={{ color: 'error.main', p: 0.5, m: -0.5 }} onClick={onDelete}>
           <ClearIcon />
         </IconButton>
       </Tooltip>
-    </div>
+    </ValueRoot>
   );
 };
 
 const NewStyleValueButton: FunctionComponent<{ existing: string[]; onAdd: (id: string) => void; }> = ({ existing, onAdd }) => {
-  const { classes } = useStyles();
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement>(null);
 
   const allStyles = useTabSelector(getStylesIds);
@@ -102,7 +86,7 @@ const NewStyleValueButton: FunctionComponent<{ existing: string[]; onAdd: (id: s
   return (
     <>
       <Tooltip title="Nouveau élément de style">
-        <IconButton className={classes.newButton} onClick={handleClick} disabled={stylesIds.length === 0}>
+        <IconButton sx={{ alignSelf: 'flex-start', color: 'success.main', p: 0.5, m: -0.5 }} onClick={handleClick} disabled={stylesIds.length === 0}>
           <AddIcon />
         </IconButton>
       </Tooltip>

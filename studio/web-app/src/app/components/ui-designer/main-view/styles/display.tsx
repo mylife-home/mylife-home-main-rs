@@ -1,9 +1,6 @@
 import { ReactNode, FunctionComponent, PropsWithChildren, useMemo, useState, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { darken } from '@mui/material/styles';
-import { makeStyles } from 'tss-react/mui';
-import Toolbar from '@mui/material/Toolbar';
-import Typography from '@mui/material/Typography';
+import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import EditIcon from '@mui/icons-material/Edit';
 import CheckIcon from '@mui/icons-material/Check';
@@ -14,30 +11,12 @@ import { useTabPanelId } from '../../../lib/tab-panel';
 import { AppState } from '../../../../store/types';
 import { getStyle } from '../../../../store/ui-designer/selectors';
 import { setStyle } from '../../../../store/ui-designer/actions';
+import { Detail, DetailTitle, DetailToolbar } from '../common/list-detail-layout';
 import JssEditor from './jss-editor';
-
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'stretch',
-  },
-  toolbar: {
-    backgroundColor: darken(theme.palette.background.paper, 0.03)
-  },
-  toolbarTitle: {
-    flex: 1,
-    textAlign: 'center',
-  },
-  wrapper: {
-    flex: '1 1 auto',
-    position: 'relative',
-  }
-}));
 
 export type DisplayStyle = 'view' | 'edit';
 
-const Display : FunctionComponent<{ id: string; className?: string; }> = ({ id, className }) => {
+const Display : FunctionComponent<{ id: string; }> = ({ id }) => {
   const [displayStyle, setDisplayStyle] = useState<DisplayStyle>('view');
 
   useEffect(() => {
@@ -47,24 +26,24 @@ const Display : FunctionComponent<{ id: string; className?: string; }> = ({ id, 
   switch (displayStyle) {
     case 'view':
       return (
-        <DisplayViewer id={id} className={className} onToEdit={() => setDisplayStyle('edit')} />
+        <DisplayViewer id={id} onToEdit={() => setDisplayStyle('edit')} />
       );
 
     case 'edit':
       return (
-        <DisplayEditor id={id} className={className} onToView={() => setDisplayStyle('view')} />
+        <DisplayEditor id={id} onToView={() => setDisplayStyle('view')} />
       );
   }
 };
 
 export default Display;
 
-const DisplayViewer: FunctionComponent<{ id: string; className?: string; onToEdit: () => void }> = ({ id, className, onToEdit }) => {
+const DisplayViewer: FunctionComponent<{ id: string; onToEdit: () => void }> = ({ id, onToEdit }) => {
   const style = useSelector((state: AppState) => getStyle(state, id));
   const editorValue = useMemo(() => JSON.stringify(style.properties, null, 2), [style.properties]);
 
   return (
-    <DisplayTemplate id={id} className={className} buttons={
+    <DisplayTemplate id={id} buttons={
       <IconButton onClick={onToEdit}>
         <EditIcon />
       </IconButton>
@@ -74,7 +53,7 @@ const DisplayViewer: FunctionComponent<{ id: string; className?: string; onToEdi
   );
 };
 
-const DisplayEditor: FunctionComponent<{ id: string;  className?: string; onToView: () => void }> = ({ id, className, onToView }) => {
+const DisplayEditor: FunctionComponent<{ id: string; onToView: () => void }> = ({ id, onToView }) => {
   const style = useSelector((state: AppState) => getStyle(state, id));
   const setStyle = useSetStyle(id);
   const [editorValue, setEditorValue] = useState('');
@@ -99,7 +78,7 @@ const DisplayEditor: FunctionComponent<{ id: string;  className?: string; onToVi
   };
 
   return (
-    <DisplayTemplate id={id} className={className} buttons={
+    <DisplayTemplate id={id} buttons={
       <>
         <IconButton onClick={validate} disabled={!canValidate}>
           <CheckIcon />
@@ -114,25 +93,24 @@ const DisplayEditor: FunctionComponent<{ id: string;  className?: string; onToVi
   );
 };
 
-const DisplayTemplate: FunctionComponent<PropsWithChildren<{ id: string; className?: string; buttons: ReactNode; }>> = ({ id, className, buttons, children }) => {
-  const { classes, cx } = useStyles();
+const DisplayTemplate: FunctionComponent<PropsWithChildren<{ id: string; buttons: ReactNode; }>> = ({ id, buttons, children }) => {
   const style = useSelector((state: AppState) => getStyle(state, id));
 
   return (
-    <div className={cx(classes.container, className)}>
+    <Detail>
 
-      <Toolbar className={classes.toolbar}>
+      <DetailToolbar>
         {buttons}
 
-        <Typography variant="h6" className={classes.toolbarTitle}>
+        <DetailTitle variant="h6">
           {style.styleId}
-        </Typography>
-      </Toolbar>
+        </DetailTitle>
+      </DetailToolbar>
 
-      <div className={classes.wrapper}>
+      <Box sx={{ flex: '1 1 auto', position: 'relative' }}>
         {children}
-      </div>
-    </div>
+      </Box>
+    </Detail>
   );
 };
 

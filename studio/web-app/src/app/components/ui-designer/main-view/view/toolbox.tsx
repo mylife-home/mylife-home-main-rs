@@ -1,6 +1,7 @@
 import React, { FunctionComponent, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import Slider, { SliderProps } from '@mui/material/Slider';
@@ -26,89 +27,68 @@ import { AppState } from '../../../../store/types';
 import { UiViewType } from '../../../../store/ui-designer/types';
 import { getTemplatesIds, getTemplate } from '../../../../store/ui-designer/selectors';
 
-const useStyles = makeStyles({ name: 'window-toolbox' })((theme) => ({
-    container: {
-      position: 'absolute',
-      left: 0,
-      right: 0,
-      top: 0,
-      bottom: 0,
+const Root = styled('div')({
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  top: 0,
+  bottom: 0,
 
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'stretch',
-    },
-    controls: {
-      display: 'flex',
-      flexDirection: 'row',
-      alignItems: 'center',
-    },
-    menuItem: {
-      paddingTop: 6,
-      paddingBottom: 6,
-    },
-    newElement: {
-      color: theme.palette.success.main,
-    },
-    dndCreate: {
-      margin: 0,
-      padding: 0,
-      color: theme.palette.success.main,
-      cursor: 'copy',
-    },
-    snapEditor: {
-      flex: 1,
-      margin: theme.spacing(2),
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-    },
-    snapSliderWrapper: {
-      width: '100%',
-      paddingLeft: theme.spacing(4),
-      paddingRight: theme.spacing(4),
-    },
-    elementSelector: {
-      margin: theme.spacing(2),
-      flex: 1,
-    },
-    properties: {
-      flex: 1,
-      overflowY: 'auto',
-    },
-  }));
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'stretch',
+});
 
-const Toolbox: FunctionComponent<{ className?: string }> = ({ className }) => {
-  const { classes, cx } = useStyles();
+const SnapEditorRoot = styled('div')(({ theme }) => ({
+  flex: 1,
+  margin: theme.spacing(2),
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+}));
+
+const NewItem = styled(ListItem)(({ theme }) => ({
+  paddingTop: theme.spacing(1.5),
+  paddingBottom: theme.spacing(1.5),
+}));
+
+const DragSource = styled(IconButton)(({ theme }) => ({
+  margin: 0,
+  padding: 0,
+  color: theme.palette.success.main,
+  cursor: 'copy',
+}));
+
+const Toolbox: FunctionComponent = () => {
   const { type, id } = useSelection();
   const viewType = useViewType();
 
   return (
-    <div className={cx(classes.container, className)}>
+    <Root>
       <Elements />
       <Divider />
-      {getProperties(viewType, type, id, classes.properties)}
-    </div>
+      <Box sx={{ flex: 1, overflowY: 'auto' }}>
+        {getProperties(viewType, type, id)}
+      </Box>
+    </Root>
   );
 };
 
 export default Toolbox;
 
 const Elements: FunctionComponent = () => {
-  const { classes } = useStyles();
   const { elementsList, selectElement } = useSelectableElementList();
 
   return (
-    <div className={classes.controls}>
+    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
       <NewElement />
       <SnapEditor />
-      <QuickAccess className={classes.elementSelector} list={elementsList} onSelect={selectElement} />
-    </div>
+      <QuickAccess sx={{ m: 2, flex: 1 }} list={elementsList} onSelect={selectElement} />
+    </Box>
   );
 };
 
 const NewElement: FunctionComponent = () => {
-  const { classes } = useStyles();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const templatesIds = useTabSelector(getTemplatesIds);
   const viewType = useViewType();
@@ -134,7 +114,7 @@ const NewElement: FunctionComponent = () => {
   return (
     <>
       <Tooltip title="Ajouter un contrôle ou un template">
-        <IconButton className={classes.newElement} onClick={handleClick}>
+        <IconButton sx={{ color: 'success.main' }} onClick={handleClick}>
           <ImageIcon fontSize="large" />
         </IconButton>
       </Tooltip>
@@ -162,15 +142,14 @@ const NewElement: FunctionComponent = () => {
 };
 
 const NewControlMenuItem: FunctionComponent<{ type: 'display' | 'text'; onClose: () => void; }> = ({ type, onClose }) => {
-  const { classes } = useStyles();
   const onCreate = useCreateControl(type);
   const ref = useControlCreatable(onCreate);
 
   return (
-    <ListItem className={classes.menuItem}>
+    <NewItem>
       <ListItemIcon>
         <Tooltip title="Drag and drop sur la fenêtre pour ajouter un contrôle">
-          <IconButton disableRipple className={classes.dndCreate} ref={ref} onMouseDown={onClose}>
+          <DragSource disableRipple ref={ref} onMouseDown={onClose}>
             {type === 'display' && (
               <ImageIcon />
             )}
@@ -178,7 +157,7 @@ const NewControlMenuItem: FunctionComponent<{ type: 'display' | 'text'; onClose:
             {type === 'text' && (
               <TextIcon />
             )}
-          </IconButton>
+          </DragSource>
         </Tooltip>
       </ListItemIcon>
       <ListItemText>
@@ -190,12 +169,11 @@ const NewControlMenuItem: FunctionComponent<{ type: 'display' | 'text'; onClose:
           <>Type texte</>
         )}
       </ListItemText>
-    </ListItem>
+    </NewItem>
   );
 };
 
 const NewTemplateInstanceMenuItem: FunctionComponent<{ templateId: string; onClose: () => void; }> = ({ templateId, onClose }) => {
-  const { classes } = useStyles();
   const onCreate = useCreateTemplateInstance(templateId);
   const template = useSelector((state: AppState) => getTemplate(state, templateId));
 
@@ -207,18 +185,18 @@ const NewTemplateInstanceMenuItem: FunctionComponent<{ templateId: string; onClo
   const ref = useTemplateInstanceCreatable(size, onCreate);
 
   return (
-    <ListItem className={classes.menuItem}>
+    <NewItem>
       <ListItemIcon>
         <Tooltip title="Drag and drop sur la fenêtre pour ajouter un template">
-          <IconButton disableRipple className={classes.dndCreate} ref={ref} onMouseDown={onClose}>
+          <DragSource disableRipple ref={ref} onMouseDown={onClose}>
             <TemplateIcon />
-          </IconButton>
+          </DragSource>
         </Tooltip>
       </ListItemIcon>
       <ListItemText>
         {template.templateId}
       </ListItemText>
-    </ListItem>
+    </NewItem>
   );
 };
 
@@ -227,16 +205,15 @@ type Mark = Extract<SliderProps['marks'], readonly unknown[]>[number];
 const MARKS = buildMarks();
 
 const SnapEditor: FunctionComponent = () => {
-  const { classes } = useStyles();
   const { value, setValue } = useSnapEditor();
 
   return (
-    <div className={classes.snapEditor}>
+    <SnapEditorRoot>
       <Typography gutterBottom>Grille de positionnement</Typography>
-      <div className={classes.snapSliderWrapper}>
+      <Box sx={{ width: '100%', px: 4 }}>
         <Slider value={value} onChange={(e, newValue) => setValue(newValue as number)} min={1} max={20} marks={MARKS} valueLabelDisplay="auto" />
-      </div>
-    </div>
+      </Box>
+    </SnapEditorRoot>
   );
 };
 
@@ -256,18 +233,18 @@ function buildMarks() {
   return marks;
 }
 
-function getProperties(viewType: UiViewType, type: SelectionType, id: string, className: string) {
+function getProperties(viewType: UiViewType, type: SelectionType, id: string) {
   switch (type) {
     case 'view':
       switch (viewType) {
         case 'window':
-          return <PropertiesWindow className={className} />;
+          return <PropertiesWindow />;
         case 'template':
-          return <PropertiesTemplate className={className} />;
+          return <PropertiesTemplate />;
       }
     case 'control':
-      return <PropertiesControl id={id} className={className} />;
+      return <PropertiesControl id={id} />;
     case 'template-instance':
-      return <PropertiesTemplateInstance id={id} className={className} />;
+      return <PropertiesTemplateInstance id={id} />;
   }
 }

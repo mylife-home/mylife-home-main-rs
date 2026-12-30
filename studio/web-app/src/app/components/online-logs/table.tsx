@@ -1,7 +1,6 @@
 import { FunctionComponent } from 'react';
-import { makeStyles } from 'tss-react/mui';
 import Typography from '@mui/material/Typography';
-import Tooltip from '@mui/material/Tooltip';
+import Tooltip, { TooltipProps } from '@mui/material/Tooltip';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
@@ -9,9 +8,9 @@ import DialogContentText from '@mui/material/DialogContentText';
 import { addLineBreaks } from '../lib/add-line-breaks';
 import VirtualizedTable, { ColumnDefinition } from '../lib/virtualized-table';
 import { LogItem, LogError } from '../../store/online-logs/types';
-import { findLevelByValue, useLevelStyles, getLevelClass } from './levels';
+import { findLevelByValue, getLevelStyle } from './levels';
 
-const Table: FunctionComponent<{ className?: string; data: LogItem[]; }> = ({ className, data }) => {
+const Table: FunctionComponent<{ data: LogItem[]; }> = ({ data }) => {
   const levelRenderer = (value: number) => (
     <Level value={value} />
   );
@@ -34,39 +33,31 @@ const Table: FunctionComponent<{ className?: string; data: LogItem[]; }> = ({ cl
   ];
 
   return (
-    <VirtualizedTable data={data} columns={columns} className={className} />
+    <VirtualizedTable data={data} columns={columns} />
   );
 };
 
 export default Table;
 
 const Level: FunctionComponent<{ value: number }> = ({ value }) => {
-  const { classes } = useLevelStyles();
   const level = findLevelByValue(value);
-  const levelClass = getLevelClass(classes, level);
   const levelDisplay = level ? level.id.toUpperCase() : `${value}`;
 
   return (
-    <Typography className={levelClass} variant='body2'>
+    <Typography variant='body2' sx={(theme) => getLevelStyle(theme, level)}>
       {levelDisplay}
     </Typography>
   );
 };
 
-const useRendererStyles = makeStyles()((theme) => ({
-  tooltip: {
-    backgroundColor: theme.palette.common.white,
-    color: 'rgba(0, 0, 0, 0.87)',
-    boxShadow: theme.shadows[1],
-    maxWidth: 'calc(100vw - 64px)'
-  },
-}));
+// Shows a long text on a white background
+const TextTooltip: FunctionComponent<TooltipProps> = (props) => (
+  <Tooltip {...props} slotProps={{ tooltip: { sx: { color: 'rgba(0, 0, 0, 0.87)', backgroundColor: 'common.white', boxShadow: 1, maxWidth: 'calc(100vw - 64px)' } } }} />
+);
 
 const Message: FunctionComponent<{ value: string }> = ({ value }) => {
-  const { classes } = useRendererStyles();
-
   return (
-    <Tooltip classes={{ tooltip: classes.tooltip }} title={
+    <TextTooltip title={
       <>
         <DialogContent>
           <DialogContentText>
@@ -78,19 +69,17 @@ const Message: FunctionComponent<{ value: string }> = ({ value }) => {
       <Typography variant='body2' noWrap>
         {value}
       </Typography>
-    </Tooltip>
+    </TextTooltip>
   );
 };
 
 const Error: FunctionComponent<{ value: LogError }> = ({ value }) => {
-  const { classes } = useRendererStyles();
-
   if(!value) {
     return null;
   }
 
   return (
-    <Tooltip classes={{ tooltip: classes.tooltip }} title={
+    <TextTooltip title={
       <>
         <DialogTitle>
           {value.message}
@@ -105,7 +94,7 @@ const Error: FunctionComponent<{ value: LogError }> = ({ value }) => {
       <Typography variant='body2' noWrap>
         {value.message}
       </Typography>
-    </Tooltip>
+    </TextTooltip>
   );
 };
 

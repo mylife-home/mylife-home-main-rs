@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 
-import { TransitionProps, DialogText } from '../../../dialogs/common';
+import { TransitionProps, DialogText, DialogList } from '../../../dialogs/common';
 import { ConfirmResult } from '../../../dialogs/confirm';
 import { Usage } from '../../../../store/ui-designer/types';
 import ElementPathBreadcrumbs from './element-path-breadcrumbs';
@@ -20,16 +18,7 @@ interface DialogOptions {
   usage: Usage;
 }
 
-const useStyles = makeStyles()((theme) => ({
-  list: {
-    maxHeight: '50vh',
-    overflowY: 'auto',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-}));
-
 export function useRemoveUsageConfirmDialog() {
-  const { classes } = useStyles();
   const [options, setOptions] = useState<DialogOptions>();
   const [onResult, setOnResult] = useState<(value: ConfirmResult) => void>();
 
@@ -65,13 +54,13 @@ export function useRemoveUsageConfirmDialog() {
         <DialogContent dividers>
           <DialogText value={message} />
 
-          <List className={classes.list}>
+          <DialogList>
             {usage.map((item, index) => (
               <ListItem key={index}>
                 <ElementPathBreadcrumbs item={item} />
               </ListItem>
             ))}
-          </List>
+          </DialogList>
 
           <DialogText value="Supprimer quand même ?" />
         </DialogContent>

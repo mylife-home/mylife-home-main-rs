@@ -21,7 +21,7 @@ import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import UndoIcon from '@mui/icons-material/Undo';
 
-import { TransitionProps } from '../../dialogs/common';
+import { DialogList, TransitionProps } from '../../dialogs/common';
 import { useSnackbar } from '../../dialogs/snackbar';
 import { useConfirmDialog } from '../../dialogs/confirm';
 import { useFireAsync } from '../../lib/use-error-handling';
@@ -144,10 +144,10 @@ const CommitPanel: FunctionComponent = () => {
 };
 
 const FeatureList: FunctionComponent = () => (
-  <List sx={{ height: '50vh', overflowY: 'auto', border: 1, borderColor: 'divider' }}>
+  <DialogList sx={{ height: '50vh' }}>
     <ChangesItem staged={true} />
     <ChangesItem staged={false} />
-  </List>
+  </DialogList>
 );
 
 const ChangesItem: FunctionComponent<{ staged: boolean; }> = ({ staged }) => {

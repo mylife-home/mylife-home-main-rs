@@ -1,5 +1,4 @@
 import { FunctionComponent, useMemo } from 'react';
-import { makeStyles } from 'tss-react/mui';
 
 import { makeGetWindowUsage } from '../../../../../store/ui-designer/selectors';
 import { useTabSelector } from '../../../../lib/use-tab-selector';
@@ -12,21 +11,13 @@ import ElementPathBreadcrumbs from '../../common/element-path-breadcrumbs';
 import { useWindowState } from '../view-state';
 import { useSnapValue } from '../snap';
 
-const useStyles = makeStyles()((theme) => ({
-  breadcrumbs: {
-    flex: 1,
-    margin: theme.spacing(1),
-  },
-}));
-
-const PropertiesWindow: FunctionComponent<{ className?: string }> = ({ className }) => {
-  const { classes } = useStyles();
+const PropertiesWindow: FunctionComponent = () => {
   const { window, update } = useWindowState();
   const snap = useSnapValue();
   const usage = useWindowUsage(window.id);
 
   return (
-    <div className={className}>
+    <>
       <Group title={'Fenêtre'}>
         <Item title={'Identifiant'}>
           <ReadonlyStringEditor value={window.windowId} />
@@ -48,11 +39,11 @@ const PropertiesWindow: FunctionComponent<{ className?: string }> = ({ className
       <Group title={'Utilisation'}>
         {usage.map((item, index) => (
           <Item key={index}>
-            <ElementPathBreadcrumbs className={classes.breadcrumbs} item={item} />
+            <ElementPathBreadcrumbs sx={{ flex: 1, m: 1 }} item={item} />
           </Item>
         ))}
       </Group>
-    </div>
+    </>
   );
 };
 

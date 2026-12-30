@@ -10,8 +10,8 @@ import { ComponentHistoryItem, InstanceHistoryItem, StateHistoryItem } from '../
 import { getItem } from '../../store/online-history/selectors';
 import { TypeIcon, TypeLabel } from './types';
 
-const List: FunctionComponent<{ className?: string; itemsIds: string[]; }> = ({ className, itemsIds }) => (
-  <VirtualizedTable data={itemsIds} columns={columns} className={className} />
+const List: FunctionComponent<{ itemsIds: string[]; }> = ({ itemsIds }) => (
+  <VirtualizedTable data={itemsIds} columns={columns} />
 );
 
 export default List;

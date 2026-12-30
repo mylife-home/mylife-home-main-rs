@@ -1,7 +1,6 @@
 import { FunctionComponent, useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -44,20 +43,6 @@ export function useManagementDialog() {
   return showModal;
 }
 
-const useStyles = makeStyles({ name: 'template-management-dialog' })((theme) => ({
-  dialog: {
-  },
-  content: {
-  },
-  newButton: {
-    color: theme.palette.success.main,
-  },
-  list: {
-    height: 200,
-    width: 500,
-  }
-}));
-
 interface ManagementDialogProps {
   open: boolean;
   hideModal: () => void;
@@ -65,16 +50,14 @@ interface ManagementDialogProps {
 }
 
 const ManagementDialog: FunctionComponent<ManagementDialogProps> = ({ open, hideModal, onExited }) => {
-  const { classes } = useStyles();
-
   return (
-    <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={hideModal} classes={{ paper: classes.dialog }} scroll='paper'>
+    <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={hideModal} scroll='paper'>
       <DialogTitle id="dialog-title">
         Templates
         <NewTemplateButton />
       </DialogTitle>
     
-      <DialogContent dividers classes={{ root: classes.content }}>
+      <DialogContent dividers>
         <TemplateList />
       </DialogContent>
     
@@ -86,7 +69,6 @@ const ManagementDialog: FunctionComponent<ManagementDialogProps> = ({ open, hide
 };
 
 const NewTemplateButton: FunctionComponent = () => {
-  const { classes } = useStyles();
   const tabId = useTabPanelId();
   const dispatch = useAppDispatch();
   const makeNewId = useMakeNewId();
@@ -97,18 +79,17 @@ const NewTemplateButton: FunctionComponent = () => {
   }, [tabId, dispatch, makeNewId]);
 
   return (
-    <IconButton className={classes.newButton} onClick={onNew}>
+    <IconButton sx={{ color: 'success.main' }} onClick={onNew}>
       <AddIcon />
     </IconButton>
   );
 };
 
 const TemplateList: FunctionComponent = () => {
-  const { classes } = useStyles();
   const templateIds = useTabSelector(getTemplateIds);
 
   return (
-    <List disablePadding className={classes.list}>
+    <List disablePadding sx={{ height: 200, width: 500 }}>
       {templateIds.map(templateId => (
         <TemplateItem key={templateId} id={templateId} />
       ))}

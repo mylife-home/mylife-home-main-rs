@@ -1,6 +1,5 @@
 import { FunctionComponent, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -11,7 +10,6 @@ import { UiTemplate } from '../../../../store/ui-designer/types';
 import { makeGetComponentsAndPlugins, getComponentsMap, getComponent } from '../../../../store/ui-designer/selectors';
 import { TemplateIcon } from '../../../lib/icons';
 import { useTabSelector } from '../../../lib/use-tab-selector';
-import { useComponentStyles } from '../../../lib/properties-layout';
 import { useViewState } from '../view/view-state';
 
 export interface ComponentAndMember {
@@ -32,7 +30,6 @@ export interface ComponentMemberSelectorProps {
 }
 
 const ComponentMemberSelector: FunctionComponent<ComponentMemberSelectorProps> = ({ nullable = false, memberType, filter = defaultFilter, value, onChange }) => {
-  const { classes } = useComponentStyles();
   const options = useOptions(memberType, filter);
   const componentsMap = useSelector(getComponentsMap);
 
@@ -47,7 +44,7 @@ const ComponentMemberSelector: FunctionComponent<ComponentMemberSelectorProps> =
   return (
     <Autocomplete
       disableClearable={!nullable}
-      className={classes.component}
+      sx={{ flex: 1 }}
       options={options}
       getOptionLabel={getOptionLabel}
       renderOption={({ key, ...props }, option: Option) => <li key={key} {...props}><OptionRenderer option={option} /></li>}
@@ -63,26 +60,16 @@ const ComponentMemberSelector: FunctionComponent<ComponentMemberSelectorProps> =
 
 export default ComponentMemberSelector;
 
-const useOptionStyles = makeStyles({ name: 'component-member-selector-options' })((theme) => ({
-  icon: {
-    marginRight: theme.spacing(1),
-  },
-  text: {
-    flex: 1
-  },
-}));
-
 const OptionRenderer: FunctionComponent<{ option: Option }> = ({ option }) => {
-  const { classes } = useOptionStyles();
   const component = useSelector((state: AppState) => getComponent(state, option.component));
   const text = option.component ? `${component.componentId}.${option.member}` : option.member;
 
   return (
     <>
       {!component && (
-        <TemplateIcon className={classes.icon} />
+        <TemplateIcon sx={{ mr: 1 }} />
       )}
-      <Typography className={classes.text}>{text}</Typography>
+      <Typography sx={{ flex: 1 }}>{text}</Typography>
       <Typography variant="overline">{option.type}</Typography>
     </>
   );

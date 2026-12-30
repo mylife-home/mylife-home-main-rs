@@ -1,4 +1,5 @@
 import { FunctionComponent, useState } from 'react';
+import { SxProps, Theme } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
 
@@ -7,12 +8,12 @@ interface Item {
   label: string;
 }
 
-const QuickAccess: FunctionComponent<{ className?: string; list: Item[]; onSelect: (id: string) => void; }> = ({ className, list, onSelect }) => {
+const QuickAccess: FunctionComponent<{ sx?: SxProps<Theme>; list: Item[]; onSelect: (id: string) => void; }> = ({ sx, list, onSelect }) => {
   const [inputValue, setInputValue] = useState('');
 
   return (
     <Autocomplete
-      className={className}
+      sx={sx}
       value={null}
       onChange={(event, item) => {
         onSelect((item as Item).id);

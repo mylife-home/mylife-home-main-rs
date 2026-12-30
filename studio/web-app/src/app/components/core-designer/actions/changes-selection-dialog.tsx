@@ -1,10 +1,10 @@
 import React, { FunctionComponent, PropsWithChildren, useCallback, useState, useMemo, createContext, useContext } from 'react';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
@@ -20,7 +20,7 @@ import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 
 import { ConfirmResult } from '../../dialogs/confirm';
-import { TransitionProps, DialogText } from '../../dialogs/common';
+import { TransitionProps, DialogText, DialogList } from '../../dialogs/common';
 import { coreImportData } from '../../../store/core-designer/types';
 
 interface StatsItem {
@@ -88,39 +88,11 @@ interface TreeContextProps {
 
 const TreeContext = createContext<TreeContextProps>(null);
 
-const useStyles = makeStyles()((theme) => ({
-  list: {
-    height: '50vh',
-    overflowY: 'auto',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-  indent0: {
-    paddingLeft: theme.spacing(4),
-  },
-  indent1: {
-    paddingLeft: theme.spacing(8),
-  },
-  indent2: {
-    paddingLeft: theme.spacing(12),
-  },
-  indent3: {
-    paddingLeft: theme.spacing(16),
-  },
-  indent4: {
-    paddingLeft: theme.spacing(20),
-  },
-  changeDetailsContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-}));
-
 type ChangesDialogResult = ConfirmResult & { selection?: string[] };
 
 type TriState = 'unchecked' | 'checked' | 'indeterminate';
 
 export function useShowChangesDialog() {
-  const { classes } = useStyles();
   const [changes, setChanges] = useState<coreImportData.ObjectChange[]>();
   const [onResult, setOnResult] = useState<(value: ChangesDialogResult) => void>();
 
@@ -231,9 +203,9 @@ export function useShowChangesDialog() {
             <TypeSelector type={type} setType={setType} />
 
             <TreeContext.Provider value={treeContext}>
-              <List className={classes.list}>
+              <DialogList sx={{ height: '50vh' }}>
                 <Tree type={type} />
-              </List>
+              </DialogList>
             </TreeContext.Provider>
           </DialogContent>
 
@@ -610,17 +582,15 @@ const ChangeItem: FunctionComponent<PropsWithChildren<ChangeItemProps>> = ({
   onSetSelected,
   children,
 }) => {
-  const { classes } = useStyles();
-  const indentClass = useIndentClass(indent);
   const onCheck = () => onSetSelected(!selected);
 
   return (
-    <ListItemButton className={indentClass} onClick={onCheck} disabled={disabled}>
+    <ListItemButton sx={{ pl: 4 * (indent + 1) }} onClick={onCheck} disabled={disabled}>
       <ListItemIcon>
         <Checkbox edge="start" color="primary" checked={selected} tabIndex={-1} />
       </ListItemIcon>
 
-      <ListItemText disableTypography primary={<Typography variant="body1">{title}</Typography>} secondary={<div className={classes.changeDetailsContainer}>{children}</div>} />
+      <ListItemText disableTypography primary={<Typography variant="body1">{title}</Typography>} secondary={<Box sx={{ display: 'flex', flexDirection: 'column' }}>{children}</Box>} />
     </ListItemButton>
   );
 };
@@ -642,7 +612,6 @@ const ItemWithChildren: FunctionComponent<PropsWithChildren<{ indent: number; ti
   children,
 }) => {
   const [open, setOpen] = useState(true);
-  const indentClass = useIndentClass(indent);
 
   const handleClick = () => {
     setOpen(!open);
@@ -650,7 +619,7 @@ const ItemWithChildren: FunctionComponent<PropsWithChildren<{ indent: number; ti
 
   return (
     <>
-      <ListItemButton onClick={handleClick} className={indentClass}>
+      <ListItemButton onClick={handleClick} sx={{ pl: 4 * (indent + 1) }}>
         {checked && onCheckChange && (
           <ListItemIcon>
             <Checkbox
@@ -678,26 +647,6 @@ const ItemWithChildren: FunctionComponent<PropsWithChildren<{ indent: number; ti
     </>
   );
 };
-
-function useIndentClass(indent: number) {
-  const { classes } = useStyles();
-
-  switch (indent) {
-    case 0:
-      return classes.indent0;
-    case 1:
-      return classes.indent1;
-    case 2:
-      return classes.indent2;
-    case 3:
-      return classes.indent3;
-    case 4:
-      return classes.indent4;
-    default:
-      console.error('Unsupported indent', indent);
-      return null;
-  }
-}
 
 function buildDataModel(changes: coreImportData.ObjectChange[]) {
   const model: DataModel = {

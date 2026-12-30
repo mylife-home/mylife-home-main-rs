@@ -1,49 +1,41 @@
 import { SyntheticEvent, FunctionComponent, useState, useEffect, useCallback } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 
 import AutoSizer from '../../../lib/auto-sizer';
 import { DisplayStyle } from './display';
 
 export type Size = { width: number; height: number; };
 
-const useStyles = makeStyles()((theme) => ({
-  containerFit: {
-    overflow: 'hidden',
-  },
-  containerOriginal: {
-    overflow: 'auto',
-  },
-  imageFit: {
+const Viewport = styled('div', { shouldForwardProp: (prop) => prop !== 'fit' })<{ fit: boolean }>(({ fit }) => fit ? {
+  overflow: 'hidden',
+
+  '& > img': {
     width: '100%',
     height: '100%',
     objectFit: 'contain',
   },
-  imageOriginal: {
-  },
-}));
+} : {
+  overflow: 'auto',
+});
 
 export interface ImageProps {
-  className?: string;
   source: string;
   style: DisplayStyle;
   onLoad: (e: SyntheticEvent<HTMLImageElement>) => void;
 }
 
-const Image: FunctionComponent<ImageProps> = ({ className, source, style, onLoad }) => {
-  const { classes } = useStyles();
-  const containerClass = style === 'fit' ? classes.containerFit : classes.containerOriginal;
-  const imageClass = style === 'fit' ? classes.imageFit : classes.imageOriginal;
-
+const Image: FunctionComponent<ImageProps> = ({ source, style, onLoad }) => {
   return (
-    <div className={className}>
+    <Box sx={{ flex: '1 1 auto' }}>
       <AutoSizer>
         {({ height, width }) => (
-          <div style={{height, width}} className={containerClass}>
-            <img className={imageClass} src={source} onLoad={onLoad} />
-          </div>
+          <Viewport style={{ height, width }} fit={style === 'fit'}>
+            <img src={source} onLoad={onLoad} />
+          </Viewport>
         )}
       </AutoSizer>
-    </div>
+    </Box>
   );
 };
 

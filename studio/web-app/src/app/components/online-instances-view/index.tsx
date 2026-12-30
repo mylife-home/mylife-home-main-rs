@@ -1,7 +1,7 @@
 import { FunctionComponent, useMemo, useState } from 'react';
-import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
 
+import { styled } from '@mui/material/styles';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -18,17 +18,9 @@ import ChipArray from './chip-array';
 import Wifi from './wifi';
 import Actions from './actions';
 
-const useStyles = makeStyles()((theme) => ({
-  root: {
-    marginTop: theme.spacing(3),
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-  },
-  noWrap: {
-    whiteSpace: 'nowrap'
-  }
-}));
+const NoWrapCell = styled(TableCell)({
+  whiteSpace: 'nowrap',
+});
 
 interface Sort {
   column: keyof NamedInstanceInfo;
@@ -36,12 +28,11 @@ interface Sort {
 }
 
 const OnlineInstancesView: FunctionComponent = () => {
-  const { classes } = useStyles();
   const [sort, setSort] = useState<Sort>({ column: 'instanceName', direction: 'asc' });
   const data = useData(sort);
 
   return (
-    <TableContainer className={classes.root}>
+    <TableContainer sx={{ mt: 3, position: 'absolute', top: 0, bottom: 0 }}>
       <Table stickyHeader>
 
         <TableHead>
@@ -62,16 +53,16 @@ const OnlineInstancesView: FunctionComponent = () => {
         <TableBody>
           {data.map(instanceInfo => (
             <TableRow key={instanceInfo.instanceName}>
-              <TableCell className={classes.noWrap}>{instanceInfo.instanceName}</TableCell>
-              <TableCell className={classes.noWrap}>{instanceInfo.type}</TableCell>
-              <TableCell className={classes.noWrap}>{instanceInfo.hostname}</TableCell>
-              <TableCell className={classes.noWrap}><Hardware value={instanceInfo.hardware} /></TableCell>
-              <TableCell className={classes.noWrap}><Uptime value={instanceInfo.systemUptime} /></TableCell>
-              <TableCell className={classes.noWrap}><Uptime value={instanceInfo.instanceUptime} /></TableCell>
+              <NoWrapCell>{instanceInfo.instanceName}</NoWrapCell>
+              <NoWrapCell>{instanceInfo.type}</NoWrapCell>
+              <NoWrapCell>{instanceInfo.hostname}</NoWrapCell>
+              <NoWrapCell><Hardware value={instanceInfo.hardware} /></NoWrapCell>
+              <NoWrapCell><Uptime value={instanceInfo.systemUptime} /></NoWrapCell>
+              <NoWrapCell><Uptime value={instanceInfo.instanceUptime} /></NoWrapCell>
               <TableCell><ChipArray values={instanceInfo.capabilities} /></TableCell>
               <TableCell><ChipArray values={Object.entries(instanceInfo.versions).map(([name, version]) => `${name}: ${version}`)} /></TableCell>
-              <TableCell className={classes.noWrap}><Wifi instanceName={instanceInfo.instanceName} /></TableCell>
-              <TableCell className={classes.noWrap}><Actions instanceName={instanceInfo.instanceName} /></TableCell>
+              <NoWrapCell><Wifi instanceName={instanceInfo.instanceName} /></NoWrapCell>
+              <NoWrapCell><Actions instanceName={instanceInfo.instanceName} /></NoWrapCell>
             </TableRow>
           ))}
         </TableBody>

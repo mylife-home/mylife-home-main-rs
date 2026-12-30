@@ -1,12 +1,12 @@
 import { FunctionComponent, useMemo, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import EditIcon from '@mui/icons-material/Edit';
 
 import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import DeleteButton from '../../../lib/delete-button';
+import { GroupActions } from '../../../lib/properties-layout';
 import { useTabSelector } from '../../../lib/use-tab-selector';
 import { useTabPanelId } from '../../../lib/tab-panel';
 import { useFireAsync, useReportError } from '../../../lib/use-error-handling';
@@ -21,16 +21,7 @@ import * as types from '../../../../store/core-designer/types';
 import { getComponentIds, getComponentsMap, getComponent, getSelectedComponent, makeGetExportedComponentIds, makeGetComponentDefinitionProperties } from '../../../../store/core-designer/selectors';
 import { clearComponents, renameComponent } from '../../../../store/core-designer/actions';
 
-const useStyles = makeStyles({ name: 'properties-component-actions' })((theme) => ({
-  container: {
-    margin: theme.spacing(1),
-    display: 'flex',
-    flexDirection: 'row',
-  },
-}));
-
 const Actions: FunctionComponent = () => {
-  const { classes } = useStyles();
   const { componentIds, component, definition, clear, rename } = useActionsConnect();
   const componentCenterPosition = useCenterComponent(component, definition);
   const fireAsync = useFireAsync();
@@ -46,7 +37,7 @@ const Actions: FunctionComponent = () => {
     });
 
   return (
-    <div className={classes.container}>
+    <GroupActions>
       <CenterButton position={componentCenterPosition} />
       <CopyToTemplateButton componentsIds={copyComponentsIds} />
 
@@ -57,7 +48,7 @@ const Actions: FunctionComponent = () => {
       </Tooltip>
 
       <DeleteButton icon tooltip="Supprimer" onConfirmed={clear} />
-    </div>
+    </GroupActions>
   );
 };
 

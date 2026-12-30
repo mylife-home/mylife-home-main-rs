@@ -1,5 +1,5 @@
 import { FunctionComponent, useMemo, useState } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 import { useSelector } from 'react-redux';
 import { isMatch } from 'matcher';
 
@@ -10,22 +10,20 @@ import Criteria, { CriteriaDefinition } from './criteria';
 import Console from './console';
 import Table from './table';
 
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    display: 'flex',
-    flexDirection: 'column'
-  },
-  criteria: {
-  },
-  list: {
+const Root = styled('div')({
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  top: 0,
+  bottom: 0,
+  display: 'flex',
+  flexDirection: 'column',
+
+  // The console or the table
+  '& > :last-child': {
     flex: 1,
-  }
-}));
+  },
+});
 
 const defaultCriteria: CriteriaDefinition = {
   name: null,
@@ -38,23 +36,22 @@ const defaultCriteria: CriteriaDefinition = {
 };
 
 const OnlineLogs: FunctionComponent = () => {
-  const { classes } = useStyles();
   const [criteria, setCriteria] = useState(defaultCriteria);
   const data = useData(criteria);
   const download = useAction(downloadFile);
 
   return (
-    <div className={classes.container}>
-      <Criteria className={classes.criteria} criteria={criteria} setCriteria={setCriteria} onDownload={type => download({ type })}/>
+    <Root>
+      <Criteria criteria={criteria} setCriteria={setCriteria} onDownload={type => download({ type })}/>
 
       {criteria.display === 'console' && (
-        <Console className={classes.list} data={data} />
+        <Console data={data} />
       )}
 
       {criteria.display === 'table' && (
-        <Table className={classes.list} data={data} />
+        <Table data={data} />
       )}
-    </div>
+    </Root>
   );
 };
 

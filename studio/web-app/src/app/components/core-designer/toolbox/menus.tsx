@@ -1,6 +1,5 @@
 import { ReactNode, MouseEvent, FunctionComponent, PropsWithChildren, forwardRef, useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
@@ -19,14 +18,7 @@ import { AppState } from '../../../store/types';
 import { getPlugin, getInstanceStats, getPluginStats, getTemplateStats } from '../../../store/core-designer/selectors';
 import { updateToolbox } from '../../../store/core-designer/actions';
 
-const useStyles = makeStyles()((theme) => ({
-  deleteIcon: {
-    color: theme.palette.error.main,
-  },
-}));
-
 export const InstanceMenuButton: FunctionComponent<{ id: string }> = ({ id }) => {
-  const { classes } = useStyles();
   const stats = useShallowSelector(getInstanceStats, id);
   const updateToolbox = useToolboxUpdateAction('instance', id);
 
@@ -34,7 +26,7 @@ export const InstanceMenuButton: FunctionComponent<{ id: string }> = ({ id }) =>
     <ButtonMenu>
       {stats.hasHidden && <ActionItem onClick={() => updateToolbox('show')} icon={VisibilityIcon} title="Montrer tous les plugins" />}
       {stats.hasShown && <ActionItem onClick={() => updateToolbox('hide')} icon={VisibilityOffIcon} title="Cacher tous les plugins" />}
-      <ActionItem onClick={() => updateToolbox('delete')} icon={DeleteIcon} iconClassName={classes.deleteIcon} title="Supprimer tous les plugins inutilisés" />
+      <ActionItem onClick={() => updateToolbox('delete')} icon={DeleteIcon} iconColor="error.main" title="Supprimer tous les plugins inutilisés" />
       <Stats
         items={[
           { count: stats.plugins, singular: 'plugin', plural: 'plugins' },
@@ -47,7 +39,6 @@ export const InstanceMenuButton: FunctionComponent<{ id: string }> = ({ id }) =>
 };
 
 export const PluginMenuButton: FunctionComponent<{ id: string }> = ({ id }) => {
-  const { classes } = useStyles();
   const plugin = useSelector(useCallback((state: AppState) => getPlugin(state, id), [id]));
   const stats = useShallowSelector(getPluginStats, id);
   const updateToolbox = useToolboxUpdateAction('plugin', id);
@@ -56,7 +47,7 @@ export const PluginMenuButton: FunctionComponent<{ id: string }> = ({ id }) => {
     <ButtonMenu>
       {plugin.toolboxDisplay === 'show' && <ActionItem onClick={() => updateToolbox('hide')} icon={VisibilityOffIcon} title="Cacher" />}
       {plugin.toolboxDisplay === 'hide' && <ActionItem onClick={() => updateToolbox('show')} icon={VisibilityIcon} title="Montrer" />}
-      {stats.use === 'unused' && <ActionItem onClick={() => updateToolbox('delete')} icon={DeleteIcon} iconClassName={classes.deleteIcon} title="Supprimer" />}
+      {stats.use === 'unused' && <ActionItem onClick={() => updateToolbox('delete')} icon={DeleteIcon} iconColor="error.main" title="Supprimer" />}
       <Stats
         items={[
           { count: stats.components, singular: 'composant', plural: 'composants' },
@@ -106,12 +97,12 @@ const ButtonMenu: FunctionComponent<PropsWithChildren> = ({ children }) => {
   );
 };
 
-const ActionItem = forwardRef<HTMLLIElement, { icon: typeof SvgIcon; iconClassName?: string; title: string; onClick: () => void }>(
-  ({ icon, iconClassName, title, onClick }, ref) => {
+const ActionItem = forwardRef<HTMLLIElement, { icon: typeof SvgIcon; iconColor?: string; title: string; onClick: () => void }>(
+  ({ icon, iconColor, title, onClick }, ref) => {
     const Icon = icon;
     return (
       <MenuItem ref={ref} onClick={onClick}>
-        <ListItemIcon className={iconClassName}>
+        <ListItemIcon sx={{ color: iconColor }}>
           <Icon fontSize="small" />
         </ListItemIcon>
         <Typography variant="inherit" noWrap>

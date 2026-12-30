@@ -1,9 +1,7 @@
 import { FunctionComponent, useState, useMemo, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
@@ -17,7 +15,6 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useAppDispatch } from '../../../lib/use-app-dispatch';
 import DeleteButton from '../../../lib/delete-button';
 import UploadButton from '../../../lib/upload-button';
-import UploadZone from '../../../lib/upload-zone';
 import { Container, Title } from '../../../lib/main-view-layout';
 import { ResourceIcon } from '../../../lib/icons';
 import { useTabSelector } from '../../../lib/use-tab-selector';
@@ -30,37 +27,11 @@ import { getResourcesIds, getResource, getResourcesMap, makeGetResourceUsage } f
 import { setResource, clearResource, renameResource } from '../../../../store/ui-designer/actions';
 import { UiResource } from '../../../../store/ui-designer/types';
 import { useRemoveUsageConfirmDialog } from '../common/remove-usage-confirm-dialog';
+import { ItemList, UploadRoot } from '../common/list-detail-layout';
 import Display from './display';
 import { formatBinaryLength, download } from './utils';
 
-const useStyles = makeStyles()((theme) => ({
-  newButton: {
-    color: theme.palette.success.main,
-  },
-  deleteButton: {
-    color: theme.palette.error.main,
-  },
-  wrapper: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-
-    display: 'flex',
-    flexDirection: 'row',
-  },
-  list: {
-    width: 500,
-    overflowY: 'auto',
-  },
-  display: {
-    flex: 1,
-  },
-}));
-
 const Resources: FunctionComponent = () => {
-  const { classes } = useStyles();
   const fireAsync = useFireAsync();
   const resourcesIds = useTabSelector(getResourcesIds);
   const resourcesMap = useSelector(getResourcesMap);
@@ -92,26 +63,26 @@ const Resources: FunctionComponent = () => {
           <Title text="Resources" icon={ResourceIcon} />
   
           <Tooltip title="Ajouter des ressources (ou drag'n'drop)">
-            <UploadButton className={classes.newButton} accept="image/*" multiple onUploadFiles={onUploadFiles}>
+            <UploadButton sx={{ color: 'success.main' }} accept="image/*" multiple onUploadFiles={onUploadFiles}>
               <CloudUploadIcon />
             </UploadButton>
           </Tooltip>
         </>
       }
     >
-      <UploadZone accept="image/*" multiple className={classes.wrapper} onUploadFiles={onUploadFiles}>
-        <List disablePadding className={classes.list}>
+      <UploadRoot accept="image/*" multiple onUploadFiles={onUploadFiles}>
+        <ItemList disablePadding>
           {resourcesIds.map((id) => (
             <ResourceItem key={id} id={id} selected={selection === id} onSelect={() => select(id)} />
           ))}
-        </List>
+        </ItemList>
 
         <Divider orientation="vertical" />
         
         {selection && (
-          <Display className={classes.display} id={selection} />
+          <Display id={selection} />
         )}
-      </UploadZone>
+      </UploadRoot>
     </Container>
   );
 };
@@ -119,7 +90,6 @@ const Resources: FunctionComponent = () => {
 export default Resources;
 
 const ResourceItem: FunctionComponent<{ id: string; selected: boolean; onSelect: () => void; }> = ({ id, selected, onSelect }) => {
-  const { classes } = useStyles();
   const getResourceUsage = useMemo(() => makeGetResourceUsage(), []);
   const resources = useTabSelector(getResourcesIds);
   const resource = useSelector((state: AppState) => getResource(state, id));
@@ -187,7 +157,7 @@ const ResourceItem: FunctionComponent<{ id: string; selected: boolean; onSelect:
           </Tooltip>
 
           <Tooltip title="Remplacer">
-            <UploadButton className={classes.newButton} accept="image/*" onUploadFiles={onReplace}>
+            <UploadButton sx={{ color: 'success.main' }} accept="image/*" onUploadFiles={onReplace}>
               <CloudUploadIcon />
             </UploadButton>
           </Tooltip>
@@ -196,7 +166,7 @@ const ResourceItem: FunctionComponent<{ id: string; selected: boolean; onSelect:
             <DeleteButton icon tooltip="Supprimer" onConfirmed={onRemove} />
           ) : (
             <Tooltip title="Supprimer">
-              <IconButton className={classes.deleteButton} onClick={onRemoveWithUsage}>
+              <IconButton sx={{ color: 'error.main' }} onClick={onRemoveWithUsage}>
                 <DeleteIcon />
               </IconButton>
             </Tooltip>

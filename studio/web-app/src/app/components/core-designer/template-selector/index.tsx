@@ -1,6 +1,6 @@
 import { FunctionComponent, useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import Box from '@mui/material/Box';
 import FormControl from '@mui/material/FormControl';
 import Select, { SelectChangeEvent } from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
@@ -14,25 +14,10 @@ import { activateView } from '../../../store/core-designer/slice';
 import { getTemplateIds, getTemplatesMap, getActiveTemplateId } from '../../../store/core-designer/selectors';
 import { useManagementDialog } from './management-dialog';
 
-const useStyles = makeStyles({ name: 'template-selector' })((theme) => ({
-  container: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  select: {
-    margin: theme.spacing(2),
-    flex: 1,
-  },
-  config: {
-  },
-}));
-
 // Note: this will not collide as template ids will be "projectId:templateId"
 const MAIN_VIEW = 'main';
 
-const TemplateSelector: FunctionComponent<{ className?: string; }> = ({ className }) => {
-  const { classes, cx } = useStyles();
+const TemplateSelector: FunctionComponent = () => {
   const { templates, activeViewId, activateView } = useConnect();
   const showManagementDialog = useManagementDialog();
 
@@ -43,8 +28,8 @@ const TemplateSelector: FunctionComponent<{ className?: string; }> = ({ classNam
   };
 
   return (
-    <div className={cx(classes.container, className)}>
-      <FormControl className={classes.select}>
+    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
+      <FormControl sx={{ m: 2, flex: 1 }}>
         <Select
           value={activeViewId || MAIN_VIEW}
           label="Template"
@@ -58,10 +43,10 @@ const TemplateSelector: FunctionComponent<{ className?: string; }> = ({ classNam
         </Select>
       </FormControl>
 
-      <IconButton className={classes.config} onClick={showManagementDialog}>
+      <IconButton onClick={showManagementDialog}>
         <SettingsIcon />
       </IconButton>
-    </div>
+    </Box>
   );
 };
 

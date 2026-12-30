@@ -1,5 +1,4 @@
 import { FunctionComponent, useMemo, useCallback } from 'react';
-import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
@@ -12,23 +11,14 @@ import { useCanvasTheme } from '../drawing/theme';
 import { computeBindingAnchors } from '../drawing/shapes';
 import { useSelectComponent } from '../selection';
 import CenterButton from './center-button';
-import { Group, Item } from '../../lib/properties-layout';
+import { Group, Item, GroupActions } from '../../lib/properties-layout';
 
 import { AppState } from '../../../store/types';
 import * as types from '../../../store/core-designer/types';
 import { getComponent, getBinding, getSelectedBinding, makeGetComponentDefinitionProperties } from '../../../store/core-designer/selectors';
 import { clearBinding } from '../../../store/core-designer/actions';
 
-const useStyles = makeStyles({ name: 'properties-binding' })((theme) => ({
-  actions: {
-    margin: theme.spacing(1),
-    display: 'flex',
-    flexDirection: 'row',
-  },
-}));
-
 const Binding: FunctionComponent<{ className?: string; }> = ({ className }) => {
-  const { classes } = useStyles();
   const selectComponent = useSelectComponent();
   const { binding, sourceComponent, sourceDefinition, targetComponent, targetDefinition, clear } = useConnect();
   const centerBindingPosition = useCenterBinding(binding, sourceComponent, sourceDefinition, targetComponent, targetDefinition);
@@ -40,10 +30,10 @@ const Binding: FunctionComponent<{ className?: string; }> = ({ className }) => {
   return (
     <div className={className}>
       <Group title="Binding">
-        <div className={classes.actions}>
+        <GroupActions>
           <CenterButton position={centerBindingPosition} />
           <DeleteButton icon tooltip="Supprimer" onConfirmed={clear} />
-        </div>
+        </GroupActions>
 
         <Item title="Source">
           <Link variant="body1" color="textPrimary" href="#" onClick={handleSelectSource}>{`${sourceComponent.componentId}.${binding.sourceState}`}</Link>

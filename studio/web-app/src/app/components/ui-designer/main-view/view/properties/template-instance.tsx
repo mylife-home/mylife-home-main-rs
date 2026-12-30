@@ -1,6 +1,6 @@
 import { FunctionComponent, useMemo, useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 import { useModal } from 'react-modal-hook';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
@@ -24,7 +24,7 @@ import { useTabSelector } from '../../../../lib/use-tab-selector';
 import { useTabPanelId, TabIdContext } from '../../../../lib/tab-panel';
 import { useFireAsync } from '../../../../lib/use-error-handling';
 import { useRenameDialog } from '../../../../dialogs/rename';
-import { Group, Item } from '../../../../lib/properties-layout';
+import { Group, GroupActions, Item } from '../../../../lib/properties-layout';
 import SnappedIntegerEditor from '../../common/snapped-integer-editor';
 import ReadonlyStringEditor from '../../common/readonly-string-editor';
 import TemplateSelector from '../../common/template-selector';
@@ -35,30 +35,21 @@ import type { AppState } from '../../../../../store/types';
 import { MemberType, type UiTemplateExport, type UiTemplateInstanceBinding } from '../../../../../store/ui-designer/types';
 import { getComponentsMap, getTemplateInstance, makeGetComponentsAndPlugins } from '../../../../../store/ui-designer/selectors';
 
-const useStyles = makeStyles({ name: 'properties-template-instance' })((theme) => ({
-  actions: {
-    margin: theme.spacing(1),
-    display: 'flex',
-    flexDirection: 'row',
-  },
-}));
-
 // A templateInstance can be selected before it actually exists, let's be safe
 
-const PropertiesTemplateInstance: FunctionComponent<{ className?: string; id: string }> = ({ className, id }) => {
+const PropertiesTemplateInstance: FunctionComponent<{ id: string }> = ({ id }) => {
   const templateInstance = useSelector((state: AppState) => getTemplateInstance(state, id));
 
   if (templateInstance) {
-    return <UnsafePropertiesTemplateInstance className={className} id={id} />;
+    return <UnsafePropertiesTemplateInstance id={id} />;
   } else {
-    return  <div className={className} />;
+    return null;
   }
 };
 
 export default PropertiesTemplateInstance;
 
-const UnsafePropertiesTemplateInstance: FunctionComponent<{ className?: string; id: string }> = ({ className, id }) => {
-  const { classes } = useStyles();
+const UnsafePropertiesTemplateInstance: FunctionComponent<{ id: string }> = ({ id }) => {
   const { templateInstance, template, move, setTemplate, setBindings, duplicate, rename, remove } = useTemplateInstanceState(id);
   const getExistingTemplateInstanceNames = useGetExistingTemplateInstanceNames();
   const snap = useSnapValue();
@@ -86,9 +77,9 @@ const UnsafePropertiesTemplateInstance: FunctionComponent<{ className?: string; 
   });
 
   return (
-    <div className={className}>
+    <>
       <Group title={'Instance de template'}>
-        <div className={classes.actions}>
+        <GroupActions>
           <Tooltip title="Dupliquer">
             <IconButton onClick={duplicate}>
               <FileCopyIcon />
@@ -102,7 +93,7 @@ const UnsafePropertiesTemplateInstance: FunctionComponent<{ className?: string; 
           </Tooltip>
 
           <DeleteButton icon tooltip="Supprimer" onConfirmed={remove} />
-        </div>
+        </GroupActions>
 
         <Item title={'Identifiant'}>
           <ReadonlyStringEditor value={templateInstance.templateInstanceId} />
@@ -134,7 +125,7 @@ const UnsafePropertiesTemplateInstance: FunctionComponent<{ className?: string; 
           <Binding key={exportId} id={id} exportId={exportId} />
         ))}
       </Group>
-    </div>
+    </>
   );
 };
 
@@ -180,69 +171,55 @@ function useBulkPatternEditor() {
   }), [setExportData, setOnResult, showModal]);
 }
 
-const useDialogStyles = makeStyles({ name: 'properties-template-instance-bulk-pattern-dialog' })((theme) => ({
-  container: {
-    display: 'flex',
-    flexDirection: 'row',
-    height: 500,
-    maxHeight: 500,
-    padding: 0
-  },
-  leftPane: {
-    width: 400,
-    borderRight: `1px solid ${theme.palette.divider}`,
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  pattern: {
-    paddingLeft: theme.spacing(6),
-    paddingRight: theme.spacing(6),
-    paddingTop: theme.spacing(4),
-    paddingBottom: theme.spacing(4),
-  },
-  bindings: {
-    borderTop: `1px solid ${theme.palette.divider}`,
-    display: 'flex',
-    flexDirection: 'column',
-    overflowY: 'auto',
-    paddingLeft: theme.spacing(6),
-    paddingRight: theme.spacing(6),
-  },
-  binding: {
+const LeftPane = styled('div')(({ theme }) => ({
+  width: 400,
+  borderRight: `1px solid ${theme.palette.divider}`,
+  display: 'flex',
+  flexDirection: 'column',
+}));
+
+const BindingListRoot = styled('div')(({ theme }) => ({
+  borderTop: `1px solid ${theme.palette.divider}`,
+  display: 'flex',
+  flexDirection: 'column',
+  overflowY: 'auto',
+  paddingLeft: theme.spacing(6),
+  paddingRight: theme.spacing(6),
+
+  '& > div': {
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
   },
-  bindingIcon: {
-    marginRight: theme.spacing(1)
+
+  '& > div > svg': {
+    marginRight: theme.spacing(1),
   },
-  bindingId: {
-    width: 100
+
+  '& > div > .MuiTypography-root': {
+    width: 100,
   },
-  bindingType: {
-    width: 100
+
+  '& > div > .MuiTextField-root': {
+    width: 200,
   },
-  bindingValue: {
-    width: 200
+}));
+
+const ComponentListRoot = styled(List)(({ theme }) => ({
+  overflowY: 'auto',
+  width: 300,
+
+  '& svg': {
+    marginRight: theme.spacing(1),
   },
-  list: {
-    overflowY: 'auto',
-    width: 300
+
+  '& .MuiTypography-body1': {
+    width: 200,
   },
-  listItem: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
+
+  '& .MuiTypography-overline': {
+    width: 100,
   },
-  listItemIcon: {
-    marginRight: theme.spacing(1)
-  },
-  listItemValue: {
-    width: 200
-  },
-  listItemType: {
-    width: 100
-  }
 }));
 
 interface BulkPatternDialogProps {
@@ -254,7 +231,6 @@ interface BulkPatternDialogProps {
 }
 
 const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hideModal, onExited, exportData, onResult }) => {
-  const { classes } = useDialogStyles();
   const [pattern, setPattern] = useState<string>('');
   const componentData = useComponentData();
   const bindings = useBindingsMatcher(componentData, exportData, pattern);
@@ -283,10 +259,10 @@ const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hi
     <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={cancel} maxWidth={false}>
       <DialogTitle id="dialog-title">Pattern de sélection de bindings</DialogTitle>
     
-      <DialogContent dividers className={classes.container}>
-        <div className={classes.leftPane}>
+      <DialogContent dividers sx={{ display: 'flex', height: 500, maxHeight: 500, p: 0 }}>
+        <LeftPane>
           <TextField
-            className={classes.pattern}
+            sx={{ px: 6, py: 4 }}
             variant="outlined"
             value={pattern}
             onChange={e => setPattern(e.target.value)}
@@ -296,7 +272,7 @@ const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hi
           />
 
           <BindingList exportData={exportData} bindings={bindings} />
-        </div>
+        </LeftPane>
 
         <ComponentList componentData={filteredComponentData} onClick={setPattern} />
       </DialogContent>
@@ -315,12 +291,11 @@ interface BindingListProps {
 }
 
 const BindingList: FunctionComponent<BindingListProps> = ({ exportData, bindings }) => {
-  const { classes } = useDialogStyles();
   const componentMap = useSelector(getComponentsMap);
   const exportIds = useMemo(() => Object.entries(exportData).filter(([, value]) => value.bulkPattern).map(([key]) => key).sort(), [exportData]);
 
   return (
-    <div className={classes.bindings}>
+    <BindingListRoot>
       {exportIds.map(exportId => {
         const { memberType, valueType, bulkPattern } = exportData[exportId];
         const Icon = getMemberIcon(memberType);
@@ -328,33 +303,32 @@ const BindingList: FunctionComponent<BindingListProps> = ({ exportData, bindings
         const value = binding?.memberName ? `${componentMap[binding.componentId].componentId}.${binding.memberName}` : '';
 
         return (
-          <div key={exportId} className={classes.binding}>
-            <Icon className={classes.bindingIcon} />
-            <Typography className={classes.bindingId}>{exportId}</Typography>
-            <Typography className={classes.bindingType} variant="overline">{valueType}</Typography>
-            <TextField className={classes.bindingValue} slotProps={{ input: { readOnly: true } }} variant="outlined" placeholder={bulkPattern} value={value} />
+          <div key={exportId}>
+            <Icon />
+            <Typography>{exportId}</Typography>
+            <Typography variant="overline">{valueType}</Typography>
+            <TextField slotProps={{ input: { readOnly: true } }} variant="outlined" placeholder={bulkPattern} value={value} />
           </div>
         );
       })}
-    </ div>
+    </BindingListRoot>
   );
 };
 
 const ComponentList: FunctionComponent<{ componentData: ComponentData; onClick: (value: string) => void; }> = ({ componentData, onClick }) => {
-  const { classes } = useDialogStyles();
   return (
-    <List className={classes.list} dense>
+    <ComponentListRoot dense>
       {componentData.slice(0, 20).map(component => {
         const Icon = getMemberIcon(component.memberType);
         return (
-          <ListItemButton key={component.value} className={classes.listItem} onClick={() => onClick(component.value)}>
-            <Icon className={classes.listItemIcon} />
-            <Typography className={classes.listItemValue}>{component.value}</Typography>
-            <Typography className={classes.listItemType} variant="overline">{component.valueType}</Typography>
+          <ListItemButton key={component.value} onClick={() => onClick(component.value)}>
+            <Icon />
+            <Typography>{component.value}</Typography>
+            <Typography variant="overline">{component.valueType}</Typography>
           </ListItemButton>
         );
       })}
-    </List>
+    </ComponentListRoot>
   );
 }
 

@@ -1,6 +1,5 @@
-import { FunctionComponent, PropsWithChildren } from 'react';
-import { keyframes } from 'tss-react';
-import { makeStyles } from 'tss-react/mui';
+import { FunctionComponent } from 'react';
+import { keyframes, styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 
 import { NodeType, ICONS_BY_TYPE } from '../common';
@@ -22,39 +21,24 @@ const flash = keyframes({
   }
 });
 
-const useLabelStyles = makeStyles()((theme) => ({
-  container: {
-    display: 'flex',
-  },
-  icon: {
+export const LabelContainer = styled('div')(({ theme }) => ({
+  display: 'flex',
+
+  '& > svg': {
     marginRight: theme.spacing(3),
   },
-  part: {
+
+  '& > .MuiTypography-root': {
     marginRight: theme.spacing(1),
   },
-  bold: {
-    fontWeight: 'bold',
-  },
-  flash: {
-    willChange: 'auto',
-    animation: `${flash} 0.5s`,
-  },
-
 }));
 
-export const LabelContainer: FunctionComponent<PropsWithChildren> = ({ children }) => {
-  const { classes } = useLabelStyles();
-  return <div className={classes.container}>{children}</div>;
-};
-
 export const LabelIcon: FunctionComponent<{ type: NodeType }> = ({ type }) => {
-  const { classes } = useLabelStyles();
   const Icon = ICONS_BY_TYPE[type];
-
-  return <Icon className={classes.icon} />;
+  return <Icon />;
 };
 
-export const LabelPart: FunctionComponent<PropsWithChildren<{ flashing?: boolean; bold?: boolean }>> = ({ flashing = false, bold = false, children }) => {
-  const { classes, cx } = useLabelStyles();
-  return <Typography className={cx(classes.part, { [classes.bold]: bold, [classes.flash]: flashing })}>{children}</Typography>;
-};
+export const LabelPart = styled(Typography, { shouldForwardProp: (prop) => prop !== 'flashing' && prop !== 'bold' })<{ flashing?: boolean; bold?: boolean }>(({ flashing, bold }) => ({
+  fontWeight: bold ? 'bold' : undefined,
+  animation: flashing ? `${flash} 0.5s` : undefined,
+}));

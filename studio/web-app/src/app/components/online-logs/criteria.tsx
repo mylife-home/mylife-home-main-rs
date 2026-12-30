@@ -1,5 +1,4 @@
 import { FunctionComponent, useCallback } from 'react';
-import { makeStyles } from 'tss-react/mui';
 
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -9,35 +8,9 @@ import IconButton from '@mui/material/IconButton';
 import GetAppIcon from '@mui/icons-material/GetApp';
 
 import { IconWithBadge } from '../lib/toolbar';
+import CriteriaBar from '../lib/criteria-bar';
 import DebouncedTextField from '../lib/debounced-text-field';
 import LevelSelector from './level-selector';
-
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    padding: theme.spacing(3),
-    display: 'flex',
-    flexDirection: 'row',
-
-    '&& > *': {
-      marginTop: theme.spacing(1),
-      marginBottom: theme.spacing(1),
-      marginLeft: theme.spacing(3),
-      marginRight: theme.spacing(3),
-    },
-  },
-  name: {
-    width: '50ch',
-  },
-  instance: {
-    width: '25ch',
-  },
-  message: {
-    width: '50ch',
-  },
-  level: {
-    width: '12ch'
-  }
-}));
 
 export type CriteriaDisplay = 'console' | 'table';
 
@@ -54,15 +27,12 @@ export interface CriteriaDefinition {
 type SetCriteria = (updater: (prevState: CriteriaDefinition) => CriteriaDefinition) => void;
 
 interface CriteriaProps {
-  className?: string;
   criteria: CriteriaDefinition;
   setCriteria: SetCriteria;
   onDownload: (type: 'csv' | 'jsonl') => void;
 }
 
-const Criteria: FunctionComponent<CriteriaProps> = ({ className, criteria, setCriteria, onDownload }) => {
-  const { classes, cx } = useStyles();
-
+const Criteria: FunctionComponent<CriteriaProps> = ({ criteria, setCriteria, onDownload }) => {
   const [name, setName] = useTextValue(criteria, setCriteria, 'name');
   const [instance, setInstance] = useTextValue(criteria, setCriteria, 'instance');
   const [message, setMessage] = useTextValue(criteria, setCriteria, 'message');
@@ -72,7 +42,7 @@ const Criteria: FunctionComponent<CriteriaProps> = ({ className, criteria, setCr
   const [display, setDisplay] = useDisplayValue(criteria, setCriteria);
 
   return (
-    <div className={cx(classes.container, className)}>
+    <CriteriaBar>
       <IconButton onClick={() => onDownload('csv')}>
         <IconWithBadge
           main={<GetAppIcon />}
@@ -87,18 +57,18 @@ const Criteria: FunctionComponent<CriteriaProps> = ({ className, criteria, setCr
         />
       </IconButton>
 
-      <DebouncedTextField label='Nom' className={classes.name} value={name} onChange={setName} />
-      <DebouncedTextField label='Instance' className={classes.instance} value={instance} onChange={setInstance} />
-      <DebouncedTextField label='Message' className={classes.message} value={message} onChange={setMessage} />
-      <LevelSelector label='Niveau min' className={classes.level} value={levelMin} onChange={setMinLevel} />
-      <LevelSelector label='Niveau max' className={classes.level} value={levelMax} onChange={setMaxLevel} />
+      <DebouncedTextField label='Nom' sx={{ width: '50ch' }} value={name} onChange={setName} />
+      <DebouncedTextField label='Instance' sx={{ width: '25ch' }} value={instance} onChange={setInstance} />
+      <DebouncedTextField label='Message' sx={{ width: '50ch' }} value={message} onChange={setMessage} />
+      <LevelSelector label='Niveau min' sx={{ width: '12ch' }} value={levelMin} onChange={setMinLevel} />
+      <LevelSelector label='Niveau max' sx={{ width: '12ch' }} value={levelMax} onChange={setMaxLevel} />
       <FormControlLabel label='Contient une erreur' control={<Checkbox color='primary' checked={errorChecked} indeterminate={errorIndeterminate} onChange={changeError}/>} />
 
       <RadioGroup row value={display} onChange={event => setDisplay(event.target.value as CriteriaDisplay)}>
         <FormControlLabel value="console" control={<Radio color="primary" />} label="Console" />
         <FormControlLabel value="table" control={<Radio color="primary" />} label="Table" />
       </RadioGroup>
-    </div>
+    </CriteriaBar>
   );
 };
 

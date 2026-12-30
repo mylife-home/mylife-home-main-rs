@@ -1,6 +1,7 @@
 import React, { FunctionComponent, useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
 import Tooltip from '@mui/material/Tooltip';
@@ -24,12 +25,6 @@ import { setBinding } from '../../../../store/core-designer/actions';
 import { getBinding, getNewBindingHalfList, BindingHalf, getSelectedComponent, getComponentsMap } from '../../../../store/core-designer/selectors';
 import { useComponentData } from './common';
 
-const useStyles = makeStyles({ name: 'properties-component-members' })((theme) => ({
-  newButton: {
-    alignSelf: 'flex-start',
-  },
-}));
-
 const Members: FunctionComponent = () => {
   const { definition } = useComponentData();
 
@@ -49,7 +44,6 @@ const Members: FunctionComponent = () => {
 export default Members;
 
 const Member: FunctionComponent<{ name: string }> = ({ name }) => {
-  const { classes } = useStyles();
   const { component, definition } = useComponentData();
   const member = definition.members[name];
   const bindings = component.bindings[name];
@@ -65,7 +59,7 @@ const Member: FunctionComponent<{ name: string }> = ({ name }) => {
           <MemberBinding key={id} id={id} memberType={member.memberType} />
         )}
 
-        <NewBindingButton className={classes.newButton} memberName={name} />
+        <NewBindingButton memberName={name} />
 
       </Item>
 
@@ -74,32 +68,18 @@ const Member: FunctionComponent<{ name: string }> = ({ name }) => {
   );
 };
 
-const useTitleStyles = makeStyles({ name: 'properties-component-member-title' })((theme) => ({
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  title: {
-    display: 'flex',
-  },
-  icon: {
-    marginRight: theme.spacing(1),
-  },
-}));
-
 const MemberTitle: FunctionComponent<{ memberType: types.MemberType; name: string; description: string; }> = ({ memberType, name, description }) => {
-  const { classes } = useTitleStyles();
   const MemberIcon = getMemberIcon(memberType);
 
   return (
-    <div className={classes.container}>
-      <Typography className={classes.title}>
-        <MemberIcon className={classes.icon}/>
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+      <Typography sx={{ display: 'flex' }}>
+        <MemberIcon sx={{ mr: 1 }} />
         {name}
       </Typography>
 
       <Typography color="textSecondary">{description}</Typography>
-    </div>
+    </Box>
   );
 }
 
@@ -112,14 +92,7 @@ function getMemberIcon(memberType: types.MemberType) {
   }
 }
 
-const useBindingStyles = makeStyles({ name: 'properties-component-binding' })((theme) => ({
-  bindingLink: {
-    display: 'flex',
-  }
-}));
-
 const MemberBinding: FunctionComponent<{ id: string; memberType: types.MemberType }> = ({ id, memberType }) => {
-  const { classes } = useBindingStyles();
   const selectBinding = useSelectBinding();
   const select = useCallback(() => selectBinding(id), [selectBinding, id]);
   const BindingIcon = getBindingIcon(memberType);
@@ -127,7 +100,7 @@ const MemberBinding: FunctionComponent<{ id: string; memberType: types.MemberTyp
   const componentsMap = useSelector(getComponentsMap);
 
   return (
-    <Link variant="body1" color="textPrimary" href="#" className={classes.bindingLink} onClick={select}>
+    <Link variant="body1" color="textPrimary" href="#" sx={{ display: 'flex' }} onClick={select}>
       <BindingIcon />
       {getBindingDisplay(binding, componentsMap, memberType)}
     </Link>
@@ -157,22 +130,7 @@ function getBindingDisplay(binding: types.Binding, componentsMap: { [id: string]
   }
 }
 
-const useNewBindingStyles = makeStyles({ name: 'properties-component-new-binding' })((theme) => ({
-  button: {
-    color: theme.palette.success.main,
-    padding: theme.spacing(0.5),
-    margin: theme.spacing(-0.5),
-  },
-  container: {
-    padding: theme.spacing(2),
-  },
-  selector: {
-    width: 300
-  }
-}));
-
-const NewBindingButton: FunctionComponent<{ className?: string; memberName: string; }> = ({ className, memberName }) => {
-  const { classes, cx } = useNewBindingStyles();
+const NewBindingButton: FunctionComponent<{ memberName: string; }> = ({ memberName }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -187,7 +145,7 @@ const NewBindingButton: FunctionComponent<{ className?: string; memberName: stri
     <>
 
       <Tooltip title="Nouveau binding">
-        <IconButton className={cx(classes.button, className)} onClick={handleClick}>
+        <IconButton sx={{ alignSelf: 'flex-start', color: 'success.main', p: 0.5, m: -0.5 }} onClick={handleClick}>
           <AddIcon />
         </IconButton>
       </Tooltip>
@@ -212,7 +170,6 @@ const NewBindingButton: FunctionComponent<{ className?: string; memberName: stri
 };
 
 const NewBindingPopoverContent: FunctionComponent<{ memberName: string; onClose: () => void; }> = ({ memberName, onClose }) => {
-  const { classes } = useNewBindingStyles();
   const componentId = useTabSelector(getSelectedComponent);
   const list = useTabSelector((state, tabId) => getNewBindingHalfList(state, tabId, componentId, memberName));
   const newBinding = useNewBinding(memberName);
@@ -223,18 +180,18 @@ const NewBindingPopoverContent: FunctionComponent<{ memberName: string; onClose:
   };
 
   return (
-    <div className={classes.container}>
-      <NewBindingSelector className={classes.selector} list={list} onSelect={onSelect} />
-    </div>
+    <Box sx={{ p: 2 }}>
+      <NewBindingSelector list={list} onSelect={onSelect} />
+    </Box>
   );
 };
 
-const NewBindingSelector: FunctionComponent<{ className?: string; list: BindingHalf[]; onSelect: (value: BindingHalf) => void; }> = ({ className, list, onSelect }) => {
+const NewBindingSelector: FunctionComponent<{ list: BindingHalf[]; onSelect: (value: BindingHalf) => void; }> = ({ list, onSelect }) => {
   const [inputValue, setInputValue] = useState('');
 
   return (
     <Autocomplete
-      className={className}
+      sx={{ width: 300 }}
       value={null}
       onChange={(event, newValue: BindingHalf) => {
         onSelect(newValue);
@@ -288,16 +245,7 @@ function useNewBinding(memberName: string) {
   }, [dispatch, component.id, memberName]);
 }
 
-const useSeparatorStyles = makeStyles({ name: 'properties-component-separator' })((theme) => ({
-  main: {
-    width: '100%',
-    height: theme.spacing(5),
-  }
+const Separator = styled('div')(({ theme }) => ({
+  width: '100%',
+  height: theme.spacing(5),
 }));
-
-const Separator: FunctionComponent = () => {
-  const { classes } = useSeparatorStyles();
-  return (
-    <div className={classes.main} />
-  );
-};

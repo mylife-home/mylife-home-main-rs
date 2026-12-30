@@ -1,6 +1,5 @@
 import { FunctionComponent } from 'react';
 import TextField from '@mui/material/TextField';
-import { useComponentStyles } from '../../../lib/properties-layout';
 
 export interface StringEditorProps {
   value: string;
@@ -9,12 +8,11 @@ export interface StringEditorProps {
 }
 
 const StringEditor: FunctionComponent<StringEditorProps> = ({ value, onChange, rows }) => {
-  const { classes } = useComponentStyles();
   return (
     <TextField
       multiline={!!rows}
       rows={rows}
-      className={classes.component}
+      sx={{ flex: 1 }}
       value={value || ''}
       onChange={e => onChange(e.target.value || null)}
     />

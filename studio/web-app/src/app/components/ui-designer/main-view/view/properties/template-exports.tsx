@@ -1,6 +1,7 @@
 import React, { FunctionComponent, useCallback, useMemo, useState, useEffect } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 import { useModal } from 'react-modal-hook';
+import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
@@ -26,42 +27,16 @@ import { MemberItem, makeGetTemplateCandidateExports, makeGetTemplateUsage } fro
 import { useTemplateState } from '../view-state';
 import { useRemoveUsageConfirmDialog } from '../../common/remove-usage-confirm-dialog';
 
-const useStyles = makeStyles({ name: 'template-exports' })((theme) => ({
-  newButton: {
-    color: theme.palette.success.main,
-  },
-  deleteButton: {
-    color: theme.palette.error.main,
-  },
-  target: {
-    marginLeft: theme.spacing(1),
-    flex: 1,
-  },
-  targetLabel: {
-    display: 'flex',
-  },
-  titleIcon: {
+const BulkPatternRow = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+
+  '& > svg': {
     marginRight: theme.spacing(1),
   },
-  targetText: {
-    flex: 1
-  },
-  targetType: {
-  },
-  dialogBulkPattern: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-  dialogBulkPatternIcon: {
-    marginRight: theme.spacing(1)
-  },
-  dialogBulkPatternId: {
-    width: 150
-  },
-  dialogBulkPatternValueType: {
-    width: 150
-  },
-  dialogBulkPatternText: {
+
+  '& > .MuiTypography-root': {
+    width: 150,
   },
 }));
 
@@ -101,7 +76,6 @@ const TemplateExports: FunctionComponent = () => {
 export default TemplateExports;
 
 const ExportItem: FunctionComponent<{ id: string; }> = ({ id }) => {
-  const { classes, cx } = useStyles();
   const { template, clearExport } = useTemplateState();
   const { memberType, valueType } = template.exports[id];
   const Icon = getMemberIcon(memberType);
@@ -129,21 +103,21 @@ const ExportItem: FunctionComponent<{ id: string; }> = ({ id }) => {
   return (
     <Item title={
       <>
-        {Icon && <Icon className={classes.titleIcon} />}
+        {Icon && <Icon sx={{ mr: 1 }} />}
         {id}
       </>
     }>
-      <div className={cx(classes.target, classes.targetLabel)}>
-        <Typography variant="overline" className={classes.targetType}>
+      <Box sx={{ ml: 1, flex: 1, display: 'flex' }}>
+        <Typography variant="overline">
           {valueType}
         </Typography>
-      </div>
+      </Box>
 
       {usage.length === 0 ? (
         <DeleteButton icon tooltip="Supprimer" onConfirmed={onRemove} />
       ) : (
         <Tooltip title="Supprimer">
-          <IconButton className={classes.deleteButton} onClick={onRemoveWithUsage}>
+          <IconButton sx={{ color: 'error.main' }} onClick={onRemoveWithUsage}>
             <DeleteIcon />
           </IconButton>
         </Tooltip>
@@ -162,7 +136,6 @@ function getMemberIcon(memberType: MemberType) {
 }
 
 const NewItem: FunctionComponent = () => {
-  const { classes } = useStyles();
   const { template, setExport } = useTemplateState();
   const existingIds = useMemo(() => Object.keys(template.exports).sort(), [template.exports]);
   const getTemplateCandidateExports = useMemo(() => makeGetTemplateCandidateExports(), []);
@@ -180,9 +153,9 @@ const NewItem: FunctionComponent = () => {
   return (
     <Item title={<TextField fullWidth value={id} onChange={(e) => setId(e.target.value)} error={!!reason} helperText={reason} />} noTitleTypography>
       
-      <MemberSelector className={classes.target} list={candidates} value={member} onSelect={setMember} />
+      <MemberSelector list={candidates} value={member} onSelect={setMember} />
 
-      <IconButton className={classes.newButton} onClick={onNewClick} disabled={!valid || !id}>
+      <IconButton sx={{ color: 'success.main' }} onClick={onNewClick} disabled={!valid || !id}>
         <AddIcon />
       </IconButton>
 
@@ -202,12 +175,12 @@ function validateId(value: string, existingIds: string[]): { valid: boolean, rea
   return { valid: true };
 }
 
-const MemberSelector: FunctionComponent<{ className?: string; list: MemberItem[]; value: MemberItem; onSelect: (value: MemberItem) => void; }> = ({ className, list, value, onSelect }) => {
+const MemberSelector: FunctionComponent<{ list: MemberItem[]; value: MemberItem; onSelect: (value: MemberItem) => void; }> = ({ list, value, onSelect }) => {
   const [inputValue, setInputValue] = useState('');
 
   return (
     <Autocomplete
-      className={className}
+      sx={{ ml: 1, flex: 1 }}
       value={value}
       onChange={(event, newValue: MemberItem) => {
         onSelect(newValue);
@@ -280,7 +253,6 @@ interface BulkPatternDialogProps {
 }
 
 const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hideModal, onExited, initialExports, onResult }) => {
-  const { classes } = useStyles();
   const [bulkPatterns, setBulkPatterns] = useState<{ [exportId: string]: string; }>({});
 
   const exportData = useMemo(() => Object.keys(initialExports).sort().map(exportId => {
@@ -324,19 +296,18 @@ const BulkPatternDialog: FunctionComponent<BulkPatternDialogProps> = ({ open, hi
           };
         
           return (
-            <div key={exportId} className={classes.dialogBulkPattern}>
-              <Icon className={classes.dialogBulkPatternIcon} />
-              <Typography className={classes.dialogBulkPatternId}>{exportId}</Typography>
-              <Typography className={classes.dialogBulkPatternValueType} variant="overline">{valueType}</Typography>
+            <BulkPatternRow key={exportId}>
+              <Icon />
+              <Typography>{exportId}</Typography>
+              <Typography variant="overline">{valueType}</Typography>
               
               <TextField
-                className={classes.dialogBulkPatternText}
                 variant="outlined"
                 value={value}
                 onChange={handleChange}
                 fullWidth
               />
-            </div>
+            </BulkPatternRow>
           );
         })}
       </DialogContent>

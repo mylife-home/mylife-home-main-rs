@@ -1,9 +1,7 @@
 import { FunctionComponent, useState, useMemo, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
@@ -27,36 +25,10 @@ import { getStylesIds, getStyle, getStylesMap, makeGetStyleUsage } from '../../.
 import { setStyle, clearStyle, renameStyle } from '../../../../store/ui-designer/actions';
 import { UiStyle } from '../../../../store/ui-designer/types';
 import { useRemoveUsageConfirmDialog } from '../common/remove-usage-confirm-dialog';
+import { ItemList, Root } from '../common/list-detail-layout';
 import Display from './display';
 
-const useStyles = makeStyles()((theme) => ({
-  newButton: {
-    color: theme.palette.success.main,
-  },
-  deleteButton: {
-    color: theme.palette.error.main,
-  },
-  wrapper: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-
-    display: 'flex',
-    flexDirection: 'row',
-  },
-  list: {
-    width: 500,
-    overflowY: 'auto',
-  },
-  display: {
-    flex: 1,
-  },
-}));
-
 const Styles: FunctionComponent = () => {
-  const { classes } = useStyles();
   const fireAsync = useFireAsync();
   const { setStyle } = useStylesActions();
   const stylesIds = useTabSelector(getStylesIds);
@@ -78,26 +50,26 @@ const Styles: FunctionComponent = () => {
           <Title text="Styles" icon={StyleIcon} />
 
           <Tooltip title="Nouveau style">
-            <IconButton className={classes.newButton} onClick={onNew}>
+            <IconButton sx={{ color: 'success.main' }} onClick={onNew}>
               <AddIcon />
             </IconButton>
           </Tooltip>
         </>
       }
     >
-      <div className={classes.wrapper}>
-        <List disablePadding className={classes.list}>
+      <Root>
+        <ItemList disablePadding>
           {stylesIds.map((id) => (
             <StyleItem key={id} id={id} selected={selection === id} onSelect={() => select(id)} />
           ))}
-        </List>
+        </ItemList>
 
         <Divider orientation="vertical" />
         
         {selection && (
-          <Display className={classes.display} id={selection} />
+          <Display id={selection} />
         )}
-      </div>
+      </Root>
     </Container>
   );
 };
@@ -105,7 +77,6 @@ const Styles: FunctionComponent = () => {
 export default Styles;
 
 const StyleItem: FunctionComponent<{ id: string; selected: boolean; onSelect: () => void; }> = ({ id, selected, onSelect }) => {
-  const { classes } = useStyles();
   const getStyleUsage = useMemo(() => makeGetStyleUsage(), []);
   const styles = useTabSelector(getStylesIds);
   const style = useSelector((state: AppState) => getStyle(state, id));
@@ -155,7 +126,7 @@ const StyleItem: FunctionComponent<{ id: string; selected: boolean; onSelect: ()
             <DeleteButton icon tooltip="Supprimer" onConfirmed={onRemove} />
           ) : (
             <Tooltip title="Supprimer">
-              <IconButton className={classes.deleteButton} onClick={onRemoveWithUsage}>
+              <IconButton sx={{ color: 'error.main' }} onClick={onRemoveWithUsage}>
                 <DeleteIcon />
               </IconButton>
             </Tooltip>

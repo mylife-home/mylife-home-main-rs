@@ -1,6 +1,5 @@
 import React, { FunctionComponent, useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
@@ -15,7 +14,7 @@ import DeleteButton from '../../../../lib/delete-button';
 import { useFireAsync } from '../../../../lib/use-error-handling';
 import { useTabSelector } from '../../../../lib/use-tab-selector';
 import { useRenameDialog } from '../../../../dialogs/rename';
-import { Group, Item } from '../../../../lib/properties-layout';
+import { Group, GroupActions, Item } from '../../../../lib/properties-layout';
 import { WindowIcon, TemplateIcon } from '../../../../lib/icons';
 import SnappedIntegerEditor from '../../common/snapped-integer-editor';
 import ReadonlyStringEditor from '../../common/readonly-string-editor';
@@ -28,33 +27,21 @@ import { AppState } from '../../../../../store/types';
 import { getControl, getWindowsIds, getTemplatesIds, getView } from '../../../../../store/ui-designer/selectors';
 import { UiViewType, UiWindow, UiTemplate } from '../../../../../store/ui-designer/types';
 
-const useStyles = makeStyles({ name: 'properties-control' })((theme) => ({
-  actions: {
-    margin: theme.spacing(1),
-    display: 'flex',
-    flexDirection: 'row',
-  },
-  duplicateSelfViewItem: {
-    fontWeight: 'bold',
-  },
-}));
-
 // A control can be selected before it actually exists, let's be safe
 
-const PropertiesControl: FunctionComponent<{ className?: string; id: string }> = ({ className, id }) => {
+const PropertiesControl: FunctionComponent<{ id: string }> = ({ id }) => {
   const control = useSelector((state: AppState) => getControl(state, id));
 
   if (control) {
-    return <UnsafePropertiesControl className={className} id={id} />;
+    return <UnsafePropertiesControl id={id} />;
   } else {
-    return  <div className={className} />;
+    return null;
   }
 };
 
 export default PropertiesControl;
 
-const UnsafePropertiesControl: FunctionComponent<{ className?: string; id: string }> = ({ className, id }) => {
-  const { classes } = useStyles();
+const UnsafePropertiesControl: FunctionComponent<{ id: string }> = ({ id }) => {
   const { control, update, rename, remove } = useControlState(id);
   const getExistingControlNames = useGetExistingControlNames();
   const snap = useSnapValue();
@@ -71,9 +58,9 @@ const UnsafePropertiesControl: FunctionComponent<{ className?: string; id: strin
     });
 
   return (
-    <div className={className}>
+    <>
       <Group title={'Contrôle'}>
-        <div className={classes.actions}>
+        <GroupActions>
           <DuplicateButton id={id} />
 
           <Tooltip title="Renommer">
@@ -83,7 +70,7 @@ const UnsafePropertiesControl: FunctionComponent<{ className?: string; id: strin
           </Tooltip>
 
           <DeleteButton icon tooltip="Supprimer" onConfirmed={remove} />
-        </div>
+        </GroupActions>
 
         <Item title={'Identifiant'}>
           <ReadonlyStringEditor value={control.controlId} />
@@ -107,7 +94,7 @@ const UnsafePropertiesControl: FunctionComponent<{ className?: string; id: strin
 
       <PropertiesControlAppearence id={id} />
       <PropertiesControlActions id={id} />
-    </div>
+    </>
   );
 };
 
@@ -148,7 +135,6 @@ const DuplicateButton: FunctionComponent<{ id: string }> = ({ id }) => {
 };
 
 const DuplicateMenuItem: FunctionComponent<{ id: string; viewType: UiViewType; viewId: string; isSelf: boolean; onClose: () => void; }> = ({ id, viewType, viewId, isSelf, onClose }) => {
-  const { classes } = useStyles();
   const duplicate = useControlDuplicate(id, viewType, viewId);
   const view = useSelector((state: AppState) => getView(state, viewType, viewId));
 
@@ -156,8 +142,6 @@ const DuplicateMenuItem: FunctionComponent<{ id: string; viewType: UiViewType; v
     onClose();
     duplicate();
   };
-
-  const textClasses = isSelf ? classes.duplicateSelfViewItem : null;
 
   return (
     <MenuItem onClick={handleClick}>
@@ -171,7 +155,7 @@ const DuplicateMenuItem: FunctionComponent<{ id: string; viewType: UiViewType; v
         )}
       </ListItemIcon>
 
-      <ListItemText slotProps={{ primary: { className: textClasses } }}>
+      <ListItemText slotProps={{ primary: { sx: { fontWeight: isSelf ? 'bold' : undefined } } }}>
         {viewType === 'window' && (view as UiWindow).windowId}
         {viewType === 'template' && (view as UiTemplate).templateId}
       </ListItemText>

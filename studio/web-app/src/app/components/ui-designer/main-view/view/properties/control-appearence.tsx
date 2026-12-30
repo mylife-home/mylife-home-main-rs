@@ -1,5 +1,5 @@
 import { FunctionComponent } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 import { useSelector } from 'react-redux';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
@@ -27,14 +27,11 @@ import { useFormatEditorDialog } from './format-editor-dialog';
 
 type Mutable<T> = { -readonly[P in keyof T]: T[P]};
 
-const useStyles = makeStyles({ name: 'properties-control-appearence' })((theme) => ({
-    newButton: {
-      color: theme.palette.success.main,
-    },
-    spacer: {
-      marginLeft: theme.spacing(3),
-    },
-  }));
+const SecondEditor = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flex: 1,
+  marginLeft: theme.spacing(3),
+}));
 
 type Appearence = 'display' | 'text';
 
@@ -97,7 +94,6 @@ function getAppearenceElement(appearence: Appearence, control: UiControl, templa
 }
 
 const PropertiesControlDisplay: FunctionComponent<{ display: UiControlDisplayData; templateId: string; update: (props: Partial<UiControlDisplayData>) => void }> = ({ display, templateId, update }) => {
-  const { classes } = useStyles();
   const memberValueType = useSelector((state: AppState) => getComponentMemberValueType(state, templateId, display.componentId, display.componentState));
   const { onNew, onRemove, onUpdate } = useArrayManager(display, update, 'map', createNewControlDisplayMapItem);
 
@@ -133,7 +129,7 @@ const PropertiesControlDisplay: FunctionComponent<{ display: UiControlDisplayDat
 
       <Item title={'Associations'}>
         <Tooltip title="Ajouter une association">
-          <IconButton className={classes.newButton} onClick={onNew}>
+          <IconButton sx={{ color: 'success.main' }} onClick={onNew}>
             <AddIcon />
           </IconButton>
         </Tooltip>
@@ -142,8 +138,9 @@ const PropertiesControlDisplay: FunctionComponent<{ display: UiControlDisplayDat
       {display.map.map((item, index) => (
         <Item key={index}>
           <TypeEditor valueType={memberValueType} item={item} onChange={(props) => onUpdate(index, props)} />
-          <Spacer />
-          <ResourceSelector value={item.resource} onChange={(value) => onUpdate(index, { resource: value })} />
+          <SecondEditor>
+            <ResourceSelector value={item.resource} onChange={(value) => onUpdate(index, { resource: value })} />
+          </SecondEditor>
           <DeleteButton icon tooltip="Supprimer" onConfirmed={() => onRemove(index)} />
         </Item>
       ))}
@@ -152,7 +149,6 @@ const PropertiesControlDisplay: FunctionComponent<{ display: UiControlDisplayDat
 };
 
 const PropertiesControlText: FunctionComponent<{ text: UiControlTextData; update: (props: Partial<UiControlTextData>) => void }> = ({ text, update }) => {
-  const { classes } = useStyles();
   const { onNew, onRemove, onUpdate } = useArrayManager(text, update, 'context', createNewControlTextContextItem);
   const fireAsync = useFireAsync();
   const showFormatEditorDialog = useFormatEditorDialog();
@@ -178,7 +174,7 @@ const PropertiesControlText: FunctionComponent<{ text: UiControlTextData; update
 
       <Item title={'Contexte'}>
         <Tooltip title="Ajouter un élément de contexte">
-          <IconButton className={classes.newButton} onClick={onNew}>
+          <IconButton sx={{ color: 'success.main' }} onClick={onNew}>
             <AddIcon />
           </IconButton>
         </Tooltip>
@@ -187,22 +183,18 @@ const PropertiesControlText: FunctionComponent<{ text: UiControlTextData; update
       {text.context.map((item, index) => (
         <Item key={index}>
           <StringEditor value={item.id} onChange={(value) => onUpdate(index, { id: value })} />
-          <Spacer />
-          <ComponentMemberSelector
-            memberType={MemberType.STATE}
-            value={{ component: item.componentId, member: item.componentState }}
-            onChange={(value) => onUpdate(index, { componentId: value.component, componentState: value.member, testValue: null })}
-          />
+          <SecondEditor>
+            <ComponentMemberSelector
+              memberType={MemberType.STATE}
+              value={{ component: item.componentId, member: item.componentState }}
+              onChange={(value) => onUpdate(index, { componentId: value.component, componentState: value.member, testValue: null })}
+            />
+          </SecondEditor>
           <DeleteButton icon tooltip="Supprimer" onConfirmed={() => onRemove(index)} />
         </Item>
       ))}
     </>
   );
-};
-
-const Spacer = () => {
-  const { classes } = useStyles();
-  return <div className={classes.spacer} />;
 };
 
 // https://stackoverflow.com/questions/41687152/is-it-possible-to-constrain-a-generic-type-to-be-a-subset-of-keyof-in-typescript

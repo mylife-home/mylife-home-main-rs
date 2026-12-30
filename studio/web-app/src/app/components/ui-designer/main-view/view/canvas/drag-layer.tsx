@@ -1,5 +1,5 @@
 import { FunctionComponent } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 
 import { useViewState, useControlState, useTemplateInstanceState } from '../view-state';
@@ -8,40 +8,39 @@ import { useContainerRect } from './container';
 import { Position, Size } from './types';
 import { CanvasViewView, CanvasControlView, CanvasControlCreationView, CanvasTemplateInstanceView } from './view';
 
-const useStyles = makeStyles()((theme) => ({
-  layer: {
-    position: 'fixed',
-    pointerEvents: 'none',
-    zIndex: 100,
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-  },
-  component: {
-    position: 'absolute',
-  },
-  label: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
+const Layer = styled('div')({
+  position: 'fixed',
+  pointerEvents: 'none',
+  zIndex: 100,
+  left: 0,
+  right: 0,
+  top: 0,
+  bottom: 0,
+});
 
-    padding: theme.spacing(1),
-    color: theme.palette.primary.main,
-    backgroundColor: theme.palette.background.paper,
-    border: `1px solid ${theme.palette.primary.main}`,
-  }
+const Preview = styled('div')({
+  position: 'absolute',
+});
+
+const Label = styled(Typography)(({ theme }) => ({
+  position: 'absolute',
+  top: 0,
+  left: 0,
+
+  padding: theme.spacing(1),
+  color: theme.palette.primary.main,
+  backgroundColor: theme.palette.background.paper,
+  border: `1px solid ${theme.palette.primary.main}`,
 }));
 
 const DragLayer: FunctionComponent = () => {
-  const { classes } = useStyles();
   const componentData = useCanvasDragLayer();
 
   if (!componentData) {
     return null;
   }
 
-  return <div className={classes.layer}>{createPreview(componentData)}</div>;
+  return <Layer>{createPreview(componentData)}</Layer>;
 };
 
 function createPreview(componentData: ComponentData) {
@@ -76,7 +75,6 @@ function createPreview(componentData: ComponentData) {
 export default DragLayer;
 
 const ViewPreview: FunctionComponent<{ currentSize?: Size }> = ({ currentSize }) => {
-  const { classes } = useStyles();
   const { view } = useViewState();
   const getContainerRect = useContainerRect();
 
@@ -84,15 +82,14 @@ const ViewPreview: FunctionComponent<{ currentSize?: Size }> = ({ currentSize })
   const { left, top } = getContainerRect();
 
   return (
-    <div className={classes.component} style={{ left, top, ...currentSize }}>
+    <Preview style={{ left, top, ...currentSize }}>
       <CanvasViewView />
       <PreviewLabel size={size} />
-    </div>
+    </Preview>
   );
 };
 
 const ControlPreview: FunctionComponent<{ id: string; currentPosition?: Position; currentSize?: Size }> = ({ id, currentPosition, currentSize }) => {
-  const { classes } = useStyles();
   const { control } = useControlState(id);
   const getContainerRect = useContainerRect();
 
@@ -102,15 +99,14 @@ const ControlPreview: FunctionComponent<{ id: string; currentPosition?: Position
   const size = currentSize || { width: control.width, height: control.height };
 
   return (
-    <div className={classes.component} style={{ ...offset, ...size }}>
+    <Preview style={{ ...offset, ...size }}>
       <CanvasControlView id={id} />
       <PreviewLabel position={currentPosition} size={currentSize} />
-    </div>
+    </Preview>
   );
 };
 
 const TemplateInstancePreview: FunctionComponent<{ id: string; currentPosition?: Position }> = ({ id, currentPosition }) => {
-  const { classes } = useStyles();
   const { templateInstance, template } = useTemplateInstanceState(id);
   const getContainerRect = useContainerRect();
 
@@ -120,37 +116,35 @@ const TemplateInstancePreview: FunctionComponent<{ id: string; currentPosition?:
   const size = { width: template.width, height: template.height };
 
   return (
-    <div className={classes.component} style={{ ...offset, ...size }}>
+    <Preview style={{ ...offset, ...size }}>
       <CanvasTemplateInstanceView id={id} />
       <PreviewLabel position={currentPosition} />
-    </div>
+    </Preview>
   );
 };
 
 const CreateControlPreview: FunctionComponent<{ currentPosition: Position; currentSize: Size }> = ({ currentPosition, currentSize }) => {
-  const { classes } = useStyles();
   const getContainerRect = useContainerRect();
 
   const { left, top } = getContainerRect();
   const offset = { left: currentPosition.x + left, top: currentPosition.y + top };
 
   return (
-    <div className={classes.component} style={{ ...offset, ...currentSize }}>
+    <Preview style={{ ...offset, ...currentSize }}>
       <CanvasControlCreationView />
       <PreviewLabel position={currentPosition} />
-    </div>
+    </Preview>
   );
 };
 
 const PreviewLabel: FunctionComponent<{ size?: Size; position?: Position }> = ({ size, position }) => {
-  const { classes } = useStyles();
   const text = computePreviewLabelText(size, position);
   if (!text) {
     return null;
   }
 
   return (
-    <Typography className={classes.label} noWrap>{text}</Typography>
+    <Label noWrap>{text}</Label>
   );
 };
 

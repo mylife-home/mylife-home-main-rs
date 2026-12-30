@@ -1,12 +1,11 @@
 import React, { FunctionComponent, useCallback, useState, useMemo } from 'react';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -15,30 +14,9 @@ import ErrorIcon from '@mui/icons-material/Error';
 import WarningIcon from '@mui/icons-material/Warning';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
-import { TransitionProps, DialogText, DialogSeparator } from '../../dialogs/common';
+import { TransitionProps, DialogText, DialogSeparator, DialogList } from '../../dialogs/common';
 import { ConfirmResult } from '../../dialogs/confirm';
 import { coreValidation } from '../../../store/core-designer/types';
-
-const useStyles = makeStyles()((theme) => ({
-  list: {
-    maxHeight: '50vh',
-    overflowY: 'auto',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-  detailsContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  error: {
-    color: theme.palette.error.main,
-  },
-  warning: {
-    color: theme.palette.warning.main,
-  },
-  info: {
-    color: theme.palette.info.main,
-  }
-}));
 
 export function useShowValidationDialog({ isConfirm = false }: { isConfirm?: boolean } = {}) {
   const [validation, setValidation] = useState<coreValidation.Item[]>();
@@ -49,8 +27,6 @@ export function useShowValidationDialog({ isConfirm = false }: { isConfirm?: boo
 
   const [showModal, hideModal] = useModal(
     ({ in: open, onExited }: TransitionProps) => {
-      const { classes } = useStyles();
-
       const cancel = () => {
         hideModal();
         onResult({ status: 'cancel' });
@@ -84,9 +60,9 @@ export function useShowValidationDialog({ isConfirm = false }: { isConfirm?: boo
           <DialogContent dividers>
             <DialogText value={'Le projet a les problèmes de validation suivants :'} />
     
-            <List className={classes.list}>
+            <DialogList>
               {validation.map((item, index) => (<ValidationItem key={index} item={item} />))}
-            </List>
+            </DialogList>
 
             {hasChoice && (
               <>
@@ -139,7 +115,6 @@ interface ValidationDisplay {
 }
 
 const ValidationItem: FunctionComponent<{ item: coreValidation.Item }> = ({ item }) => {
-  const { classes } = useStyles();
   const { title, details } = useMemo(() => getValidationDisplay(item), [item]);
 
   return (
@@ -152,28 +127,26 @@ const ValidationItem: FunctionComponent<{ item: coreValidation.Item }> = ({ item
         disableTypography
         primary={<Typography variant="body1">{title}</Typography>}
         secondary={
-          <div className={classes.detailsContainer}>
+          <Box sx={{ display: 'flex', flexDirection: 'column' }}>
             {details.map((line, index) => (
               <Typography key={index} variant="body2" color="textSecondary">{line}</Typography>
             ))}
-          </div>
+          </Box>
         } />
     </ListItem>
   );
 };
 
 const SeverityIcon: FunctionComponent<{ severity: coreValidation.Severity }> = ({ severity }) => {
-  const { classes } = useStyles();
-
   switch(severity) {
     case 'error':
-      return <ErrorIcon className={classes.error} />;
+      return <ErrorIcon color="error" />;
 
     case 'warning':
-      return <WarningIcon className={classes.warning} />;
+      return <WarningIcon color="warning" />;
 
     case 'info':
-      return <InfoOutlinedIcon className={classes.info} />;
+      return <InfoOutlinedIcon color="info" />;
   }
 };
 

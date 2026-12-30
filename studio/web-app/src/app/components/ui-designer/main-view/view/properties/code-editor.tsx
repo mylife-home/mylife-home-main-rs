@@ -2,21 +2,9 @@ import 'codemirror/lib/codemirror.css';
 import 'codemirror/mode/javascript/javascript.js';
 
 import { FunctionComponent } from 'react';
-import { Controlled as CodeMirror } from 'react-codemirror2';
 import { EditorConfiguration } from 'codemirror';
-import { makeStyles } from 'tss-react/mui';
 
-const useStyles = makeStyles({ name: 'properties-code-editor' })((theme) => ({
-  component: {
-    fontSize: 12,
-
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-  },
-}));
+import CodeMirror from '../../common/code-mirror';
 
 const options: EditorConfiguration = {
   mode: 'javascript',
@@ -25,12 +13,9 @@ const options: EditorConfiguration = {
 }
 
 const CodeEditor: FunctionComponent<{ value: string; onChange: (newValue: string) => void; }> = ({ value, onChange }) => {
-  const { classes } = useStyles();
-
   return (
     <CodeMirror
       editorDidMount={editor => { editor.setSize('100%', '100%'); }}
-      className={classes.component}
       options={options}
       value={value}
       onBeforeChange={(editor, data, value) => onChange(value)}

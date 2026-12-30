@@ -1,6 +1,6 @@
 import { FunctionComponent, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { Container, Title } from '../../lib/main-view-layout';
@@ -13,30 +13,23 @@ import { type DefaultWindow } from '../../../api/ui-model';
 import WindowSelector from './common/window-selector';
 import { Group, Item } from '../../lib/properties-layout';
 
-const useStyles = makeStyles()((theme) => ({
-  wrapper: {
-    position: 'absolute',
-    left: 0,
-    width: 450,
-    top: 0,
-    bottom: 0,
+const Content = styled('div')({
+  position: 'absolute',
+  left: 0,
+  width: 450,
+  top: 0,
+  bottom: 0,
 
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  button: {
-    margin: theme.spacing(2),
-    padding: theme.spacing(2, 3),
-  },
-}));
+  display: 'flex',
+  flexDirection: 'column',
+});
 
 const Project: FunctionComponent = () => {
-  const { classes } = useStyles();
   const { defaultWindow, updateDefaultWindow } = useProjectConnect();
 
   return (
     <Container title={<Title text="Projet" icon={ProjectIcon} />}>
-      <div className={classes.wrapper}>
+      <Content>
         <Group title={'Fenêtre par défaut'}>
           <Item title={'Desktop'}>
             <WindowSelector value={defaultWindow.desktop} onChange={(id) => updateDefaultWindow('desktop', id)} />
@@ -45,7 +38,7 @@ const Project: FunctionComponent = () => {
             <WindowSelector value={defaultWindow.mobile} onChange={(id) => updateDefaultWindow('mobile', id)} />
           </Item>
         </Group>
-      </div>
+      </Content>
     </Container>
   );
 };

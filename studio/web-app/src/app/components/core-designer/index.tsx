@@ -1,6 +1,7 @@
 import { FunctionComponent, useState, useEffect } from 'react';
 
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Divider from '@mui/material/Divider';
@@ -20,34 +21,31 @@ import TemplateExports from './template-exports';
 import Actions from './actions';
 import { getActiveTemplateId } from '../../store/core-designer/selectors';
 
-const useStyles = makeStyles()((theme) => ({
-  sideBar: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-  },
-  templateSelector: {
-  },
-  miniViewContainer: {
-    marginTop: theme.spacing(3),
-    marginLeft: theme.spacing(3),
-    marginRight: theme.spacing(3),
-  },
-  tab: {
+const SideBar = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  height: '100%',
+});
+
+const SideBarTabs = styled(Tabs)({
+  '& .MuiTab-root': {
     minWidth: 0,
   },
-  tabPanel: {
-    position: 'relative',
-    height: '100%',
-  },
-  tabContent: {
+});
+
+// The content fills the panel
+const SideBarPanel = styled('div')({
+  position: 'relative',
+  height: '100%',
+
+  '&& > *': {
     position: 'absolute',
     left: 0,
     right: 0,
     top: 0,
     bottom: 0,
-  }
-}));
+  },
+});
 
 const enum SideBarTabValues {
   SELECTION = 'selection',
@@ -56,7 +54,6 @@ const enum SideBarTabValues {
 };
 
 const CoreDesigner: FunctionComponent = () => {
-  const { classes } = useStyles();
   const [sideBarTab, setSideBarTab] = useState(SideBarTabValues.SELECTION);
   const activeViewId = useTabSelector(getActiveTemplateId);
   const showExports = !!activeViewId;
@@ -78,46 +75,46 @@ const CoreDesigner: FunctionComponent = () => {
         <ComponentMoveProvider>
           <SplitPane defaultSize={450} minSize={300}>
 
-            <div className={classes.sideBar}>
+            <SideBar>
 
-              <TemplateSelector className={classes.templateSelector} />
+              <TemplateSelector />
 
               <Divider />
 
-              <div className={classes.miniViewContainer}>
+              <Box sx={{ mt: 3, mx: 3 }}>
                 <MiniView />
                 <ZoomSlider />
-              </div>
+              </Box>
 
               <Divider />
 
-              <Tabs value={activeTab} onChange={(e, value) => setSideBarTab(value)} textColor='primary' indicatorColor='primary' variant='fullWidth'>
-                <Tab classes={{root: classes.tab }} label='Sélection' value={SideBarTabValues.SELECTION} />
-                <Tab classes={{root: classes.tab }} label='Boîte à outils' value={SideBarTabValues.TOOLBOX} />
+              <SideBarTabs value={activeTab} onChange={(e, value) => setSideBarTab(value)} textColor='primary' indicatorColor='primary' variant='fullWidth'>
+                <Tab label='Sélection' value={SideBarTabValues.SELECTION} />
+                <Tab label='Boîte à outils' value={SideBarTabValues.TOOLBOX} />
                 {showExports && (
-                  <Tab classes={{root: classes.tab }} label='Exports' value={SideBarTabValues.EXPORTS} />
+                  <Tab label='Exports' value={SideBarTabValues.EXPORTS} />
                 )}
-              </Tabs>
+              </SideBarTabs>
 
-              <div className={classes.tabPanel} role='tabpanel' hidden={sideBarTab !== SideBarTabValues.SELECTION}>
-                <SelectionPanel className={classes.tabContent} />
-              </div>
+              <SideBarPanel role='tabpanel' hidden={sideBarTab !== SideBarTabValues.SELECTION}>
+                <SelectionPanel />
+              </SideBarPanel>
 
-              <div className={classes.tabPanel} role='tabpanel' hidden={sideBarTab !== SideBarTabValues.TOOLBOX}>
-                <Toolbox className={classes.tabContent} />
-              </div>
+              <SideBarPanel role='tabpanel' hidden={sideBarTab !== SideBarTabValues.TOOLBOX}>
+                <Toolbox />
+              </SideBarPanel>
               
               {showExports && (
-                <div className={classes.tabPanel} role='tabpanel' hidden={sideBarTab !== SideBarTabValues.EXPORTS}>
-                  <TemplateExports className={classes.tabContent} />
-                </div>
+                <SideBarPanel role='tabpanel' hidden={sideBarTab !== SideBarTabValues.EXPORTS}>
+                  <TemplateExports />
+                </SideBarPanel>
               )}
 
               <Divider />
 
               <Actions />
 
-            </div>
+            </SideBar>
 
             <MainView />
 

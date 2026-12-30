@@ -1,7 +1,6 @@
 import { FunctionComponent, PropsWithChildren, useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { alpha } from '@mui/material/styles';
-import { makeStyles } from 'tss-react/mui';
+import { alpha, styled, CSSObject, Theme } from '@mui/material/styles';
 import { orange } from '@mui/material/colors';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -29,35 +28,28 @@ import { setComponent } from '../../../store/core-designer/actions';
 import { InstanceMenuButton, PluginMenuButton, TemplateMenuButton } from './menus';
 import { useSelectComponent } from '../selection';
 
-const useStyles = makeStyles()((theme) => ({
-  list: {
-    overflowY: 'auto',
-  },
-  dragSource: {
-    color: theme.palette.success.main,
-    cursor: 'copy',
-    margin: theme.spacing(-3), // balance ripple padding
-  },
-  indent1: {
-    paddingLeft: theme.spacing(8),
-  },
-  indent2: {
-    paddingLeft: theme.spacing(16),
-  },
-  unused: {
-    opacity: 0.6,
-  },
-  external: {
-    backgroundColor: alpha(orange[300], 0.1),
-  },
-}));
+interface RowProps {
+  indent?: number;
+  unused?: boolean;
+  external?: boolean;
+}
 
-const Toolbox: FunctionComponent<{ className?: string }> = ({ className }) => {
-  const { classes, cx } = useStyles();
+const rowOptions = { shouldForwardProp: (prop: PropertyKey) => prop !== 'indent' && prop !== 'unused' && prop !== 'external' };
+
+const rowStyle = ({ theme, indent, unused, external }: RowProps & { theme: Theme }): CSSObject => ({
+  paddingLeft: indent ? theme.spacing(8 * indent) : undefined,
+  opacity: unused ? 0.6 : undefined,
+  backgroundColor: external ? alpha(orange[300], 0.1) : undefined,
+});
+
+const Row = styled(ListItem, rowOptions)<RowProps>(rowStyle);
+const RowButton = styled(ListItemButton, rowOptions)<RowProps>(rowStyle);
+
+const Toolbox: FunctionComponent = () => {
   const instances = useTabSelector(getInstanceIds);
 
   return (
-    <List className={cx(classes.list, className)}>
+    <List sx={{ overflowY: 'auto' }}>
       <Templates />
 
       {instances.map((id) => (
@@ -129,14 +121,14 @@ const Templates: FunctionComponent = () => {
 };
 
 const Template: FunctionComponent<{ id: string }> = ({ id }) => {
-  const { classes, cx } = useStyles();
   const template = useSelector(useCallback((state: AppState) => getTemplate(state, id), [id]));
   const definition: ComponentDefinition = useMemo(() => ({ type: 'template', id }), [id]);
   const stats = useShallowSelector(getTemplateStats, id);
 
   return (
-    <ListItem
-      className={cx(classes.indent1, stats.use === 'unused' && classes.unused)}
+    <Row
+      indent={1}
+      unused={stats.use === 'unused'}
       secondaryAction={<TemplateMenuButton id={template.id} />}
     >
       <ListItemIcon>
@@ -144,13 +136,12 @@ const Template: FunctionComponent<{ id: string }> = ({ id }) => {
       </ListItemIcon>
 
       <ListItemText primary={template.templateId} />
-    </ListItem>
+    </Row>
   );
 
 }
 
 const Instance: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> = ({ id, display }) => {
-  const { classes, cx } = useStyles();
   const [open, setOpen] = useState(true);
   const instance = useSelector(useCallback((state: AppState) => getInstance(state, id), [id]));
   const stats = useShallowSelector(getInstanceStats, id);
@@ -173,20 +164,17 @@ const Instance: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> =
     setOpen(!open);
   };
 
-  const displayClass = display === 'show' ? null : classes.indent1;
-  const useClass = stats.use === 'used' ? null : classes[stats.use];
-
   return (
     <>
       <ListItem
         disablePadding
         secondaryAction={<InstanceMenuButton id={instance.id} />}
       >
-        <ListItemButton onClick={handleClick} className={cx(displayClass, useClass)}>
+        <RowButton onClick={handleClick} indent={display === 'show' ? 0 : 1} unused={stats.use === 'unused'} external={stats.use === 'external'}>
           <ListItemIcon>{open ? <ExpandLess /> : <ExpandMore />}</ListItemIcon>
 
           <ListItemText primary={instance.instanceName} />
-        </ListItemButton>
+        </RowButton>
       </ListItem>
 
       <Collapse in={open} timeout="auto" unmountOnExit>
@@ -201,7 +189,6 @@ const Instance: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> =
 };
 
 const Plugin: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> = ({ id, display }) => {
-  const { classes, cx } = useStyles();
   const plugin = useSelector(useCallback((state: AppState) => getPlugin(state, id), [id]));
   const stats = useShallowSelector(getPluginStats, id);
   const definition: ComponentDefinition = useMemo(() => ({ type: 'plugin', id }), [id]);
@@ -210,12 +197,11 @@ const Plugin: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> = (
     return null;
   }
 
-  const displayClass = display === 'show' ? classes.indent1 : classes.indent2;
-  const useClass = stats.use === 'used' ? null : classes[stats.use];
-
   return (
-    <ListItem
-      className={cx(displayClass, useClass)}
+    <Row
+      indent={display === 'show' ? 1 : 2}
+      unused={stats.use === 'unused'}
+      external={stats.use === 'external'}
       secondaryAction={<PluginMenuButton id={plugin.id} />}
     >
       <ListItemIcon>
@@ -223,18 +209,17 @@ const Plugin: FunctionComponent<{ id: string; display: CoreToolboxDisplay }> = (
       </ListItemIcon>
 
       <ListItemText primary={`${plugin.module}.${plugin.name}`} secondary={plugin.description} />
-    </ListItem>
+    </Row>
   );
 };
 
 const DragButton: FunctionComponent<{ definition: ComponentDefinition }> = ({ definition }) => {
-  const { classes } = useStyles();
   const create = useCreate(definition);
   const { ref } = useCreatable(definition, create);
 
   return (
     <Tooltip title="Drag and drop sur le canvas pour ajouter un composant">
-      <IconButton disableRipple className={classes.dragSource} ref={ref}>
+      <IconButton disableRipple sx={{ color: 'success.main', cursor: 'copy', m: -3 /* balances the ripple padding */ }} ref={ref}>
         <ComponentIcon />
       </IconButton>
     </Tooltip>

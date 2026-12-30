@@ -1,6 +1,7 @@
 import React, { FunctionComponent, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
 import { UiControlTextContextItemData } from '../../../../../api/project-manager';
@@ -8,34 +9,23 @@ import { getComponentsMap, getPluginsMap } from '../../../../../store/ui-designe
 import TestValueEditor from './test-value-editor';
 import { useTextValueDetails } from '../control-text-value';
 
-const useStyles = makeStyles({ name: 'window-test-panel' })((theme) => ({
-  container: {
-    padding: theme.spacing(2),
-  },
-  value: {
-    marginTop: theme.spacing(4),
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  valueId: {
-    width: 80,
-  },
-  valueEditor: {
-    flex: 1
-  },
-  valueDetail: {
-    marginLeft: theme.spacing(4),
+const Value = styled('div')(({ theme }) => ({
+  marginTop: theme.spacing(4),
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+
+  '& > :last-child': {
+    flex: 1,
   },
 }));
 
 const TestPanel: FunctionComponent<{ format: string; context: UiControlTextContextItemData[], updateTestValue: (index: number, testValue: any) => void }> = ({ format, context, updateTestValue }) => {
-  const { classes } = useStyles();
   const contextData = useContextData(context);
   const { compileError, runtimeError, result } = useTextValueDetails(format, context);
 
   return (
-    <div className={classes.container}>
+    <Box sx={{ p: 2 }}>
       {compileError && (
         <Typography variant="h6" color="error">Erreur de compilation : {compileError.message}</Typography>
       )}
@@ -48,14 +38,14 @@ const TestPanel: FunctionComponent<{ format: string; context: UiControlTextConte
 
       {contextData.map((item, index) => (
         <React.Fragment key={index} >
-          <div className={classes.value}>
-            <Typography className={classes.valueId}>{item.id}</Typography>
-            <TestValueEditor className={classes.valueEditor} value={item.testValue} onChange={value => updateTestValue(index, value)} valueType={item.valueType} />
-          </div>
-          <Typography className={classes.valueDetail} variant="caption">{`${item.componentId}.${item.componentState} - ${item.valueType}`}</Typography>
+          <Value>
+            <Typography sx={{ width: 80 }}>{item.id}</Typography>
+            <TestValueEditor value={item.testValue} onChange={value => updateTestValue(index, value)} valueType={item.valueType} />
+          </Value>
+          <Typography sx={{ ml: 4 }} variant="caption">{`${item.componentId}.${item.componentState} - ${item.valueType}`}</Typography>
         </React.Fragment>
       ))}
-    </div>
+    </Box>
   );
 };
 

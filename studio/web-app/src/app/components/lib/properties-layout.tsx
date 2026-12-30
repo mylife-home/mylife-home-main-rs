@@ -1,5 +1,4 @@
 import { ReactNode, FunctionComponent, PropsWithChildren, useState } from 'react';
-import { makeStyles } from 'tss-react/mui';
 import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -29,6 +28,13 @@ const ItemRoot = styled('div')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
+}));
+
+/** Buttons at the top of a group */
+export const GroupActions = styled('div')(({ theme }) => ({
+  margin: theme.spacing(1),
+  display: 'flex',
+  flexDirection: 'row',
 }));
 
 export const Group: FunctionComponent<PropsWithChildren<{ title: ReactNode; collapse?: boolean; noTitleTypography?: boolean }>> = ({ title, collapse, noTitleTypography = false, children }) => {
@@ -78,9 +84,3 @@ const ItemTitle: FunctionComponent<PropsWithChildren<{ multiline: boolean; noTyp
 
   return noTypography ? <Box sx={sx}>{children}</Box> : <Typography sx={sx}>{children}</Typography>;
 };
-
-export const useComponentStyles = makeStyles()((theme) => ({
-  component: {
-    flex: 1,
-  },
-}));

@@ -5,7 +5,6 @@ import TextField from '@mui/material/TextField';
 
 import { useTabSelector } from '../../../lib/use-tab-selector';
 import { getWindowsIds, getWindowsMap } from '../../../../store/ui-designer/selectors';
-import { useComponentStyles } from '../../../lib/properties-layout';
 
 export interface WindowSelectorProps {
   nullable?: boolean;
@@ -14,7 +13,6 @@ export interface WindowSelectorProps {
 }
 
 const WindowSelector: FunctionComponent<WindowSelectorProps> = ({ nullable = false, value, onChange }) => {
-  const { classes } = useComponentStyles();
   const windowsIds = useTabSelector(getWindowsIds);
   const windowsMap = useSelector(getWindowsMap);
 
@@ -23,7 +21,7 @@ const WindowSelector: FunctionComponent<WindowSelectorProps> = ({ nullable = fal
       disableClearable={!nullable}
       options={windowsIds}
       getOptionLabel={id => windowsMap[id]?.windowId || ''}
-      className={classes.component}
+      sx={{ flex: 1 }}
       renderInput={(params) => <TextField {...params} variant="outlined" />}
       value={value}
       onChange={(event, newValue) => {

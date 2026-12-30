@@ -1,5 +1,4 @@
 import { FunctionComponent } from 'react';
-import { makeStyles } from 'tss-react/mui';
 import SvgIcon from '@mui/material/SvgIcon';
 import Badge from '@mui/material/Badge';
 import ArrowRightIcon from '@mui/icons-material/ArrowRight';
@@ -8,32 +7,22 @@ import ArrowLeftIcon from '@mui/icons-material/ArrowLeft';
 import { InstanceIcon, ComponentIcon, StateIcon } from '../lib/icons';
 import { HistoryItemType } from '../../store/online-history/types';
 
-const useStyles = makeStyles()((theme) => ({
-  set: {
-    color: theme.palette.success.main
-  },
-  clear: {
-    color: theme.palette.error.main
-  },
-}));
-
-const BADGE_ICON_BY_MOVE = {
-  set: ArrowRightIcon,
-  clear: ArrowLeftIcon,
+const BADGE_BY_MOVE = {
+  set: { BadgeIcon: ArrowRightIcon, color: 'success.main' },
+  clear: { BadgeIcon: ArrowLeftIcon, color: 'error.main' },
 };
 
 export const TypeIcon: FunctionComponent<{ type: HistoryItemType }> = ({ type }) => {
-  const { classes } = useStyles();
   const { Icon, move } = getTypeInfos(type);
 
   if (move === 'none') {
     return <Icon />;
   }
 
-  const BadgeIcon = BADGE_ICON_BY_MOVE[move];
+  const { BadgeIcon, color } = BADGE_BY_MOVE[move];
 
   return (
-    <Badge badgeContent={<BadgeIcon />} classes={{badge: classes[move]}}>
+    <Badge badgeContent={<BadgeIcon />} slotProps={{ badge: { sx: { color } } }}>
       <Icon />
     </Badge>
   );

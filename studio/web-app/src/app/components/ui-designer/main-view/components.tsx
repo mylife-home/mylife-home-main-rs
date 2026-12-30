@@ -1,6 +1,6 @@
 import { FunctionComponent, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
@@ -14,42 +14,41 @@ import { AppState } from '../../../store/types';
 import { getComponentsIds, getComponentAndPlugin } from '../../../store/ui-designer/selectors';
 import { type Member, MemberType } from '../../../api/component-model';
 
-const useStyles = makeStyles()((theme) => ({
-  list: {
-    width: 500,
-    overflowY: 'auto',
-  },
-  componentContainer: {
+const ComponentList = styled('div')(({ theme }) => ({
+  width: 500,
+  overflowY: 'auto',
+
+  '& .component, & .member': {
     display: 'flex',
     alignItems: 'center',
   },
-  componentId: {
+
+  '& .component-id': {
     width: 200,
   },
-  componentDescription: {
+
+  '& .component-description': {
     width: 200,
     marginLeft: theme.spacing(4),
   },
-  members: {
+
+  '& .members': {
     display: 'flex',
     flexDirection: 'column',
   },
-  memberContainer: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-  memberName: {
+
+  '& .member-name': {
     width: 80,
     marginLeft: theme.spacing(4),
     marginRight: theme.spacing(4),
   },
-  memberValueType: {
+
+  '& .member-type': {
     width: 200,
   },
 }));
 
 const Components: FunctionComponent = () => {
-  const { classes } = useStyles();
   const componentsIds = useTabSelector(getComponentsIds);
   const [selection, setSelection] = useState<string>(null);
   
@@ -63,11 +62,11 @@ const Components: FunctionComponent = () => {
         <Title text="Composants" icon={ComponentIcon} />
       }
     >
-      <div className={classes.list}>
+      <ComponentList>
         {componentsIds.map((id) => (
           <ComponentItem key={id} id={id} selected={id === selection} select={createSelectHandler(id)} />
         ))}
-      </div>
+      </ComponentList>
     </Container>
   );
 };
@@ -75,7 +74,6 @@ const Components: FunctionComponent = () => {
 export default Components;
 
 const ComponentItem: FunctionComponent<{ id: string; selected: boolean; select: () => void; }> = ({ id, selected, select }) => {
-  const { classes } = useStyles();
   const { component, plugin } = useSelector((state: AppState) => getComponentAndPlugin(state, id));
   const text = plugin.description ? `${plugin.module}:${plugin.name} - ${plugin.description}` : `${plugin.module}:${plugin.name}`;
 
@@ -83,13 +81,13 @@ const ComponentItem: FunctionComponent<{ id: string; selected: boolean; select: 
     <Accordion expanded={selected} onChange={select}>
 
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <div className={classes.componentContainer}>
-          <Typography className={classes.componentId}>{component.componentId}</Typography>
-          <Typography className={classes.componentDescription} variant="body2" color="textSecondary">{text}</Typography>
+        <div className="component">
+          <Typography className="component-id">{component.componentId}</Typography>
+          <Typography className="component-description" variant="body2" color="textSecondary">{text}</Typography>
         </div>
       </AccordionSummary>
 
-      <AccordionDetails className={classes.members}>
+      <AccordionDetails className="members">
         {Object.entries(plugin.members).map(([id, member]) => (
           <ComponentMember key={id} id={id} member={member} />
         ))}
@@ -104,13 +102,12 @@ const MEMBER_ICON = {
 };
 
 const ComponentMember: FunctionComponent<{ id: string, member: Member }> = ({ id, member }) => {
-  const { classes } = useStyles();
   const Icon = MEMBER_ICON[member.memberType];
   return (
-    <div className={classes.memberContainer}>
+    <div className="member">
       <Icon />
-      <Typography className={classes.memberName}>{id}</Typography>
-      <Typography className={classes.memberValueType} variant="body2" color="textSecondary">{member.valueType}</Typography>
+      <Typography className="member-name">{id}</Typography>
+      <Typography className="member-type" variant="body2" color="textSecondary">{member.valueType}</Typography>
     </div>
   );
 };

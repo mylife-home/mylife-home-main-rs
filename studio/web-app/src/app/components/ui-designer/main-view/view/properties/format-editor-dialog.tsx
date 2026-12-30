@@ -1,6 +1,5 @@
 import { FunctionComponent, useState, useCallback, useEffect } from 'react';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -40,16 +39,6 @@ export function useFormatEditorDialog() {
   }), [setInitialText, setOnResult, showModal]);
 }
 
-const useStyles = makeStyles({ name: 'properties-format-editor-dialog' })((theme) => ({
-  dialog: {
-    height: 'calc(100% - 64px)', // same than fullWidth
-  },
-  content: {
-    position: 'relative',
-    padding: 0,
-  }
-}));
-
 interface FormatDialogProps {
   open: boolean;
   hideModal: () => void;
@@ -59,7 +48,6 @@ interface FormatDialogProps {
 }
 
 const FormatDialog: FunctionComponent<FormatDialogProps> = ({ open, hideModal, onExited, initialText, onResult }) => {
-  const { classes } = useStyles();
   const [format, setFormat] = useState<string>();
   const [context, setContext] = useState<UiControlTextContextItemData[]>();
 
@@ -89,10 +77,10 @@ const FormatDialog: FunctionComponent<FormatDialogProps> = ({ open, hideModal, o
   };
 
   return (
-    <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={cancel} maxWidth="xl" fullWidth classes={{ paper: classes.dialog }}>
+    <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited }, paper: { sx: { height: 'calc(100% - 64px)' /* same as fullWidth */ } } }} onClose={cancel} maxWidth="xl" fullWidth>
       <DialogTitle id="dialog-title">Format</DialogTitle>
     
-      <DialogContent dividers classes={{ root: classes.content }}>
+      <DialogContent dividers sx={{ position: 'relative', p: 0 }}>
         <SplitPane defaultSize={300} minSize={300}>
           <TestPanel format={format} context={context} updateTestValue={updateTestValue} />
           <CodeEditor value={format} onChange={setFormat} />

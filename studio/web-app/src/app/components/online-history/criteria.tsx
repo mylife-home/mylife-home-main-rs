@@ -1,60 +1,30 @@
 import { FunctionComponent, useCallback } from 'react';
-import { makeStyles } from 'tss-react/mui';
             
+import CriteriaBar from '../lib/criteria-bar';
 import DebouncedTextField from '../lib/debounced-text-field';
 import { CriteriaDefinition, HistoryItemType } from '../../store/online-history/types';
 import TypesSelector from './types-selector';
 
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    padding: theme.spacing(3),
-    display: 'flex',
-    flexDirection: 'row',
-
-    '&& > *': {
-      marginTop: theme.spacing(1),
-      marginBottom: theme.spacing(1),
-      marginLeft: theme.spacing(3),
-      marginRight: theme.spacing(3),
-    },
-  },
-  name: {
-    width: '50ch',
-  },
-  instance: {
-    width: '25ch',
-  },
-  message: {
-    width: '50ch',
-  },
-  level: {
-    width: '12ch'
-  }
-}));
-
 type SetCriteria = (updater: (prevState: CriteriaDefinition) => CriteriaDefinition) => void;
 
 interface CriteriaProps {
-  className?: string;
   criteria: CriteriaDefinition;
   setCriteria: SetCriteria;
 }
 
-const Criteria: FunctionComponent<CriteriaProps> = ({ className, criteria, setCriteria }) => {
-  const { classes, cx } = useStyles();
-
+const Criteria: FunctionComponent<CriteriaProps> = ({ criteria, setCriteria }) => {
   const [types, setTypes] = useTypesValue(criteria, setCriteria);
   const [instance, setInstance] = useTextValue(criteria, setCriteria, 'instance');
   const [component, setComponent] = useTextValue(criteria, setCriteria, 'component');
   const [state, setState] = useTextValue(criteria, setCriteria, 'state');
 
   return (
-    <div className={cx(classes.container, className)}>
+    <CriteriaBar>
       <TypesSelector value={types} onChange={setTypes} />
-      <DebouncedTextField label='Instance' className={classes.instance} value={instance} onChange={setInstance} />
-      <DebouncedTextField label='Component' className={classes.name} value={component} onChange={setComponent} />
-      <DebouncedTextField label='État' className={classes.name} value={state} onChange={setState} />
-    </div>
+      <DebouncedTextField label='Instance' sx={{ width: '25ch' }} value={instance} onChange={setInstance} />
+      <DebouncedTextField label='Component' sx={{ width: '50ch' }} value={component} onChange={setComponent} />
+      <DebouncedTextField label='État' sx={{ width: '50ch' }} value={state} onChange={setState} />
+    </CriteriaBar>
   );
 };
 

@@ -1,6 +1,5 @@
 import React, { FunctionComponent, useCallback, useState } from 'react';
 import { useModal } from 'react-modal-hook';
-import { makeStyles } from 'tss-react/mui';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -14,16 +13,7 @@ import { TransitionProps, DialogText } from '../../dialogs/common';
 import { ElementPathNode } from '../main-view/common/element-path-breadcrumbs';
 import { UiValidationError, UiElementPathNode } from '../../../api/project-manager';
 
-const useStyles = makeStyles()((theme) => ({
-  tree: {
-    maxHeight: '50vh',
-    overflowY: 'auto',
-    border: `1px solid ${theme.palette.divider}`,
-  },
-}));
-
 export function useShowValidationErrorsDialog() {
-  const { classes } = useStyles();
   const [treeData, setTreeData] = useState<TreeData>();
   const [onClose, setOnClose] = useState<() => void>();
 
@@ -50,7 +40,7 @@ export function useShowValidationErrorsDialog() {
           <DialogContent dividers>
             <DialogText value={'Le projet a les erreurs de validation suivantes :'} />
 
-            <SimpleTreeView className={classes.tree} defaultExpandedItems={treeData.nodeIds}>
+            <SimpleTreeView sx={{ maxHeight: '50vh', overflowY: 'auto', border: 1, borderColor: 'divider' }} defaultExpandedItems={treeData.nodeIds}>
               {treeData.roots.map((node) => (
                 <TreeNode node={node} key={node.id} />
               ))}

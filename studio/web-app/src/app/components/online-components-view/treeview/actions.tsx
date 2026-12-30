@@ -4,8 +4,8 @@ import Tooltip from '@mui/material/Tooltip';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 
-const Actions: FunctionComponent<{ className?: string; onCollapse: () => void; onExpand: () => void }> = ({ className, onCollapse, onExpand }) => (
-  <div className={className}>
+const Actions: FunctionComponent<{ onCollapse: () => void; onExpand: () => void }> = ({ onCollapse, onExpand }) => (
+  <div>
     <Tooltip title="Replier tout">
       <IconButton onClick={onCollapse}>
         <RemoveIcon />

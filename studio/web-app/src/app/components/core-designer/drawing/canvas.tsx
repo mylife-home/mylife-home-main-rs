@@ -1,5 +1,5 @@
 import { useContext, forwardRef } from 'react';
-import { makeStyles } from 'tss-react/mui';
+import { styled } from '@mui/material/styles';
 
 import StoreProvider from '../../lib/store-provider';
 import { TabIdContext } from '../../lib/tab-panel';
@@ -8,23 +8,20 @@ import { Konva, Stage, StageProps } from './konva';
 import { CanvasThemeContext } from './theme';
 import { ViewInfoContext } from './view-info';
 
-const useStyles = makeStyles({ name: 'drawing-canvas' })((theme) => ({
-  container: {
-    position: 'absolute',
-    height: '100%',
-    width: '100%',
-  }
-}));
+const FullStage = styled(Stage)({
+  position: 'absolute',
+  height: '100%',
+  width: '100%',
+});
 
-const Canvas = forwardRef<Konva.Stage, StageProps>(({ children, className, ...props }, ref) => {
+const Canvas = forwardRef<Konva.Stage, StageProps>(({ children, ...props }, ref) => {
   const themeProps = useContext(CanvasThemeContext);
   const viewInfoProps = useContext(ViewInfoContext);
   const tabId = useContext(TabIdContext);
   const componentMoveProps = useContext(ComponentMoveContext);
-  const { classes, cx } = useStyles();
 
   return (
-    <Stage {...props} ref={ref} className={cx(classes.container, className)}>
+    <FullStage {...props} ref={ref}>
       <StoreProvider>
         <CanvasThemeContext.Provider value={themeProps}>
           <ViewInfoContext.Provider value={viewInfoProps}>
@@ -36,7 +33,7 @@ const Canvas = forwardRef<Konva.Stage, StageProps>(({ children, className, ...pr
           </ViewInfoContext.Provider>
         </CanvasThemeContext.Provider>
       </StoreProvider>
-    </Stage>
+    </FullStage>
   );
 });
 

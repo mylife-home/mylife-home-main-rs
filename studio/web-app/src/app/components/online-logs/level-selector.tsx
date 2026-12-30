@@ -1,32 +1,33 @@
 import React, { FunctionComponent, useMemo } from 'react';
-
+import { styled } from '@mui/material/styles';
 import TextField, { StandardTextFieldProps } from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 
-import { levels, useLevelStyles, getLevelClass, findLevelByValue, getLevelById } from './levels';
+import { Level, levels, getLevelStyle, findLevelByValue, getLevelById } from './levels';
 
 type LevelSelectorProps = Omit<StandardTextFieldProps, 'children' | 'onChange' | 'value'> & { label: string, value: number, onChange: (value: number) => void };
 
-const LevelSelector: FunctionComponent<LevelSelectorProps> = ({ value, onChange, ...props }) => {
-  const { classes } = useLevelStyles();
+const LevelField = styled(TextField, { shouldForwardProp: (prop) => prop !== 'level' })<{ level: Level }>(({ theme, level }) => ({
+  '& .MuiSelect-select': getLevelStyle(theme, level),
+}));
 
+const LevelSelector: FunctionComponent<LevelSelectorProps> = ({ value, onChange, ...props }) => {
   // seems that TextField with Select can only handle string value
   const level = useMemo(() => findLevelByValue(value), [value]);
-  const levelClass = getLevelClass(classes, level);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     onChange(levelIdToValue(event.target.value));
   };
 
   return (
-    <TextField {...props} select value={level ? level.id : ''} onChange={handleChange} slotProps={{ htmlInput: { className: levelClass } }}>
+    <LevelField {...props} select level={level} value={level ? level.id : ''} onChange={handleChange}>
       <MenuItem value={null}>{'-'}</MenuItem>
 
       {levels.map(level => (
-        <MenuItem key={level.id} value={level.id} className={getLevelClass(classes, level)}>{level.id.toUpperCase()}</MenuItem>
+        <MenuItem key={level.id} value={level.id} sx={(theme) => getLevelStyle(theme, level)}>{level.id.toUpperCase()}</MenuItem>
       ))}
 
-    </TextField>
+    </LevelField>
   );
 };
 

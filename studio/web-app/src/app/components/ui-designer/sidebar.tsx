@@ -1,6 +1,6 @@
 import { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
+import Box from '@mui/material/Box';
 
 import Actions from './actions';
 import { ProjectIcon, WindowIcon, TemplateIcon, ResourceIcon, StyleIcon, ComponentIcon } from '../lib/icons';
@@ -10,23 +10,11 @@ import { useTabSelector } from '../lib/use-tab-selector';
 import { AppState } from '../../store/types';
 import { getWindowsIds, getWindow, getTemplatesIds, getTemplate } from '../../store/ui-designer/selectors';
 
-const useStyles = makeStyles()((theme) => ({
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%'
-  },
-  list: {
-    flex: 1
-  },
-}));
-
 const SideBar: FunctionComponent = () => {
-  const { classes } = useStyles();
   return (
-    <div className={classes.container}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
 
-      <SideBarList className={classes.list}>
+      <SideBarList sx={{ flex: 1 }}>
         <Project />
         <SideBarDivider />
         <Windows />
@@ -42,7 +30,7 @@ const SideBar: FunctionComponent = () => {
 
       <SideBarDivider />
       <Actions />
-    </div>
+    </Box>
   );
 };
 

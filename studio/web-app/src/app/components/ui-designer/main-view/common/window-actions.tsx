@@ -1,5 +1,4 @@
 import { FunctionComponent, useCallback, useMemo } from 'react';
-import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
@@ -19,17 +18,7 @@ import { newWindow, cloneWindow, clearWindow, renameWindow } from '../../../../s
 import { getWindowsIds, getWindow, getWindowsMap, makeGetWindowUsage } from '../../../../store/ui-designer/selectors';
 import { useRemoveUsageConfirmDialog } from './remove-usage-confirm-dialog';
 
-const useStyles = makeStyles()((theme) => ({
-  newButton: {
-    color: theme.palette.success.main,
-  },
-  deleteButton: {
-    color: theme.palette.error.main,
-  },
-}));
-
 export const WindowsActions: FunctionComponent = () => {
-  const { classes } = useStyles();
   const { newWindow } = useWindowsConnect();
   const fireAsync = useFireAsync();
   const showNewNameDialog = useNewNameDialog();
@@ -44,7 +33,7 @@ export const WindowsActions: FunctionComponent = () => {
 
   return (
     <Tooltip title="Nouvelle fenêtre">
-      <IconButton className={classes.newButton} onClick={onNew}>
+      <IconButton sx={{ color: 'success.main' }} onClick={onNew}>
         <AddIcon />
       </IconButton>
     </Tooltip>
@@ -52,7 +41,6 @@ export const WindowsActions: FunctionComponent = () => {
 };
 
 export const WindowActions: FunctionComponent<{ id: string }> = ({ id }) => {
-  const { classes } = useStyles();
   const { duplicate, rename, remove, usage, window } = useWindowConnect(id);
   const fireAsync = useFireAsync();
   const showNewNameDialog = useNewNameDialog();
@@ -107,7 +95,7 @@ export const WindowActions: FunctionComponent<{ id: string }> = ({ id }) => {
         <DeleteButton icon tooltip="Supprimer" onConfirmed={onRemove} />
       ) : (
         <Tooltip title="Supprimer">
-          <IconButton className={classes.deleteButton} onClick={onRemoveWithUsage}>
+          <IconButton sx={{ color: 'error.main' }} onClick={onRemoveWithUsage}>
             <DeleteIcon />
           </IconButton>
         </Tooltip>
