@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { OnlineStatusState, Status } from './types';
 
 const DEFAULT_STATUS: Status = {
-  transportConnected: null
+  transportConnected: false
 };
 
 const initialState: OnlineStatusState = {

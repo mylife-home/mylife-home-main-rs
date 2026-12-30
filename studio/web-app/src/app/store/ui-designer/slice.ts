@@ -121,7 +121,7 @@ const slice = createSlice({
 
     // Apply this change right away to improve designer UX, and debounce server update requests
     // Note that server update will apply anyway
-    templateInstanceMoved(state, action: PayloadAction<{ templateInstanceId: string; x: number; y: number; }>) {
+    templateInstanceMoved(state, action: PayloadAction<{ templateInstanceId: string; x: number | null; y: number | null; }>) {
       const { templateInstanceId, x, y } = action.payload;
       const templateInstance = state.templateInstances.byId[templateInstanceId];
 
@@ -583,11 +583,13 @@ function prepareTemplateInstanceData(openedProject: UiOpenedProject, templateIns
   };
 }
 
-function prepareNullableId(openedProject: UiOpenedProject, id: string, { adaptIds }: { adaptIds: boolean; }) {
+function prepareNullableId(openedProject: UiOpenedProject, id: string, options: { adaptIds: boolean; }): string;
+function prepareNullableId(openedProject: UiOpenedProject, id: string | null, options: { adaptIds: boolean; }): string | null;
+function prepareNullableId(openedProject: UiOpenedProject, id: string | null, { adaptIds }: { adaptIds: boolean; }) {
   return adaptIds ? makeNullableId(openedProject, id) : id;
 }
 
-function makeNullableId(openedProject: UiOpenedProject, id: string) {
+function makeNullableId(openedProject: UiOpenedProject, id: string | null) {
   return id ? `${openedProject.id}:${id}` : id;
 }
 

@@ -25,7 +25,7 @@ function parseHistoryRecord(record: HistoryRecord): HistoryItem[] {
       const result: HistoryItem[] = [];
 
       result.push({ ...data, id: `${++idGenerator}`, timestamp: new Date(record.timestamp) } as ComponentHistoryItem);
-      for (const [stateName, stateValue] of Object.entries(states)) {
+      for (const [stateName, stateValue] of Object.entries(states ?? {})) {
         result.push({
           id: `${++idGenerator}`,
           timestamp: new Date(record.timestamp),

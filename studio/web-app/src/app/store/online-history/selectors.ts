@@ -17,32 +17,32 @@ export const makeGetFilteredItemsIds = () => createSelector(
     getItemsTable,
     (_: AppState, criteria: CriteriaDefinition) => criteria,
   ], 
-  (table, criteria) => {
+  (table, { types, instance, component, state }) => {
     let ids = table.allIds;
 
-    if (criteria.types) {
-      const set = new Set(criteria.types);
+    if (types) {
+      const set = new Set(types);
       ids = ids.filter(id => set.has(table.byId[id].type));
     }
 
-    if (criteria.instance) {
+    if (instance) {
       ids = ids.filter(id => {
         const instanceName = findInstanceName(table.byId[id]);
-        return isMatch(instanceName, criteria.instance);
+        return isMatch(instanceName, instance);
       });
     }
 
-    if (criteria.component) {
+    if (component) {
       ids = ids.filter(id => {
         const componentId = findComponentId(table.byId[id]);
-        return componentId && isMatch(componentId, criteria.component);
+        return componentId && isMatch(componentId, component);
       });
     }
 
-    if (criteria.state) {
+    if (state) {
       ids = ids.filter(id => {
         const stateName = findStateName(table.byId[id]);
-        return stateName && isMatch(stateName, criteria.state);
+        return stateName && isMatch(stateName, state);
       });
     }
 

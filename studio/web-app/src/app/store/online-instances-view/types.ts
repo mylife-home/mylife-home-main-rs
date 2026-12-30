@@ -3,7 +3,7 @@ import type { InstanceInfo } from '../../api/online';
 export { InstanceInfo }
 
 export interface OnlineInstancesViewState {
-  notifierId: string;
+  notifierId: string | null;
   instances: { [name: string]: InstanceInfo };
 }
 

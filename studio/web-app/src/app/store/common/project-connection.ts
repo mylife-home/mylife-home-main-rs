@@ -25,7 +25,7 @@ interface Parameters {
   hasOpenedProjects: (state: AppState) => boolean;
   getOpenedProject: (state: AppState, tabId: string) => OpenedProjectBase;
   getOpenedProjectsIdAndProjectIdList: (state: AppState) => { id: string; projectId: string }[];
-  getOpenedProjectIdByNotifierId: (state: AppState, notifierId: string) => string;
+  getOpenedProjectIdByNotifierId: (state: AppState, notifierId: string) => string | undefined;
 
   // action creators
   setNotifier: ({ tabId, notifierId }: { tabId: string; notifierId: string }) => UnknownAction;
@@ -81,9 +81,13 @@ export function createProjectConnection({ projectType, tabType, hasOpenedProject
       };
 
       const applyNotifications = (notifications: Notification[]) => {
-        const updates = notifications
-          .map(({ notifierId, data }) => ({ tabId: getOpenedProjectIdByNotifierId(getState(), notifierId), update: data as UpdateProjectNotification }))
-          .filter(({ tabId }) => !!tabId); // else project not found => closed, or opened by another designer
+        const updates: { tabId: string; update: UpdateProjectNotification }[] = [];
+        for (const { notifierId, data } of notifications) {
+          const tabId = getOpenedProjectIdByNotifierId(getState(), notifierId);
+          if (tabId) { // else project not found => closed, or opened by another designer
+            updates.push({ tabId, update: data });
+          }
+        }
 
         if (updates.length === 0) {
           return;

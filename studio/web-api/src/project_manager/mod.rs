@@ -450,7 +450,7 @@ register_ts!(UiTemplateData);
 /// UiDefaultWindowData maps a context key to a window id.
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export_to = "model.ts")]
-#[ts(type = "{ [key: string]: string }")]
+#[ts(type = "{ [key: string]: string | null }")]
 pub struct UiDefaultWindowData(pub HashMap<String, Option<String>>);
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

@@ -1,5 +1,5 @@
 export interface OnlineLogsState {
-  notifierId: string;
+  notifierId: string | null;
   items: LogItem[];
 }
 
@@ -18,5 +18,5 @@ export interface LogItem {
   level: number;
   msg: string;
   time: Date;
-  err: LogError;
+  err: LogError | null;
 }

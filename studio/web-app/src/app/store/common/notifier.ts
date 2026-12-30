@@ -18,7 +18,7 @@ interface Parameters<TUpdateData, TUpdate> {
   stopNotifierService: string;
 
   // selectors
-  getNotifierId: (state: AppState) => string;
+  getNotifierId: (state: AppState) => string | null;
   hasTypedTab: (state: AppState) => boolean;
 
   // action creators

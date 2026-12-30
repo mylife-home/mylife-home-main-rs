@@ -75,17 +75,17 @@ const slice = createSlice({
     componentConfigured(state, action: PayloadAction<{ componentId: string; configId: string; configValue: any }>) {
       const { componentId, configId, configValue } = action.payload;
       const component = state.components.byId[componentId];
-      component.config[configId] = configValue;
+      component.config = { ...component.config, [configId]: configValue };
     },
 
-    activateView(state, action: PayloadAction<{ tabId: string; templateId: string; }>) {
+    activateView(state, action: PayloadAction<{ tabId: string; templateId: string | null; }>) {
       const { tabId, templateId } = action.payload;
       const openedProject = state.openedProjects.byId[tabId];
       openedProject.activeTemplate = templateId;
       openedProject.viewSelection = null;
     },
 
-    select(state, action: PayloadAction<{ tabId: string; selection: Selection; }>) {
+    select(state, action: PayloadAction<{ tabId: string; selection: Selection | null; }>) {
       const { tabId, selection } = action.payload;
       const openedProject = state.openedProjects.byId[tabId];
       openedProject.viewSelection = selection;
@@ -607,7 +607,7 @@ function toggleSelection(ids: MultiSelectionIds, id: string) {
   }
 }
 
-function renameComponentSelection(openedProject: CoreOpenedProject, partialTemplateId: string, oldId: string, newId: string) {
+function renameComponentSelection(openedProject: CoreOpenedProject, partialTemplateId: string | null, oldId: string, newId: string) {
   const templateId = partialTemplateId ? `${openedProject.id}:${partialTemplateId}` : null;
   if (openedProject.activeTemplate !== templateId) {
     return;
@@ -625,7 +625,7 @@ function renameComponentSelection(openedProject: CoreOpenedProject, partialTempl
   }
 }
 
-function renameBindingSelection(openedProject: CoreOpenedProject, partialTemplateId: string, oldId: string, newId: string) {
+function renameBindingSelection(openedProject: CoreOpenedProject, partialTemplateId: string | null, oldId: string, newId: string) {
   const templateId = partialTemplateId ? `${openedProject.id}:${partialTemplateId}` : null;
   if (openedProject.activeTemplate !== templateId) {
     return;
@@ -642,7 +642,7 @@ function renameBindingSelection(openedProject: CoreOpenedProject, partialTemplat
   }
 }
 
-function unselectComponent(openedProject: CoreOpenedProject, partialTemplateId: string, componentId: string) {
+function unselectComponent(openedProject: CoreOpenedProject, partialTemplateId: string | null, componentId: string) {
   const templateId = partialTemplateId ? `${openedProject.id}:${partialTemplateId}` : null;
   if (openedProject.activeTemplate !== templateId) {
     return;
@@ -661,7 +661,7 @@ function unselectComponent(openedProject: CoreOpenedProject, partialTemplateId: 
   }
 }
 
-function unselectBinding(openedProject: CoreOpenedProject, partialTemplateId: string, bindingId: string) {
+function unselectBinding(openedProject: CoreOpenedProject, partialTemplateId: string | null, bindingId: string) {
   const templateId = partialTemplateId ? `${openedProject.id}:${partialTemplateId}` : null;
   if (openedProject.activeTemplate !== templateId) {
     return;
@@ -678,7 +678,7 @@ function unselectBinding(openedProject: CoreOpenedProject, partialTemplateId: st
   }
 }
 
-function getView(state: CoreDesignerState, openedProject: CoreOpenedProject, partialTemplateId: string): View {
+function getView(state: CoreDesignerState, openedProject: CoreOpenedProject, partialTemplateId: string | null): View {
   if (partialTemplateId) {
     return state.templates.byId[`${openedProject.id}:${partialTemplateId}`];
   } else {

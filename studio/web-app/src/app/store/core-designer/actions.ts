@@ -76,7 +76,7 @@ export const applyDeploy = createProjectCall('core-designer/applyDeploy', {
 });
 
 export const setComponent = createProjectCall('core-designer/setComponent', {
-  mapper({ templateId: fullTemplateId, componentId, definition: fullDefinition, position }: { templateId: string; componentId: string; definition: ComponentDefinition; position: Position; }) {
+  mapper({ templateId: fullTemplateId, componentId, definition: fullDefinition, position }: { templateId: string | null; componentId: string; definition: ComponentDefinition; position: Position; }) {
     const { tabId, id } = extractIds(fullDefinition.id);
     const templateId = fullTemplateId && extractIds(fullTemplateId).id;
     const definition: ComponentDefinition = { type: fullDefinition.type, id };

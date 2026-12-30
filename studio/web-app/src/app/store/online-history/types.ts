@@ -1,7 +1,7 @@
 import { Table } from '../common/types';
 
 export interface OnlineHistoryState {
-  notifierId: string;
+  notifierId: string | null;
   items: Table<HistoryItem>;
 }
 
@@ -35,8 +35,8 @@ export interface StateHistoryItem extends HistoryItem {
 }
 
 export interface CriteriaDefinition {
-  types: HistoryItemType[];
-  instance: string;
-  component: string;
-  state: string;
+  types: HistoryItemType[] | null;
+  instance: string | null;
+  component: string | null;
+  state: string | null;
 }

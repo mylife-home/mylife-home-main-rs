@@ -9,7 +9,7 @@ import { createProjectCallFactory } from '../common/project-call';
 import { extractNullableId, extractControlIds, adaptControlLinks, extractTemplateInstanceIds } from './ids';
 import { getOpenedProject } from './selectors';
 import { windowPropertiesSet, templatePropertiesSet, controlPropertiesSet, templateInstanceMoved } from './slice';
-import { UiResource, UiStyle, UiViewType, MemberType, DefaultWindow } from './types';
+import { UiResource, UiStyle, UiViewType, MemberType, DefaultWindow, UiTemplateInstanceBinding } from './types';
 
 const createProjectCall = createProjectCallFactory(getOpenedProject);
 
@@ -364,7 +364,7 @@ export const setTemplateInstanceTemplate = createProjectCall('ui-designer/setTem
 });
 
 export const setTemplateInstanceBindings = createProjectCall('ui-designer/setTemplateInstanceBindings', {
-  mapper({ templateInstanceId, bindings }: { templateInstanceId: string; bindings: { [exportId: string]: { componentId: string; memberName: string; } }; }) {
+  mapper({ templateInstanceId, bindings }: { templateInstanceId: string; bindings: { [exportId: string]: UiTemplateInstanceBinding }; }) {
     const { tabId, viewType, viewId, id } = extractTemplateInstanceIds(templateInstanceId);
 
     const newBindings: typeof bindings = {};

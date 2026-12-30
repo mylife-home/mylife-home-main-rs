@@ -27,7 +27,9 @@ const projectIdByNotifierIdMap = createSelector(
   (projects) => {
     const map = new Map<string, string>();
     for (const project of Object.values(projects.byId)) {
-      map.set(project.notifierId, project.id);
+      if (project.notifierId) {
+        map.set(project.notifierId, project.id);
+      }
     }
     return map;
   },
@@ -82,16 +84,14 @@ export const getComponentAndPlugin = (state: AppState, componentId: string) => {
   return { component, plugin };
 };
 
-export const getComponentMemberValueType = (state: AppState, templateId: string, componentId: string, memberName: string) => {
+export const getComponentMemberValueType = (state: AppState, templateId: string | null, componentId: string | null, memberName: string | null) => {
   if (!memberName) {
     return;
   }
 
   if (componentId) {
-    const componentAndPlugin = getComponentAndPlugin(state, componentId);
-    const { plugin } = componentAndPlugin;
-    return plugin.members[memberName]?.valueType;
-  } else {
+    return getComponentAndPlugin(state, componentId)?.plugin.members[memberName]?.valueType;
+  } else if (templateId) {
     const template = getTemplate(state, templateId);
     return template.exports[memberName]?.valueType;
   }

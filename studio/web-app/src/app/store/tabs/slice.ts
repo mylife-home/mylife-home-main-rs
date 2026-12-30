@@ -12,7 +12,7 @@ const slice = createSlice({
   name: 'tabs',
   initialState,
   reducers: {
-    newTab(state, action: PayloadAction<{ id: string; type: TabType; title: string; closable: boolean; data: TabActionData; }>) {
+    newTab(state, action: PayloadAction<{ id: string; type: TabType; title: string; closable: boolean; data: TabActionData | null; }>) {
       const { id, type, title, closable } = action.payload;
       const tab: TabState = {
         id,

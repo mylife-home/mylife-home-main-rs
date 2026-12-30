@@ -48,7 +48,7 @@ function addItem(items: Table<HistoryItem>, newItem: HistoryItem) {
 }
 
 function itemsShift(items: Table<HistoryItem>) {
-  const removedId = items.allIds.shift();
+  const removedId = items.allIds.shift()!; // only called on a full table
   const removedItem = items.byId[removedId];
   delete items.byId[removedId]
 

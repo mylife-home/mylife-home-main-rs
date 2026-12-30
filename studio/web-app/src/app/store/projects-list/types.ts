@@ -15,7 +15,7 @@ export interface UiProjectItem extends BaseProjectItem, UiProjectInfo {
 }
 
 export interface ProjectsListState {
-  notifierId: string;
+  notifierId: string | null;
   coreProjects: Table<CoreProjectItem>;
   uiProjects: Table<UiProjectItem>;
 }

@@ -22,5 +22,5 @@ export interface TabState {
 }
 
 export interface TabsState extends Table<TabState> {
-  activeId: string;
+  activeId: string | null;
 }

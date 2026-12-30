@@ -58,7 +58,7 @@ export interface Position {
 export interface Component extends CoreComponentData {
   // plugin points to store plugin id: `projectId:instanceName:module.name`
   id: string;
-  templateId: string; // null if main view
+  templateId: string | null; // null if main view
   componentId: string;
   bindings: { [memberName: string]: string[]; };
 }
@@ -86,8 +86,8 @@ export interface CoreOpenedProject extends OpenedProjectBase, View {
   plugins: string[];
   templates: string[];
 
-  activeTemplate: string; // null if main view is active
-  viewSelection: Selection; // selection on the view
+  activeTemplate: string | null; // null if main view is active
+  viewSelection: Selection | null; // selection on the view
 }
 
 export interface Template extends View {

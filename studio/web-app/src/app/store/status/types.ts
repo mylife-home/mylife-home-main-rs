@@ -9,5 +9,5 @@ export interface RunningRequest {
 export interface StatusState {
   online: boolean;
   runningRequests: Table<RunningRequest>;
-  error: Error;
+  error: Error | null;
 }

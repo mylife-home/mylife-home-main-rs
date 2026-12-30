@@ -38,7 +38,7 @@ export interface State {
 }
 
 export interface OnlineComponentsViewState {
-  notifierId: string;
+  notifierId: string | null;
   instances: Table<Instance>;
   plugins: Table<Plugin>;
   components: Table<Component>;

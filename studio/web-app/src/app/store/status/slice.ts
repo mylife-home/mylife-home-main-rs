@@ -26,8 +26,8 @@ const slice = createSlice({
       tableRemove(state.runningRequests, action.payload);
     },
 
-    setError(state, action: PayloadAction<Error>) {
-      state.error = action.payload;
+    setError(state, action: PayloadAction<unknown>) {
+      state.error = action.payload as Error; // a caught value has no type, but only errors are thrown
     },
 
     clearError(state) {

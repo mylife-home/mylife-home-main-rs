@@ -3,7 +3,9 @@ import { UiControl, UiViewType } from './types';
 
 export type ControlProperties = Partial<Omit<UiControl, 'id' | 'controlId'>>;
 
-export function extractNullableId(fullId: string, expectedTabId: string) {
+export function extractNullableId(fullId: string, expectedTabId: string): string;
+export function extractNullableId(fullId: string | null, expectedTabId: string): string | null;
+export function extractNullableId(fullId: string | null, expectedTabId: string) {
   if (!fullId) {
     return fullId;
   }

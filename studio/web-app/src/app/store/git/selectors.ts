@@ -79,7 +79,8 @@ export const getGitDiffDiscardFiles = (state: AppState, type: 'all' | 'feature' 
   return getGitDiffDiscardFilesImpl(features, files, type, id);
 }
 
-function getGitDiffDiscardFilesImpl(features: Table<Feature>, files: Table<File>, type: 'all' | 'feature' | 'file', id?: string) {
+// id is only omitted with 'all'
+function getGitDiffDiscardFilesImpl(features: Table<Feature>, files: Table<File>, type: 'all' | 'feature' | 'file', id?: string): string[] {
   // Discard only unstaged
   switch(type) {
     case 'all': {
@@ -87,12 +88,12 @@ function getGitDiffDiscardFilesImpl(features: Table<Feature>, files: Table<File>
     }
 
     case 'feature': {
-      const feature = features.byId[id];
+      const feature = features.byId[id!];
       return feature.files.filter(id => !files.byId[id].staged);
     }
 
     case 'file': {
-      return [id];
+      return [id!];
     }
   }
 }

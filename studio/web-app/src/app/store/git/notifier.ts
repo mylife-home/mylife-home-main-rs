@@ -18,7 +18,7 @@ export default createNotifier({
 
 function applyUpdates(updates: GitStatus[]) {
   // Only the last one is relevant anyway
-  const update = updates.pop();
+  const update = updates[updates.length - 1];
   return setStatus(update);
 }
 

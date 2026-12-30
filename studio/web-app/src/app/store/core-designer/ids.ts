@@ -1,6 +1,6 @@
 import { extractIds } from '../common/ids';
 
-export function extractIdsWithTemplate(fullId: string): { tabId: string, templateId: string; id: string; } {
+export function extractIdsWithTemplate(fullId: string): { tabId: string, templateId: string | null; id: string; } {
   // first extract tab
   const { tabId, id: remaining } = extractIds(fullId);
   // then extract templateId
@@ -9,10 +9,10 @@ export function extractIdsWithTemplate(fullId: string): { tabId: string, templat
   return { tabId, templateId: templateId || null, id };
 }
 
-export function extractIdsListWithTemplate(fullIds: string[]): { tabId: string, templateId: string, ids: string[]; } {
+export function extractIdsListWithTemplate(fullIds: string[]): { tabId: string, templateId: string | null, ids: string[]; } {
   const ids: string[] = [];
-  let finalTabId = null;
-  let finalTemplateId = null;
+  let finalTabId: string | null = null;
+  let finalTemplateId: string | null = null;
 
   for (const fullId of fullIds) {
     const { tabId, templateId, id } = extractIdsWithTemplate(fullId);
@@ -27,6 +27,10 @@ export function extractIdsListWithTemplate(fullIds: string[]): { tabId: string, 
     }
 
     ids.push(id);
+  }
+
+  if (!finalTabId) {
+    throw new Error('Empty id list');
   }
 
   return { tabId: finalTabId, templateId: finalTemplateId, ids };

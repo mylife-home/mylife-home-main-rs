@@ -24,7 +24,9 @@ const projectIdByNotifierIdMap = createSelector(
   (projects) => {
     const map = new Map<string, string>();
     for (const project of Object.values(projects.byId)) {
-      map.set(project.notifierId, project.id);
+      if (project.notifierId) {
+        map.set(project.notifierId, project.id);
+      }
     }
     return map;
   },
@@ -37,7 +39,7 @@ export const getOpenedProjectIdByNotifierId = (state: AppState, notifierId: stri
 
 export const getActiveTemplateId = (state: AppState, tabId: string) => getOpenedProject(state, tabId).activeTemplate;
 
-const getView = (state: AppState, tabId: string, templateId: string): View => {
+const getView = (state: AppState, tabId: string, templateId: string | null): View => {
   return templateId ? getTemplate(state, templateId) : getOpenedProject(state, tabId);
 }
 
@@ -297,13 +299,13 @@ export const isBindingSelected = (state: AppState, tabId: string, bindingId: str
 
 export const getActiveTemplate = (state: AppState, tabId: string) => {
   const templateId = getActiveTemplateId(state, tabId);
-  return getTemplate(state, templateId);
+  return templateId ? getTemplate(state, templateId) : undefined;
 };
 
 export function makeGetExportedComponentIds() {
   return createSelector(
     getActiveTemplate,
-    (template: Template) => {
+    (template) => {
       const ids: string[] = [];
       
       if (template) {

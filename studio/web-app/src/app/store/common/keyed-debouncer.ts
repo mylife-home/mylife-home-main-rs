@@ -42,7 +42,7 @@ export class KeyedDebouncer {
 
     this.flush(group);
 
-    let settle: PendingCall['settle'];
+    let settle!: PendingCall['settle']; // set synchronously by the promise
     const promise = new Promise<TResult>(resolve => { settle = resolve; });
     this.pendingCalls.set(group, { call, timer: this.startTimer(group), promise, settle });
     return promise;

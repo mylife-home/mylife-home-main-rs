@@ -46,7 +46,7 @@ const slice = createSlice({
       for (const file of action.payload.files) {
         // A file outside every registered path belongs to no feature, and the
         // view groups by feature, so there is nowhere to show it.
-        const feature = state.features.byId[file.feature];
+        const feature = file.feature && state.features.byId[file.feature];
         if (!feature) {
           continue;
         }
@@ -69,6 +69,7 @@ const slice = createSlice({
       tableClear(state.chunks);
     },
 
+    // id is only omitted with 'all'
     gitDiffStage(state, action: PayloadAction<{ type: 'all' | 'feature' | 'file'; id?: string; stage: boolean }>) {
       const { type, id, stage } = action.payload;
 
@@ -82,7 +83,7 @@ const slice = createSlice({
         }
 
         case 'feature': {
-          const feature = state.features.byId[id];
+          const feature = state.features.byId[id!];
           for (const fileId of feature.files) {
             const file = state.files.byId[fileId];
             file.staged = stage;
@@ -92,7 +93,7 @@ const slice = createSlice({
         }
 
         case 'file': {
-          const file = state.files.byId[id];
+          const file = state.files.byId[id!];
           file.staged = stage;
 
           break;
@@ -106,7 +107,7 @@ export const { setNotification, clearNotification, setStatus, gitDiffDataSet, gi
 export default slice.reducer;
 
 function createFile(state: GitState, file: GitDiffFile) {
-  const fileId = file.to || file.from;
+  const fileId = (file.to || file.from)!; // a diff has at least one side
   const { feature, chunks, ...props } = file;
   const parts = fileId.split('/');
   const name = parts[parts.length - 1];

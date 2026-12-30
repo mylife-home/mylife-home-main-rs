@@ -7,5 +7,5 @@ export interface DesignerTabActionData extends TabActionData {
 export interface OpenedProjectBase {
   id: string; // = tabId
   projectId: string; // TODO: can change, need to update tab title on change
-  notifierId: string;
+  notifierId: string | null; // null if not opened on the server
 }

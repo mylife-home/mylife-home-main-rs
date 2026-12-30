@@ -27,7 +27,7 @@ export interface Chunk extends GitDiffChunk {
 }
 
 export interface GitState {
-  notifierId: string;
+  notifierId: string | null;
   status: GitStatus;
 
   // filled when we have diff data

@@ -1,11 +1,13 @@
 import type { Component } from '../../api/component-model';
 import type { UiBreakingOperation, UiPluginData, UiElementPath, UiElementPathNode, UiWindowData, UiControlData, UiResourceData, UiStyleData, UiTemplateData, UiViewData, UiTemplateInstanceData, UiTemplateExport, UiTemplateInstanceBinding } from '../../api/project-manager';
-import type { DefaultWindow } from '../../api/ui-model';
+import type { UiDefaultWindowData } from '../../api/ui-model';
 import type { DesignerTabActionData, OpenedProjectBase } from '../common/designer-types';
 import { Table } from '../common/types';
 
 export { MemberType } from '../../api/component-model';
-export type { DesignerTabActionData, DefaultWindow, UiTemplateExport, UiTemplateInstanceBinding };
+export type { DesignerTabActionData, UiTemplateExport, UiTemplateInstanceBinding };
+
+export type DefaultWindow = UiDefaultWindowData;
 
 export interface UiResource extends UiResourceData {
   id: string;

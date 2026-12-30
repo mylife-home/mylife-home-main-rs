@@ -17,7 +17,7 @@ export default createNotifier({
 
 function applyUpdates(updates: Status[]) {
   // Only the last one is relevant anyway
-  const update = updates.pop();
+  const update = updates[updates.length - 1];
   return setStatus(update);
 }
 
