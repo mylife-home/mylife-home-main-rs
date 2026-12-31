@@ -1,10 +1,12 @@
 import { createObjectCsvStringifier } from 'csv-writer-browser';
 import { LogItem } from './types';
 
+const CSV_COLUMNS = ['id', 'time', 'name', 'instanceName', 'hostname', 'pid', 'level', 'msg', 'err.message', 'err.name', 'err.stack'];
+
 const formatters = {
   csv(items: LogItem[]) {
     const writer = createObjectCsvStringifier({
-      header: ['id', 'time', 'name', 'instanceName', 'hostname', 'pid', 'level', 'msg', 'err.message', 'err.name', 'err.stack']
+      header: CSV_COLUMNS.map(name => ({ id: name, title: name }))
     });
 
     const flatten = items.map(item => {
@@ -18,7 +20,7 @@ const formatters = {
       };
     });
 
-    return writer.stringifyRecords(flatten);
+    return writer.getHeaderString() + writer.stringifyRecords(flatten);
   },
 
   jsonl(items: LogItem[]) {
