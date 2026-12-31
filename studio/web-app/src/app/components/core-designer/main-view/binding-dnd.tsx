@@ -1,4 +1,4 @@
-import { FunctionComponent, PropsWithChildren, createContext, useState, useMemo, useContext, useCallback } from 'react';
+import { FunctionComponent, PropsWithChildren, RefObject, createContext, useState, useMemo, useContext, useCallback } from 'react';
 import * as types from '../../../store/core-designer/types';
 import { Konva } from '../drawing/konva';
 import { useCursorPositionConverter } from '../drawing/viewport-manips';
@@ -20,12 +20,15 @@ export interface BindingDnd {
 export type DragEventType = 'start' | 'move' | 'end';
 
 interface BindingDndProps {
-  value: BindingDnd | null; // null if not dragging
+  source: BindingSource | null; // null if not dragging
   // Source only used when event = start
   onDrag: (type: DragEventType, mousePosition: types.Position, source?: BindingSource) => void;
 }
 
 export const BindingDndContext = createContext<BindingDndProps>(null!); // always read under a provider
+
+// Apart, as it changes on each mouse move and only the mark reads it
+const BindingDndInfoContext = createContext<BindingDnd | null>(null);
 
 function useBindingDnd() {
   return useContext(BindingDndContext);
@@ -36,14 +39,18 @@ export function useBindingDraggable() {
   return onDrag;
 }
 
-export function useBindingDndInfo() {
-  const { value } = useBindingDnd();
-  return value;
+export function useBindingDndSource() {
+  const { source } = useBindingDnd();
+  return source;
 }
 
-export const BindingDndProvider: FunctionComponent<PropsWithChildren<{ stage: Konva.Stage | null, onDrop: (source: BindingSource, mousePosition: types.Position) => void }>> = ({ children, stage, onDrop }) => {
+export function useBindingDndInfo() {
+  return useContext(BindingDndInfoContext);
+}
+
+export const BindingDndProvider: FunctionComponent<PropsWithChildren<{ stageRef: RefObject<Konva.Stage | null>, onDrop: (source: BindingSource, mousePosition: types.Position) => void }>> = ({ children, stageRef, onDrop }) => {
   const [value, setValue] = useState<BindingDnd | null>(null);
-  const convertCursorPosition = useCursorPositionConverter(stage);
+  const convertCursorPosition = useCursorPositionConverter(stageRef);
   
   const onDrag = useCallback((type: DragEventType, mousePosition: types.Position, source?: BindingSource) => setValue(actualValue => {
     switch(type) {
@@ -67,11 +74,14 @@ export const BindingDndProvider: FunctionComponent<PropsWithChildren<{ stage: Ko
     }
   }), [setValue, onDrop, convertCursorPosition]);
 
-  const contextProps = useMemo(() => ({ value, onDrag }), [value, onDrag]);
+  const source = value && value.source;
+  const contextProps = useMemo(() => ({ source, onDrag }), [source, onDrag]);
 
   return (
     <BindingDndContext.Provider value={contextProps}>
-      {children}
+      <BindingDndInfoContext.Provider value={value}>
+        {children}
+      </BindingDndInfoContext.Provider>
     </BindingDndContext.Provider>
   );
 }

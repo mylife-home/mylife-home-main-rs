@@ -2,16 +2,15 @@ import { FunctionComponent } from 'react';
 
 import { Rect } from '../drawing/konva';
 import { useCanvasTheme } from '../drawing/theme';
-import { useViewInfo } from '../drawing/view-info';
+import { Rectangle } from '../drawing/types';
 
 export interface MainViewMarkProps {
+  viewport: Rectangle;
   scale: number;
 }
 
-const MainViewMark: FunctionComponent<MainViewMarkProps> = ({ scale }) => {
+const MainViewMark: FunctionComponent<MainViewMarkProps> = ({ viewport, scale }) => {
   const theme = useCanvasTheme();
-  const { viewInfo } = useViewInfo();
-  const { viewport } = viewInfo;
 
   return (
     <Rect

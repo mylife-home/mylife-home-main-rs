@@ -14,14 +14,14 @@ export interface MetaDragEvent {
 }
 
 const Canvas: FunctionComponent<PropsWithChildren<{ stageRef: RefObject<Konva.Stage | null>; onMetaDrag: (e: MetaDragEvent) => void; }>> = ({ stageRef, onMetaDrag, children }) => {
-  const ref = useDroppable(stageRef.current);
+  const ref = useDroppable(stageRef);
   const { viewInfo } = useViewInfo();
 
   useStageContainerSize(stageRef);
 
   const wheelHandler = useWheelHandler(stageRef);
   const onDragMove = useDragMoveHandler();
-  const { onMouseDown, onMouseMove, onMouseUp } = useMetaSelect(stageRef.current, onMetaDrag);
+  const { onMouseDown, onMouseMove, onMouseUp } = useMetaSelect(stageRef, onMetaDrag);
 
   const { x, y, scale } = viewInfo.viewport;
   const { width, height } = viewInfo.container;
@@ -76,8 +76,8 @@ function useDragMoveHandler() {
   }, [setContainerPosition]);
 }
 
-function useMetaSelect(stage: Konva.Stage | null, onMetaDrag: (e: MetaDragEvent) => void) {
-  const convertCursorPosition = useCursorPositionConverter(stage);
+function useMetaSelect(stageRef: RefObject<Konva.Stage | null>, onMetaDrag: (e: MetaDragEvent) => void) {
+  const convertCursorPosition = useCursorPositionConverter(stageRef);
   const [selecting, setSelecting] = useState(false);
 
   const fireMetaDrag = useCallback((e: Konva.KonvaEventObject<MouseEvent>, type: 'start' | 'move' | 'end') => {
@@ -98,7 +98,7 @@ function useMetaSelect(stage: Konva.Stage | null, onMetaDrag: (e: MetaDragEvent)
     }
 
     setSelecting(true);
-    stage?.draggable(false);
+    stageRef.current?.draggable(false);
     fireMetaDrag(e, 'start');
   }, [setSelecting, fireMetaDrag]);
 
@@ -112,7 +112,7 @@ function useMetaSelect(stage: Konva.Stage | null, onMetaDrag: (e: MetaDragEvent)
   const onMouseUp = useCallback((e: Konva.KonvaEventObject<DragEvent>) => {
     if (selecting) {
       setSelecting(false);
-      stage?.draggable(true);
+      stageRef.current?.draggable(true);
       fireMetaDrag(e, 'end');
     }
   }, [selecting, setSelecting, fireMetaDrag]);

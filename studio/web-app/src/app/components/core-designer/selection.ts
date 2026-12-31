@@ -1,34 +1,29 @@
 import { useMemo, useCallback } from 'react';
-import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../lib/use-app-dispatch';
 import { useTabPanelId } from '../lib/tab-panel';
 
-import { AppState } from '../../store/types';
 import { Selection, BindingSelection, MultiSelectionIds, ComponentsSelection } from '../../store/core-designer/types';
-import { getSelection } from '../../store/core-designer/selectors';
 import { select, toggleComponentSelection, selectComponent } from '../../store/core-designer/slice';
 
-function useSelection() {
+// Used by each item of the canvas: does not read the selection, else they would all render on each change
+function useSelectionActions() {
   const tabId = useTabPanelId();
   const dispatch = useAppDispatch();
 
-  return {
-    selection: useSelector((state: AppState) => getSelection(state, tabId)),
-    ...useMemo(() => ({
-      select: (selection: Selection) => dispatch(select({ tabId, selection })),
-      selectComponent: (componentId: string) => dispatch(selectComponent({ tabId, componentId })),
-      toggleComponentSelection: (componentId: string) => dispatch(toggleComponentSelection({ tabId, componentId })),
-    }), [tabId, dispatch])
-  };
+  return useMemo(() => ({
+    select: (selection: Selection) => dispatch(select({ tabId, selection })),
+    selectComponent: (componentId: string) => dispatch(selectComponent({ tabId, componentId })),
+    toggleComponentSelection: (componentId: string) => dispatch(toggleComponentSelection({ tabId, componentId })),
+  }), [tabId, dispatch]);
 }
 
 export function useAddComponentToSelection() {
-  const { selectComponent } = useSelection();
+  const { selectComponent } = useSelectionActions();
   return selectComponent;
 }
 
 export function useSelectComponent() {
-  const { select } = useSelection();
+  const { select } = useSelectionActions();
 
   return useCallback((componentId: string) => {
     const newSelection: ComponentsSelection = { type: 'components', ids: { [componentId]: true } };
@@ -37,12 +32,12 @@ export function useSelectComponent() {
 }
 
 export function useToggleComponent() {
-  const { toggleComponentSelection } = useSelection();
+  const { toggleComponentSelection } = useSelectionActions();
   return toggleComponentSelection;
 }
 
 export function useSelectComponents() {
-  const { select } = useSelection();
+  const { select } = useSelectionActions();
 
   return useCallback((componentsIds: string[]) => {
     const ids: MultiSelectionIds = {};
@@ -56,7 +51,7 @@ export function useSelectComponents() {
 }
 
 export function useSelectBinding() {
-  const { select } = useSelection();
+  const { select } = useSelectionActions();
 
   return useCallback((bindingId: string) => {
     const newSelection: BindingSelection = { type: 'binding', id: bindingId };

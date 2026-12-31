@@ -1,25 +1,26 @@
-import { FunctionComponent, useCallback, useMemo } from 'react';
-import { useSelector } from 'react-redux';
+import { FunctionComponent, memo, useCallback, useMemo } from 'react';
 
 import { parseType } from '../../../lib/member-types';
 import { useTabSelector } from '../../../lib/use-tab-selector';
-import { useTabPanelId } from '../../../lib/tab-panel';
 import { useAddComponentToSelection, useToggleComponent } from '../../selection';
-import { Konva, Rect, Group } from '../../drawing/konva';
+import { Konva, Rect } from '../../drawing/konva';
 import { Point } from '../../drawing/types';
 import { useCanvasTheme } from '../../drawing/theme';
-import { useViewPortVisibility } from '../../drawing/viewport-manips';
+import { useDrawnArea } from '../../drawing/view-info';
+import { isRectInArea } from '../../drawing/viewport-manips';
 import { computeComponentRect, posToGrid } from '../../drawing/shapes';
 import { useSafeSelector } from '../../drawing/use-safe-selector';
 import Border from '../../drawing/border';
+import CulledGroup from '../../drawing/culled-group';
+import HitRect from '../../drawing/hit-rect';
 import { useMovableComponent, useComponentData } from '../../component-move';
 import { isBindingTarget } from '../../binding-tools';
 import { Title, Property, BorderGroup } from './layout';
-import { BindingSource, DragEventType, useBindingDndInfo, useBindingDraggable } from '../binding-dnd';
+import { BindingSource, DragEventType, useBindingDndSource, useBindingDraggable } from '../binding-dnd';
 
 import { AppState } from '../../../../store/types';
 import * as types from '../../../../store/core-designer/types';
-import { getComponent, getPlugin, getInstance, isComponentSelected, makeGetComponentDefinitionProperties, getTemplate, getActiveTemplate } from '../../../../store/core-designer/selectors';
+import { getComponent, getPlugin, getInstance, makeGetComponentDefinitionProperties, getTemplate, getActiveTemplate } from '../../../../store/core-designer/selectors';
 import { ComponentConfiguration, Template } from '../../../../store/core-designer/types';
 
 export interface ComponentProps {
@@ -28,31 +29,21 @@ export interface ComponentProps {
 
 // Note: we split component layout and hit because the hit support the DnD which is not snapped to grid
 
-const Component: FunctionComponent<ComponentProps> = ({ componentId }) => {
-  const tabId = useTabPanelId();
-  const selected = useSelector(useCallback((state: AppState) => isComponentSelected(state, tabId, componentId), [tabId, componentId]));
+export const SelectableComponent = memo<ComponentProps>(({ componentId }) => {
+  const drawn = useIsDrawn(componentId);
 
-  return selected ? (
-    <SelectedComponent componentId={componentId} />
-  ) : (
-    <SelectableComponent componentId={componentId} />
-  );
-};
-
-export default Component;
-
-const SelectableComponent: FunctionComponent<ComponentProps> = ({ componentId }) => {
-  return (
+  return drawn && (
     <>
       <ComponentLayout componentId={componentId} />
       <ComponentHit componentId={componentId} />
     </>
   );
-};
+});
 
-const SelectedComponent: FunctionComponent<ComponentProps> = ({ componentId }) => {
+export const SelectedComponent = memo<ComponentProps>(({ componentId }) => {
   const { position } = useComponentData(componentId);
   const { move, moveEnd } = useMovableComponent(componentId);
+  const drawn = useIsDrawn(componentId, position);
 
   const dragMoveHandler = useCallback((e: Konva.KonvaEventObject<DragEvent>) => {
     const userPos: Point = { x: e.target.x(), y : e.target.y() };
@@ -66,29 +57,44 @@ const SelectedComponent: FunctionComponent<ComponentProps> = ({ componentId }) =
         position={position}
       />
 
-      <ComponentLayout
-        componentId={componentId}
-        position={position}
-      />
+      {drawn && (
+        <>
+          <ComponentLayout
+            componentId={componentId}
+            position={position}
+          />
 
-      <ComponentHit
-        componentId={componentId}
-        position={position}
-        onDragMove={dragMoveHandler}
-        onDragEnd={moveEnd}
-      />
+          <ComponentHit
+            componentId={componentId}
+            position={position}
+            onDragMove={dragMoveHandler}
+            onDragEnd={moveEnd}
+          />
+        </>
+      )}
     </>
   );
-};
+});
 
-const ComponentSelectionMark: FunctionComponent<{componentId: string; position?: types.Position;}> = ({ componentId, position }) => {
+function useIsDrawn(componentId: string, position?: types.Position) {
+  const area = useDrawnArea();
+  const rect = useComponentRect(componentId, position);
+  return isRectInArea(area, rect);
+}
+
+function useComponentRect(componentId: string, position?: types.Position) {
   const theme = useCanvasTheme();
   const getComponentDefinitionProperties = useMemo(() => makeGetComponentDefinitionProperties(), []);
   const component = useSafeSelector(useCallback((state: AppState) => getComponent(state, componentId), [componentId]));
   const definition = useSafeSelector(useCallback((state: AppState) => getComponentDefinitionProperties(state, component.definition), [component.definition]));
 
   const movedComponent = { ...component, position: position || component.position };
-  const rect = computeComponentRect(theme, movedComponent, definition);
+  return computeComponentRect(theme, movedComponent, definition);
+}
+
+const ComponentSelectionMark: FunctionComponent<{componentId: string; position?: types.Position;}> = ({ componentId, position }) => {
+  const theme = useCanvasTheme();
+  const rect = useComponentRect(componentId, position);
 
   return (
     <Border
@@ -105,14 +111,14 @@ interface ComponentLayoutProps {
   position?: types.Position;
 }
 
-const ComponentLayout: FunctionComponent<ComponentLayoutProps> = ({ componentId, position }) => {
+// Memoized, as the check of the drawn area renders its parent
+const ComponentLayout = memo<ComponentLayoutProps>(({ componentId, position }) => {
   const theme = useCanvasTheme();
   const getComponentDefinitionProperties = useMemo(() => makeGetComponentDefinitionProperties(), []);
-  const { isRectVisible } = useViewPortVisibility();
   const component = useSafeSelector(useCallback((state: AppState) => getComponent(state, componentId), [componentId]));
   const properties = useSafeSelector(useCallback((state: AppState) => getComponentDefinitionProperties(state, component.definition), [component.definition]));
   const template = useTabSelector(getActiveTemplate);
-  const bindingDndInfo = useBindingDndInfo();
+  const bindingDndSource = useBindingDndSource();
 
   const stateItems = useMemo(() => buildMembers(template, componentId, properties, properties.stateIds), [template, componentId, properties]);
   const actionItems = useMemo(() => buildMembers(template, componentId, properties, properties.actionIds), [template, componentId, properties]);
@@ -121,16 +127,12 @@ const ComponentLayout: FunctionComponent<ComponentLayoutProps> = ({ componentId,
   const movedComponent = { ...component, position: position || component.position };
   const rect = computeComponentRect(theme, movedComponent, properties);
 
-  if (!isRectVisible(rect)) {
-    return null;
-  }
-
   const yIndex = createIndexManager();
   yIndex.next(); // for title
 
   return (
     <>
-      <Group {...rect} listening={false}>
+      <CulledGroup {...rect} listening={false}>
         <Rect x={0} y={0} width={rect.width} height={rect.height} fill={component.external ? theme.backgroundColorExternal : theme.backgroundColor} />
 
         <Title text={component.componentId} />
@@ -156,7 +158,7 @@ const ComponentLayout: FunctionComponent<ComponentLayoutProps> = ({ componentId,
             <Property
               key={index}
               yIndex={yIndex.next()}
-              highlight={!!bindingDndInfo && isBindingTarget(bindingDndInfo.source, item.bindingSource)}
+              highlight={!!bindingDndSource && isBindingTarget(bindingDndSource, item.bindingSource)}
               exported={item.exported}
               icon='state'
               primary={item.id}
@@ -172,7 +174,7 @@ const ComponentLayout: FunctionComponent<ComponentLayoutProps> = ({ componentId,
             <Property
               key={index}
               yIndex={yIndex.next()}
-              highlight={!!bindingDndInfo && isBindingTarget(bindingDndInfo.source, item.bindingSource)}
+              highlight={!!bindingDndSource && isBindingTarget(bindingDndSource, item.bindingSource)}
               exported={item.exported}
               icon='action'
               primary={item.id}
@@ -183,10 +185,10 @@ const ComponentLayout: FunctionComponent<ComponentLayoutProps> = ({ componentId,
           ))}
         </BorderGroup>
 
-      </Group>
+      </CulledGroup>
     </>
   );
-};
+});
 
 const DefinitionLayout: FunctionComponent<{ definition: types.ComponentDefinition, yIndex: number; }> = ({ definition, yIndex }) => {
   switch (definition.type) {
@@ -230,10 +232,9 @@ interface ComponentHitProps extends ComponentLayoutProps {
   onDragEnd?: (e: Konva.KonvaEventObject<DragEvent>) => void;
 }
 
-const ComponentHit: FunctionComponent<ComponentHitProps> = ({ componentId, position, onDragMove, onDragEnd }) => {
+const ComponentHit = memo<ComponentHitProps>(({ componentId, position, onDragMove, onDragEnd }) => {
   const theme = useCanvasTheme();
   const getComponentDefinitionProperties = useMemo(() => makeGetComponentDefinitionProperties(), []);
-  const { isRectVisible } = useViewPortVisibility();
   const component = useSafeSelector(useCallback((state: AppState) => getComponent(state, componentId), [componentId]));
   const definition = useSafeSelector(useCallback((state: AppState) => getComponentDefinitionProperties(state, component.definition), [component.definition]));
   const template = useTabSelector(getActiveTemplate);
@@ -259,22 +260,18 @@ const ComponentHit: FunctionComponent<ComponentHitProps> = ({ componentId, posit
   const movedComponent = { ...component, position: position || component.position };
   const rect = computeComponentRect(theme, movedComponent, definition);
 
-  if (!isRectVisible(rect)) {
-    return null;
-  }
-
   const yIndex = createIndexManager();
   yIndex.add(configItemsCount + 3); // 3 => title + instance + plugin
 
   return (
-    <Group
+    <CulledGroup
       {...rect}
       onMouseDown={mouseDownHandler}
       draggable={!!onDragMove && !!onDragEnd}
       onDragMove={onDragMove}
       onDragEnd={onDragEnd}
     >
-      <Rect x={0} y={0} width={rect.width} height={rect.height} />
+      <HitRect width={rect.width} height={rect.height} />
 
       {stateItems.map((item, index) => (
         <PropertyHit
@@ -294,9 +291,9 @@ const ComponentHit: FunctionComponent<ComponentHitProps> = ({ componentId, posit
         />
       ))}
 
-    </Group>
+    </CulledGroup>
   );
-};
+});
 
 interface PropertyHitProps {
   yIndex: number;
@@ -317,16 +314,20 @@ const PropertyHit: FunctionComponent<PropertyHitProps> = ({ yIndex, bindingSourc
     };
   };
 
+  const dragEndHandler = createDragEventHandler('end');
+
   return (
-    <Rect
-      x={0}
+    <HitRect
       y={yBase}
       width={theme.component.width}
       height={theme.component.boxHeight}
       draggable
       onDragStart={createDragEventHandler('start')}
       onDragMove={createDragEventHandler('move')}
-      onDragEnd={createDragEventHandler('end')}
+      onDragEnd={e => {
+        e.target.position({ x: 0, y: yBase }); // only the mark follows the mouse, the click area stays on the property
+        dragEndHandler(e);
+      }}
     />
   );
 

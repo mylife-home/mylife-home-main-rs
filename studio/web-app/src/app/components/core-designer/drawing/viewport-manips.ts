@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, RefObject } from 'react';
 import { useViewInfo, ViewInfo } from './view-info';
 import { Point, Rectangle } from './types';
 import { Konva } from './konva';
@@ -67,7 +67,7 @@ export function useZoom() {
     const oldScale = viewInfo.viewport.scale;
     const scale = delta > 0 ? oldScale / SCALE_BY : oldScale * SCALE_BY;
     return { scale, origin: pointer };
-  }), [updateScale, viewInfo]);
+  }), [updateScale]);
 
   return { zoom, wheelZoom, slideZoom };
 }
@@ -84,56 +84,45 @@ function lockScale(value: number) {
   return value;
 }
 
-export function useCursorPositionConverter(stage: Konva.Stage | null) {
-  const { viewInfo } = useViewInfo();
-  const { viewport } = viewInfo;
-  const rect = stage ? stage.container().getBoundingClientRect() : { x: 0, y: 0 };
+/** Convert a position on the page into a position on the layer. */
+export function useCursorPositionConverter(stageRef: RefObject<Konva.Stage | null>) {
+  return useCallback((pointer: Point): Point => {
+    const stage = stageRef.current!; // only used on mouse events of the stage
+    const rect = stage.container().getBoundingClientRect();
 
-  return useCallback((pointer: Point) => {
-
-    const result: Point = {
-      x: (pointer.x - rect.x) / viewport.scale + viewport.x,
-      y: (pointer.y - rect.y) / viewport.scale + viewport.y,
+    return {
+      x: (pointer.x - rect.x - stage.x()) / stage.scaleX(),
+      y: (pointer.y - rect.y - stage.y()) / stage.scaleY(),
     };
-
-    return result;
-  }, [viewport.x, viewport.y, viewport.scale, rect.x, rect.y]);
+  }, [stageRef]);
 }
 
-export function useViewPortVisibility() {
-  const { viewInfo } = useViewInfo();
-  const { viewport } = viewInfo;
+export function isRectInArea(area: Rectangle, rect: Rectangle) {
+  return rect.x + rect.width >= area.x && rect.x <= area.x + area.width
+    && rect.y + rect.height >= area.y && rect.y <= area.y + area.height;
+}
 
-  const isPointVisible = useCallback((point: Point) => {
-    return point.x >= viewport.x && point.x <= viewport.x + viewport.width
-      && point.y >= viewport.y && point.y <= viewport.y + viewport.height;
-  }, [viewport.x, viewport.y, viewport.width, viewport.height]);
+export function isLineInArea(area: Rectangle, p1: Point, p2: Point) {
+  if (isPointInArea(area, p1) || isPointInArea(area, p2)) {
+    return true;
+  }
 
-  const isRectVisible = useCallback((rect: Rectangle) => {
-    return rect.x + rect.width >= viewport.x && rect.x <= viewport.x + viewport.width
-      && rect.y + rect.height >= viewport.y && rect.y <= viewport.y + viewport.height;
-  }, [viewport.x, viewport.y, viewport.width, viewport.height]);
+  const line: Line = { p1, p2 };
 
-  const isLineVisible = useCallback((p1: Point, p2: Point) => {
-    if (isPointVisible(p1) || isPointVisible(p2)) {
-      return true;
-    }
+  const topLeft: Point = { x: area.x, y: area.y };
+  const topRight: Point = { x: area.x + area.width, y: area.y };
+  const bottomLeft: Point = { x: area.x, y: area.y + area.height };
+  const bottomRight: Point = { x: area.x + area.width, y: area.y + area.height };
 
-    const line: Line = { p1, p2 };
+  return (intersect(line, { p1: topLeft, p2: topRight })
+    || intersect(line, { p1: topRight, p2: bottomRight })
+    || intersect(line, { p1: bottomRight, p2: bottomLeft })
+    || intersect(line, { p1: bottomLeft, p2: topLeft }));
+}
 
-    const topLeft: Point = { x: viewport.x, y: viewport.y };
-    const topRight: Point = { x: viewport.x + viewport.width, y: viewport.y };
-    const bottomLeft: Point = { x: viewport.x, y: viewport.y + viewport.height };
-    const bottomRight: Point = { x: viewport.x + viewport.width, y: viewport.y + viewport.height };
-
-    return (intersect(line, { p1: topLeft, p2: topRight })
-      || intersect(line, { p1: topRight, p2: bottomRight })
-      || intersect(line, { p1: bottomRight, p2: bottomLeft })
-      || intersect(line, { p1: bottomLeft, p2: topLeft }));
-
-  }, [viewport.x, viewport.y, viewport.width, viewport.height]);
-
-  return { isPointVisible, isRectVisible, isLineVisible };
+function isPointInArea(area: Rectangle, point: Point) {
+  return point.x >= area.x && point.x <= area.x + area.width
+    && point.y >= area.y && point.y <= area.y + area.height;
 }
 
 interface Line {

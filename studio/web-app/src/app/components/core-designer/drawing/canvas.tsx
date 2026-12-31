@@ -6,7 +6,7 @@ import { TabIdContext } from '../../lib/tab-panel';
 import { ComponentMoveContext } from '../component-move';
 import { Konva, Stage, StageProps } from './konva';
 import { CanvasThemeContext } from './theme';
-import { ViewInfoContext } from './view-info';
+import { DrawnAreaContext } from './view-info';
 
 const FullStage = styled(Stage)({
   position: 'absolute',
@@ -16,7 +16,7 @@ const FullStage = styled(Stage)({
 
 const Canvas = forwardRef<Konva.Stage, StageProps>(({ children, ...props }, ref) => {
   const themeProps = useContext(CanvasThemeContext);
-  const viewInfoProps = useContext(ViewInfoContext);
+  const drawnArea = useContext(DrawnAreaContext);
   const tabId = useContext(TabIdContext);
   const componentMoveProps = useContext(ComponentMoveContext);
 
@@ -24,13 +24,13 @@ const Canvas = forwardRef<Konva.Stage, StageProps>(({ children, ...props }, ref)
     <FullStage {...props} ref={ref}>
       <StoreProvider>
         <CanvasThemeContext.Provider value={themeProps}>
-          <ViewInfoContext.Provider value={viewInfoProps}>
+          <DrawnAreaContext.Provider value={drawnArea}>
             <TabIdContext.Provider value={tabId}>
               <ComponentMoveContext.Provider value={componentMoveProps}>
                 {children}
               </ComponentMoveContext.Provider>
             </TabIdContext.Provider>
-          </ViewInfoContext.Provider>
+          </DrawnAreaContext.Provider>
         </CanvasThemeContext.Provider>
       </StoreProvider>
     </FullStage>

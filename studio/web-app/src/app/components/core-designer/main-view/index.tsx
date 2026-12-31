@@ -1,22 +1,25 @@
 import { FunctionComponent, useCallback, useRef, useState, useMemo } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useStore } from 'react-redux';
 
 import { useAppDispatch } from '../../lib/use-app-dispatch';
+import { useTabPanelId } from '../../lib/tab-panel';
 import { useTabSelector } from '../../lib/use-tab-selector';
 import { useSelectComponents } from '../selection';
 import { Konva, Layer } from '../drawing/konva';
 import { BindingDndProvider, BindingSource } from './binding-dnd';
 import Canvas, { MetaDragEvent } from './canvas';
-import Component from './component';
-import Binding from './binding';
+import { SelectableComponent, SelectedComponent } from './component';
+import { FixedBinding, MovableBinding } from './binding';
 import BindingDndMark from './binding-dnd-mark';
 import SelectingMark from './selecting-mark';
 import { Rectangle, Point } from '../drawing/types';
+import MovingImage from '../drawing/moving-image';
 import { CanvasTheme, useCanvasTheme } from '../drawing/theme';
 import { computeComponentRect, computeMemberRect } from '../drawing/shapes';
 import { createBindingData, isBindingTarget } from '../binding-tools';
 
-import { getComponentIds, getBindingIds, getComponentsMap, getComponentDefinitionPropertiesGetter } from '../../../store/core-designer/selectors';
+import { getComponentIds, getComponentsMap, getSelectedComponents, makeGetBindingIdsBySelection, getComponentDefinitionPropertiesGetter } from '../../../store/core-designer/selectors';
+import { AppState } from '../../../store/types';
 import * as types from '../../../store/core-designer/types';
 import { setBinding } from '../../../store/core-designer/actions';
 
@@ -28,7 +31,7 @@ const MainView: FunctionComponent = () => {
 
   return (
     <Canvas stageRef={stageRef} onMetaDrag={onMetaDrag}>
-      <BindingDndProvider stage={stageRef.current} onDrop={onDrop}>
+      <BindingDndProvider stageRef={stageRef} onDrop={onDrop}>
         <Layer name='bindings'>
           <Bindings />
 
@@ -50,27 +53,52 @@ const MainView: FunctionComponent = () => {
 export default MainView;
 
 // The lists are read inside the canvas, which is rendered after the rest of the page:
-// received from outside, they could still contain items deleted from the store
+// received from outside, they could still contain items deleted from the store.
+// The items which follow the selection are apart: drawn above the others, and out of their image
 
 const Bindings: FunctionComponent = () => {
-  const bindingIds = useTabSelector(getBindingIds);
-  return bindingIds.map(id => (
-    <Binding key={id} bindingId={id} />
-  ));
+  const getBindingIdsBySelection = useMemo(() => makeGetBindingIdsBySelection(), []);
+  const { linked, others } = useTabSelector(getBindingIdsBySelection);
+
+  return (
+    <>
+      <MovingImage>
+        {others.map(id => (
+          <FixedBinding key={id} bindingId={id} />
+        ))}
+      </MovingImage>
+
+      {linked.map(id => (
+        <MovableBinding key={id} bindingId={id} />
+      ))}
+    </>
+  );
 };
 
 const Components: FunctionComponent = () => {
   const componentIds = useTabSelector(getComponentIds);
-  return componentIds.map(id => (
-    <Component key={id} componentId={id} />
-  ));
+  const selection: types.MultiSelectionIds = useTabSelector(getSelectedComponents);
+
+  return (
+    <>
+      <MovingImage>
+        {componentIds.filter(id => !selection[id]).map(id => (
+          <SelectableComponent key={id} componentId={id} />
+        ))}
+      </MovingImage>
+
+      {componentIds.filter(id => selection[id]).map(id => (
+        <SelectedComponent key={id} componentId={id} />
+      ))}
+    </>
+  );
 };
 
+// Given to each component of the canvas: reads the store on drop, else they would all render on each change
 function useNewBinding() {
   const theme = useCanvasTheme();
-  const componentsIds = useTabSelector(getComponentIds);
-  const componentsMap = useSelector(getComponentsMap);
-  const getComponentDefinitionProperties = useSelector(getComponentDefinitionPropertiesGetter);
+  const tabId = useTabPanelId();
+  const store = useStore<AppState>();
   const dispatch = useAppDispatch();
 
   return useCallback((source: BindingSource, mousePosition: types.Position) => {
@@ -78,7 +106,8 @@ function useNewBinding() {
     // else render problem ?!?
     // FIXME
     setTimeout(() => {
-      const target = findBindingTarget(theme, mousePosition, componentsIds, componentsMap, getComponentDefinitionProperties);
+      const state = store.getState();
+      const target = findBindingTarget(theme, mousePosition, getComponentIds(state, tabId), getComponentsMap(state), getComponentDefinitionPropertiesGetter(state));
       if (!target || !isBindingTarget(source, target)) {
         return;
       }
@@ -87,7 +116,7 @@ function useNewBinding() {
       dispatch(setBinding({ binding }));
     }, 0);
 
-  }, [theme, componentsIds, componentsMap, getComponentDefinitionProperties, dispatch]);
+  }, [theme, tabId, store, dispatch]);
 }
 
 function useMultiSelecting() {

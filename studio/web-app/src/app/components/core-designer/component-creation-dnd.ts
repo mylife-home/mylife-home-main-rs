@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, RefObject } from 'react';
 import { useDrop, useDrag } from 'react-dnd';
 import { useSelector } from 'react-redux';
 
@@ -14,8 +14,8 @@ import { computeComponentRect, lockSelectionPosition, posToGrid } from './drawin
 
 const ItemType = Symbol('dnd-canvas-create');
 
-export function useDroppable(stage: Konva.Stage | null) {
-  const convertCursorPosition = useCursorPositionConverter(stage);
+export function useDroppable(stageRef: RefObject<Konva.Stage | null>) {
+  const convertCursorPosition = useCursorPositionConverter(stageRef);
   const [, drop] = useDrop({
     accept: ItemType,
     drop: (item, monitor) => {

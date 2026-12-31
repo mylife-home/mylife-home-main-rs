@@ -1,7 +1,7 @@
 import React, { FunctionComponent, PropsWithChildren, useRef, useLayoutEffect, useCallback } from 'react';
 import useResizeObserver from '@react-hook/resize-observer';
 
-import { Konva, Layer } from '../drawing/konva';
+import { Konva } from '../drawing/konva';
 import BaseCanvas from '../drawing/canvas';
 import { Point } from '../drawing/types';
 
@@ -19,9 +19,7 @@ const Canvas: FunctionComponent<PropsWithChildren<CanvasProps>> = ({ size, scale
 
   return (
     <BaseCanvas ref={stageRef} width={size} height={size} scaleX={scale} scaleY={scale} onMousemove={mouseMoveHandler}>
-      <Layer>
-        {children}
-      </Layer>
+      {children}
     </BaseCanvas>
   );
 };

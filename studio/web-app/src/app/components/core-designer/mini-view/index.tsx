@@ -1,9 +1,11 @@
-import { FunctionComponent, useState, useCallback } from 'react';
+import { FunctionComponent, memo, useState, useCallback } from 'react';
 import { darken, styled } from '@mui/material/styles';
 
 import { useTabSelector } from '../../lib/use-tab-selector';
 import { LAYER_SIZE } from '../drawing/defs';
+import { Layer } from '../drawing/konva';
 import { Point } from '../drawing/types';
+import { useViewInfo } from '../drawing/view-info';
 import SquareBox from './square-box';
 import Canvas from './canvas';
 import Component from './component';
@@ -18,6 +20,7 @@ const Root = styled(SquareBox)(({ theme }) => ({
 }));
 
 const MiniView: FunctionComponent = () => {
+  const { viewInfo } = useViewInfo();
   const [size, setSize] = useState(1);
   const scale = size / LAYER_SIZE;
   const clickHandler = useClickHandler(scale);
@@ -26,9 +29,14 @@ const MiniView: FunctionComponent = () => {
     <Root adjust='height'>
       <Canvas size={size} scale={scale} onSizeChange={setSize} onClick={clickHandler}>
 
-        <Components />
+        <Layer listening={false}>
+          <Components />
+        </Layer>
 
-        <MainViewMark scale={scale}/>
+        {/* apart, as it is redrawn each time the main view moves */}
+        <Layer listening={false}>
+          <MainViewMark viewport={viewInfo.viewport} scale={scale} />
+        </Layer>
 
       </Canvas>
     </Root>
@@ -53,9 +61,9 @@ function useClickHandler(scale: number) {
 
 // The list is read inside the canvas, which is rendered after the rest of the page:
 // received from outside, it could still contain items deleted from the store
-const Components: FunctionComponent = () => {
+const Components = memo(() => {
   const componentIds = useTabSelector(getComponentIds);
   return componentIds.map(id => (
     <Component key={id} componentId={id} />
   ));
-};
+});

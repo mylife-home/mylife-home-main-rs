@@ -1,7 +1,8 @@
 import { createSelector } from '@reduxjs/toolkit';
+import { shallowEqual } from 'react-redux';
 import { AppState } from '../types';
 import { ById } from '../common/types';
-import { type Member, MemberType, type ConfigItem, type ComponentsSelection, type BindingSelection, type View, type Template, type ComponentDefinition, type Plugin, type TemplateMemberExport, type TemplateConfigExport, type ComponentDefinitionProperties, type ComponentDefinitionStats, type InstanceStats, type Component, type ComponentDefinitionType } from './types';
+import { type Member, MemberType, type ConfigItem, type ComponentsSelection, type BindingSelection, type MultiSelectionIds, type View, type Template, type ComponentDefinition, type Plugin, type TemplateMemberExport, type TemplateConfigExport, type ComponentDefinitionProperties, type ComponentDefinitionStats, type InstanceStats, type Component, type ComponentDefinitionType } from './types';
 
 const getCoreDesigner = (state: AppState) => state.coreDesigner;
 const getOpenedProjects = (state: AppState) => getCoreDesigner(state).openedProjects;
@@ -61,6 +62,7 @@ export const getBinding = (state: AppState, bindingId: string) => getBindingsTab
 
 export const getTemplatesMap = (state: AppState) => getTemplatesTable(state).byId;
 export const getComponentsMap = (state: AppState) => getComponentsTable(state).byId;
+export const getBindingsMap = (state: AppState) => getBindingsTable(state).byId;
 export const getPluginsMap = (state: AppState) => getPluginsTable(state).byId;
 
 export const getInstanceStats = (state: AppState, instanceId: string) => {
@@ -288,6 +290,27 @@ export const isComponentSelected = (state: AppState, tabId: string, componentId:
   return !!(ids as { [key: string]: boolean })[componentId];
 };
 
+/** Bindings of the active view, split between the ones linked to a selected component and the others. */
+export function makeGetBindingIdsBySelection() {
+  return createSelector(
+    getBindingIds,
+    getBindingsMap,
+    getSelectedComponents,
+    (bindingIds, bindings, selection: MultiSelectionIds) => {
+      const linked: string[] = [];
+      const others: string[] = [];
+
+      for (const id of bindingIds) {
+        const { sourceComponent, targetComponent } = bindings[id];
+        const ids = selection[sourceComponent] || selection[targetComponent] ? linked : others;
+        ids.push(id);
+      }
+
+      return { linked, others };
+    }
+  );
+}
+
 export const getSelectedBinding = (state: AppState, tabId: string) => {
   const selection = getSelection(state, tabId);
   return selection?.type === 'binding' ? (selection as BindingSelection).id : null;
@@ -425,6 +448,11 @@ function resolveTemplateMember(maps: ComponentDefinitionResolverMaps, memberExpo
   }
 }
 
+// The ids are computed from members and config
+function isSameDefinitionProperties(a: ComponentDefinitionProperties, b: ComponentDefinitionProperties) {
+  return shallowEqual(a.members, b.members) && shallowEqual(a.config, b.config);
+}
+
 export function makeGetComponentDefinitionProperties() {
   return createSelector(
     (state: AppState, definition: ComponentDefinition) => definition.id, // make it stable
@@ -432,7 +460,8 @@ export function makeGetComponentDefinitionProperties() {
     getTemplatesMap,
     getComponentsMap,
     getPluginsMap,
-    (id, type, templates, components, plugins) => getComponentDefinitionProperties({ id, type }, { templates, components, plugins })
+    (id, type, templates, components, plugins) => getComponentDefinitionProperties({ id, type }, { templates, components, plugins }),
+    { memoizeOptions: { resultEqualityCheck: isSameDefinitionProperties } } // the maps change on each edit, seldom the definition
   );
 };
 
