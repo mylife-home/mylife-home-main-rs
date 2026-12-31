@@ -1,52 +1,55 @@
-import { FunctionComponent, useCallback } from 'react';
-import { useSelector } from 'react-redux';
-import Box from '@mui/material/Box';
+import { FunctionComponent } from 'react';
+import { styled } from '@mui/material/styles';
 import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import SyncIcon from '@mui/icons-material/Sync';
 import SyncProblemIcon from '@mui/icons-material/SyncProblem';
 
+import { useConfirmDialog } from '../dialogs/confirm';
 import { useAppDispatch } from '../lib/use-app-dispatch';
-import { AppState } from '../../store/types';
-import { getInstanceInfo } from '../../store/online-instances-view/selectors';
+import { NamedInstanceInfo } from '../../store/online-instances-view/types';
 import { executeSystemRestart } from '../../store/online-instances-view/slice';
 
-const Actions: FunctionComponent<{ instanceName: string }> = ({ instanceName }) => {
-  const instanceInfo = useInstanceInfo(instanceName)
-  const executeSystemRestart = useExecuteSystemRestart(instanceName);
+const Root = styled('div')(({ theme }) => ({
+  display: 'flex',
 
-  if (!instanceInfo) {
-    return null;
-  }
+  '& .MuiIconButton-root': {
+    margin: 0,
+    padding: theme.spacing(1),
+  },
 
-  return (
-    <Box sx={{ display: 'flex' }}>
-      {instanceInfo.capabilities.includes('restart-api') && (
-        <>
-          <Tooltip title="Redémarrer">
-            <IconButton onClick={() => executeSystemRestart(false)}>
-              <SyncIcon />
-            </IconButton>
-          </Tooltip>
+  '& .MuiSvgIcon-root': {
+    fontSize: 18,
+  },
+}));
 
-          <Tooltip title="Redémarrer en mode sans échec">
-            <IconButton onClick={() => executeSystemRestart(true)}>
-              <SyncProblemIcon />
-            </IconButton>
-          </Tooltip>
-        </>
-      )}
-    </Box>
+const Actions: FunctionComponent<{ instance: NamedInstanceInfo }> = ({ instance: { instanceName, capabilities, offlineSince } }) => {
+  const dispatch = useAppDispatch();
+  const showConfirm = useConfirmDialog();
+
+  const restart = async (failSafe: boolean) => {
+    const title = failSafe ? 'Redémarrer en mode sans échec' : 'Redémarrer';
+    const { status } = await showConfirm({ title, message: `Voulez-vous vraiment redémarrer l'instance '${instanceName}'${failSafe ? ' en mode sans échec' : ''} ?` });
+    if (status === 'ok') {
+      dispatch(executeSystemRestart({ instanceName, failSafe }));
+    }
+  };
+
+  return offlineSince === null && capabilities.includes('restart-api') && (
+    <Root>
+      <Tooltip title="Redémarrer">
+        <IconButton onClick={() => restart(false)}>
+          <SyncIcon />
+        </IconButton>
+      </Tooltip>
+
+      <Tooltip title="Redémarrer en mode sans échec">
+        <IconButton onClick={() => restart(true)}>
+          <SyncProblemIcon />
+        </IconButton>
+      </Tooltip>
+    </Root>
   );
 };
 
 export default Actions;
-
-function useInstanceInfo(instanceName: string) {
-  return useSelector((appState: AppState) => getInstanceInfo(appState, instanceName));
-}
-
-function useExecuteSystemRestart(instanceName: string) {
-  const dispatch = useAppDispatch();
-  return useCallback((failSafe: boolean) => dispatch(executeSystemRestart({ instanceName, failSafe })), [dispatch, instanceName]);
-}

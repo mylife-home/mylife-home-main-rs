@@ -4,7 +4,8 @@ import { OnlineInstancesViewState, Update, SetUpdate, ClearUpdate } from './type
 
 const initialState: OnlineInstancesViewState = {
   notifierId: null,
-  instances: {}
+  instances: {},
+  offlineSince: {},
 };
 
 const slice = createSlice({
@@ -18,6 +19,7 @@ const slice = createSlice({
     clearNotification(state) {
       state.notifierId = null;
       state.instances = {};
+      state.offlineSince = {};
     },
 
     pushUpdates(state, action: PayloadAction<Update[]>) {
@@ -26,12 +28,16 @@ const slice = createSlice({
           case 'set': {
             const { instanceName, data } = update as SetUpdate;
             state.instances[instanceName] = data;
+            delete state.offlineSince[instanceName];
             break;
           }
 
           case 'clear': {
-            const { instanceName } = update as ClearUpdate;
-            delete state.instances[instanceName];
+            // Kept, to notice the ones which do not come back after a restart
+            const { instanceName, timestamp } = update as ClearUpdate;
+            if (state.instances[instanceName]) {
+              state.offlineSince[instanceName] = timestamp;
+            }
             break;
           }
         }

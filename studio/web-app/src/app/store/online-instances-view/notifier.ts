@@ -23,7 +23,7 @@ function parseUpdate(updateData: shared.UpdateInstanceInfoData): Update {
     }
     
     case 'clear':
-      return { type: 'clear', instanceName: updateData.instanceName } as ClearUpdate;
+      return { type: 'clear', instanceName: updateData.instanceName, timestamp: Date.now() } as ClearUpdate;
 
     default:
       throw new Error(`Unsupported server operation: ${(updateData as any).operation}`);

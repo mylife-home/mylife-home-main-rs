@@ -10,8 +10,9 @@ const getOnlineInstancesView = (state: AppState) => state.onlineInstancesView;
 export const getNotifierId = (state: AppState) => getOnlineInstancesView(state).notifierId;
 
 export const getInstancesInfos = createSelector(
-  (state: AppState) => getOnlineInstancesView(state).instances,
-  (map) => Object.entries(map).map(([instanceName, instanceInfo]) => ({ instanceName, ...instanceInfo } as NamedInstanceInfo))
+  [
+    (state: AppState) => getOnlineInstancesView(state).instances,
+    (state: AppState) => getOnlineInstancesView(state).offlineSince,
+  ],
+  (instances, offlineSince) => Object.entries(instances).map(([instanceName, instanceInfo]): NamedInstanceInfo => ({ instanceName, offlineSince: offlineSince[instanceName] ?? null, ...instanceInfo }))
 );
-
-export const getInstanceInfo = (state: AppState, instanceName: string) =>  getOnlineInstancesView(state).instances[instanceName];

@@ -2,124 +2,102 @@ import { FunctionComponent, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { styled } from '@mui/material/styles';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableSortLabel from '@mui/material/TableSortLabel';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
+import Divider from '@mui/material/Divider';
 
-import { NamedInstanceInfo } from '../../store/online-instances-view/types';
+import { matchTextFilter } from '../lib/text-filter';
 import { getInstancesInfos } from '../../store/online-instances-view/selectors';
-import Hardware from './hardware';
-import Uptime from './uptime';
-import ChipArray from './chip-array';
-import Wifi from './wifi';
-import Actions from './actions';
+import Criteria, { CriteriaDefinition, CriteriaOptions } from './criteria';
+import List, { FollowedVersion } from './list';
+import { compareText, findNewestVersion, getVersionGroupKey, groupByVersion, sortVersionNames } from './versions';
 
-const NoWrapCell = styled(TableCell)({
-  whiteSpace: 'nowrap',
+const Root = styled('div')({
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  top: 0,
+  bottom: 0,
+  display: 'flex',
+  flexDirection: 'column',
 });
 
-interface Sort {
-  column: keyof NamedInstanceInfo;
-  direction: 'asc' | 'desc';
-}
+const defaultCriteria: CriteriaDefinition = {
+  text: '',
+  type: null,
+  hardware: null,
+  capability: null,
+  followed: null,
+  versionGroup: null,
+};
 
 const OnlineInstancesView: FunctionComponent = () => {
-  const [sort, setSort] = useState<Sort>({ column: 'instanceName', direction: 'asc' });
-  const data = useData(sort);
+  const [selectedCriteria, setCriteria] = useState(defaultCriteria);
+  const { criteria, options, versionGroups, instances, followedVersion } = useData(selectedCriteria);
 
   return (
-    <TableContainer sx={{ mt: 3, position: 'absolute', top: 0, bottom: 0 }}>
-      <Table stickyHeader>
+    <Root>
+      <Criteria
+        criteria={criteria}
+        onChange={changes => setCriteria(prevState => ({ ...prevState, ...changes }))}
+        options={options}
+        versionGroups={versionGroups}
+        count={instances.length}
+      />
 
-        <TableHead>
-          <TableRow>
-            <TableHeader sort={sort} setSort={setSort} column='instanceName' title='Instance' />
-            <TableHeader sort={sort} setSort={setSort} column='type' title='Type' />
-            <TableHeader sort={sort} setSort={setSort} column='hostname' title={'Nom d\'hôte'} />
-            <TableHeader sort={sort} setSort={setSort} column='hardware' title='Matériel' />
-            <TableHeader sort={sort} setSort={setSort} column='systemUptime' title='Uptime système' />
-            <TableHeader sort={sort} setSort={setSort} column='instanceUptime' title='Uptime instance' />
-            <TableCell>{'Fonctionalités'}</TableCell>
-            <TableCell>{'Versions'}</TableCell>
-            <TableCell>{'Wifi'}</TableCell>
-            <TableCell>{'Actions'}</TableCell>
-          </TableRow>
-        </TableHead>
+      <Divider />
 
-        <TableBody>
-          {data.map(instanceInfo => (
-            <TableRow key={instanceInfo.instanceName}>
-              <NoWrapCell>{instanceInfo.instanceName}</NoWrapCell>
-              <NoWrapCell>{instanceInfo.type}</NoWrapCell>
-              <NoWrapCell>{instanceInfo.hostname}</NoWrapCell>
-              <NoWrapCell><Hardware value={instanceInfo.hardware} /></NoWrapCell>
-              <NoWrapCell><Uptime value={instanceInfo.systemUptime} /></NoWrapCell>
-              <NoWrapCell><Uptime value={instanceInfo.instanceUptime} /></NoWrapCell>
-              <TableCell><ChipArray values={instanceInfo.capabilities} /></TableCell>
-              <TableCell><ChipArray values={Object.entries(instanceInfo.versions).map(([name, version]) => `${name}: ${version}`)} /></TableCell>
-              <NoWrapCell><Wifi instanceName={instanceInfo.instanceName} /></NoWrapCell>
-              <NoWrapCell><Actions instanceName={instanceInfo.instanceName} /></NoWrapCell>
-            </TableRow>
-          ))}
-        </TableBody>
-
-      </Table>
-    </TableContainer>
+      {/* new list on change, to sort by the followed version */}
+      <List key={criteria.followed} data={instances} followedVersion={followedVersion} />
+    </Root>
   );
 };
 
 export default OnlineInstancesView;
 
-interface TableHeaderProps {
-  column: keyof NamedInstanceInfo;
-  title: string;
-  sort: Sort;
-  setSort: (newSort: Sort) => void;
-}
-
-const TableHeader: FunctionComponent<TableHeaderProps> = ({ column, title, sort, setSort }) => {
-  const onClick = () => {
-    const isAsc = sort.column === column && sort.direction === 'asc';
-    setSort({ column, direction: isAsc ? 'desc' : 'asc' });
-  };
-
-  return (
-    <TableCell sortDirection={sort.column === column ? sort.direction : false}>
-      <TableSortLabel active={sort.column === column} direction={sort.column === column ? sort.direction : undefined} onClick={onClick}>
-        {title}
-      </TableSortLabel>
-    </TableCell>
-  );
-};
-
-function useData(sort: Sort) {
-  const data = useSelector(getInstancesInfos);
+function useData(selectedCriteria: CriteriaDefinition) {
+  const all = useSelector(getInstancesInfos);
 
   return useMemo(() => {
-    const comparator = getComparator(sort);
-    const sorted = [ ...data ];
-  
-    sorted.sort(comparator);
-  
-    return sorted;
-  }, [data, sort]);
+    const options: CriteriaOptions = {
+      types: listValues(all.map(instance => instance.type)),
+      hardwares: listValues(all.map(instance => instance.hardware.main)),
+      capabilities: listValues(all.flatMap(instance => instance.capabilities)),
+      versionNames: sortVersionNames(all.flatMap(instance => Object.keys(instance.versions))),
+    };
+
+    // An option can disappear with its last instance
+    const { text } = selectedCriteria;
+    const type = findOption(options.types, selectedCriteria.type);
+    const hardware = findOption(options.hardwares, selectedCriteria.hardware);
+    const capability = findOption(options.capabilities, selectedCriteria.capability);
+    const followed = findOption(options.versionNames, selectedCriteria.followed);
+
+    let instances = all.filter(instance =>
+      (!text || matchTextFilter(instance.instanceName, text)) &&
+      (!type || instance.type === type) &&
+      (!hardware || instance.hardware.main === hardware) &&
+      (!capability || instance.capabilities.includes(capability)) &&
+      (!followed || instance.versions[followed])
+    );
+
+    const newest = followed && findNewestVersion(all, followed);
+    const versionGroups = followed ? groupByVersion(instances, followed, newest) : [];
+    const versionGroup = findOption(versionGroups.map(group => group.key), selectedCriteria.versionGroup);
+
+    if (followed && versionGroup) {
+      instances = instances.filter(instance => getVersionGroupKey(followed, instance.versions[followed]) === versionGroup);
+    }
+
+    const criteria: CriteriaDefinition = { text, type, hardware, capability, followed, versionGroup };
+    const followedVersion: FollowedVersion | null = followed ? { name: followed, newest } : null;
+
+    return { criteria, options, versionGroups, instances, followedVersion };
+  }, [all, selectedCriteria]);
 }
 
-function getComparator(sort: Sort): (a: NamedInstanceInfo, b: NamedInstanceInfo) => number {
-  const { column, direction } = sort;
-  return direction === 'asc'
-    ? (a, b) => compare(a[column], b[column])
-    : (a, b) => -compare(a[column], b[column]);
+function listValues(values: string[]) {
+  return Array.from(new Set(values.filter(value => value))).sort(compareText);
 }
 
-function compare<T>(a: T, b: T) {
-  if (Object.is(a, b)) {
-    return 0;
-  }
-
-  return a === null || a === undefined || a < b ? -1 : 1;
+function findOption(options: string[], value: string | null) {
+  return value !== null && options.includes(value) ? value : null;
 }

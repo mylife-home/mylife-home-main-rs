@@ -21,9 +21,9 @@ const Hardware: FunctionComponent<{ value: string | { [name: string]: string } }
 
   return (
     <Tooltip title={addLineBreaks(details)}>
-      <div>
+      <span>
         {main}
-      </div>
+      </span>
     </Tooltip>
   );
 };
