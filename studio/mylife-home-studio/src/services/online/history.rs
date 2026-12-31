@@ -3,7 +3,6 @@ use std::{collections::VecDeque, time::SystemTime};
 use common::{
     bus::client,
     components::{
-        metadata::MemberType,
         registry::{RegistryHandle, RegistryUpdated},
         types::Value,
     },
@@ -120,22 +119,14 @@ impl message::Message<RegistryUpdated> for OnlineHistory {
         let timestamp = Self::timestamp();
         let record = match msg {
             RegistryUpdated::ComponentAdded(data) => {
-                online::HistoryRecord::ComponentSet(online::ComponentSetHistoryRecord {
+                online::HistoryRecord::ComponentSet(online::ComponentHistoryRecord {
                     timestamp,
                     instance_name: Self::instance_name(data.instance()),
                     component_id: data.component_id().to_owned(),
-                    states: Some(
-                        data.plugin()
-                            .members()
-                            .iter()
-                            .filter(|(_, member)| member.member_type() == MemberType::State)
-                            .map(|(name, _)| (name.clone(), serde_json::Value::Null))
-                            .collect(),
-                    ),
                 })
             }
             RegistryUpdated::ComponentRemoved(data) => {
-                online::HistoryRecord::ComponentClear(online::ComponentClearHistoryRecord {
+                online::HistoryRecord::ComponentClear(online::ComponentHistoryRecord {
                     timestamp,
                     instance_name: Self::instance_name(data.instance()),
                     component_id: data.component_id().to_owned(),

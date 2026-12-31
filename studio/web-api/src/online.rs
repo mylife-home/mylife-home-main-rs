@@ -197,8 +197,8 @@ register_ts!(ComponentAction);
 pub enum HistoryRecord {
     InstanceSet(InstanceHistoryRecord),
     InstanceClear(InstanceHistoryRecord),
-    ComponentSet(ComponentSetHistoryRecord),
-    ComponentClear(ComponentClearHistoryRecord),
+    ComponentSet(ComponentHistoryRecord),
+    ComponentClear(ComponentHistoryRecord),
     StateSet(StateHistoryRecord),
 }
 
@@ -218,29 +218,14 @@ register_ts!(InstanceHistoryRecord);
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export_to = "online.ts")]
 #[serde(rename_all = "camelCase")]
-pub struct ComponentSetHistoryRecord {
-    #[ts(type = "number")]
-    pub timestamp: i64,
-    pub instance_name: String,
-    pub component_id: String,
-    /// present only for component-set records that carry state
-    #[ts(type = "{ [name: string]: any } | null")]
-    pub states: Option<HashMap<String, serde_json::Value>>,
-}
-
-register_ts!(ComponentSetHistoryRecord);
-
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
-#[ts(export_to = "online.ts")]
-#[serde(rename_all = "camelCase")]
-pub struct ComponentClearHistoryRecord {
+pub struct ComponentHistoryRecord {
     #[ts(type = "number")]
     pub timestamp: i64,
     pub instance_name: String,
     pub component_id: String,
 }
 
-register_ts!(ComponentClearHistoryRecord);
+register_ts!(ComponentHistoryRecord);
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export_to = "online.ts")]

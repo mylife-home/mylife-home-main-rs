@@ -8,7 +8,7 @@ const MAX_ITEMS = 100;
 const START = 1_000_000;
 
 const target = { instanceName: 'inst', componentId: 'clim' };
-const arrival = (time: number) => ({ type: 'component-set' as const, timestamp: START + time, ...target, states: { mode: null, temp: null } });
+const arrival = (time: number) => ({ type: 'component-set' as const, timestamp: START + time, ...target });
 const departure = (time: number) => ({ type: 'component-clear' as const, timestamp: START + time, ...target });
 const change = (time: number, stateName: string, stateValue: any) => ({ type: 'state-set' as const, timestamp: START + time, ...target, stateName, stateValue });
 
