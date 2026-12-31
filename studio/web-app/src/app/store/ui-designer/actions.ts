@@ -348,7 +348,8 @@ export const moveTemplateInstance = createProjectCall(templateInstanceMoved, {
       return templateInstanceId;
     },
     valueMerger(prevValue, newValue) {
-      return { ...prevValue, ...newValue };
+      // null = axis not changed
+      return { ...newValue, x: newValue.x ?? prevValue.x, y: newValue.y ?? prevValue.y };
     }
   },
 });

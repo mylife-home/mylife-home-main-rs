@@ -143,7 +143,7 @@ export function makeGetResourceUsage() {
         const window = windows[wid];
 
         if (window.backgroundResource === resourceId) {
-          usage.push([{ type: 'window', id: wid }]);
+          usage.push([{ type: 'window', id: window.windowId }]);
         }
 
         fillViewResourceUsage('window', window.windowId, window, controls, resourceId, usage);
@@ -165,7 +165,7 @@ function fillViewResourceUsage(viewType: UiViewType, viewId: string, view: UiVie
     if (isResourceUsedByControl(control, resourceId)) {
       usage.push([
         { type: viewType, id: viewId },
-        { type: 'control', id: cid },
+        { type: 'control', id: control.controlId },
       ]);
     }
   }
@@ -286,7 +286,7 @@ export function makeGetStyleUsage() {
         const window = windows[wid];
 
         if (window.style.includes(styleId)) {
-          usage.push([{ type: 'window', id: wid }]);
+          usage.push([{ type: 'window', id: window.windowId }]);
         }
 
         fillViewStyleUsage('window', window.windowId, window, controls, styleId, usage);
@@ -308,7 +308,7 @@ function fillViewStyleUsage(viewType: UiViewType, viewId: string, view: UiView, 
     if (control.style.includes(styleId)) {
       usage.push([
         { type: viewType, id: viewId },
-        { type: 'control', id: cid },
+        { type: 'control', id: control.controlId },
       ]);
     }
   }
@@ -342,6 +342,7 @@ export function makeGetTemplateCandidateExports() {
           for (const { memberType, valueType } of Object.values(plugin.members)) {
           const hash = `${memberType}:${valueType}`;
           if (!set.has(hash)) {
+            set.add(hash);
             list.push({ memberType, valueType });
           }
         }

@@ -315,6 +315,8 @@ function getNodeTitle(node: Node): string | undefined {
       switch ((node as ObjectTypeNode).objectType) {
         case 'plugin': 
           return 'Plugins';
+        case 'template':
+          return 'Templates';
         case 'component': 
           return 'Composants';
       }
