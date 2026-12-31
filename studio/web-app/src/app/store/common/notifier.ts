@@ -54,6 +54,7 @@ export function createNotifier<TUpdateData, TUpdate>({ notificationType, startNo
             if (connected) {
               await socket.call(stopNotifierService, { notifierId });
             }
+            batcher.clear(); // else the last updates would be applied on the cleared store
             dispatch(clearNotification());
           }
         } catch (error) {

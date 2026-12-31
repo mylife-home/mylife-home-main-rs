@@ -36,3 +36,14 @@ test('emits nothing when there is no item', () => {
   mock.timers.tick(DELAY * 3);
   assert.deepEqual(batches, [[1]]);
 });
+
+test('does not emit the items dropped, and restarts the delay', () => {
+  batcher.add(1);
+  mock.timers.tick(DELAY / 2);
+  batcher.clear();
+  batcher.add(2);
+  mock.timers.tick(DELAY / 2);
+  assert.deepEqual(batches, []);
+  mock.timers.tick(DELAY / 2);
+  assert.deepEqual(batches, [[2]]);
+});
