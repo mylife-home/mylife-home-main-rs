@@ -1,10 +1,10 @@
 import { FunctionComponent } from 'react';
-import { styled } from '@mui/material/styles';
 import Chip from '@mui/material/Chip';
 import LinearProgress from '@mui/material/LinearProgress';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 
+import CriteriaBar, { CriteriaChips, CriteriaSummary } from '../lib/criteria-bar';
 import DebouncedTextField from '../lib/debounced-text-field';
 import { VersionGroup } from './versions';
 
@@ -33,41 +33,15 @@ interface CriteriaProps {
   count: number; // shown instances
 }
 
-const Root = styled('div')(({ theme }) => ({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  columnGap: theme.spacing(6),
-  rowGap: theme.spacing(1),
-  padding: theme.spacing(1, 4),
-}));
-
-const Groups = styled('div')(({ theme }) => ({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: theme.spacing(2),
-}));
-
-const Summary = styled('div')(({ theme }) => ({
-  marginLeft: 'auto',
-  display: 'flex',
-  alignItems: 'center',
-  gap: theme.spacing(2),
-
-  '& .MuiLinearProgress-root': {
-    width: 160,
-  },
-}));
-
 const Criteria: FunctionComponent<CriteriaProps> = ({ criteria, onChange, options, versionGroups, count }) => (
-  <Root>
+  <CriteriaBar>
     <DebouncedTextField label="Rechercher" sx={{ width: '25ch' }} value={criteria.text} onChange={text => onChange({ text })} />
     <Selector label="Type" emptyLabel="Tous" options={options.types} value={criteria.type} onChange={type => onChange({ type })} />
     <Selector label="Matériel" emptyLabel="Tous" options={options.hardwares} value={criteria.hardware} onChange={hardware => onChange({ hardware })} />
     <Selector label="Fonctionnalité" emptyLabel="Toutes" options={options.capabilities} value={criteria.capability} onChange={capability => onChange({ capability })} />
     <Selector label="Suivre une version" emptyLabel="-" options={options.versionNames} value={criteria.followed} onChange={followed => onChange({ followed, versionGroup: null })} />
 
-    <Groups>
+    <CriteriaChips>
       {versionGroups.map(group => (
         <VersionGroupChip
           key={group.key}
@@ -76,16 +50,16 @@ const Criteria: FunctionComponent<CriteriaProps> = ({ criteria, onChange, option
           onSelect={selected => onChange({ versionGroup: selected ? group.key : null })}
         />
       ))}
-    </Groups>
+    </CriteriaChips>
 
-    <Summary>
+    <CriteriaSummary>
       {versionGroups.some(group => group.upToDate !== null) ? (
         <Progress groups={versionGroups} />
       ) : (
         <span>{count} {count > 1 ? 'instances' : 'instance'}</span>
       )}
-    </Summary>
-  </Root>
+    </CriteriaSummary>
+  </CriteriaBar>
 );
 
 export default Criteria;
@@ -132,7 +106,7 @@ const Progress: FunctionComponent<{ groups: VersionGroup[] }> = ({ groups }) => 
   return (
     <>
       <span>{done} / {total} à jour</span>
-      <LinearProgress variant="determinate" color="success" value={100 * done / total} />
+      <LinearProgress variant="determinate" color="success" value={100 * done / total} sx={{ width: 160 }} />
     </>
   );
 };

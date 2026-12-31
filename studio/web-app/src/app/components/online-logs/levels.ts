@@ -16,29 +16,9 @@ export const levels: readonly Level[] = [
   { id: 'trace', value: 10, description: 'Logging from external libraries used by your app or very detailed application logging.' },
 ];
 
-const levelsById = indexBy(levels, level => level.id);
-const levelsByValue = indexBy(levels, level => level.value);
+const levelsByValue = new Map(levels.map(level => [level.value, level]));
 
-export const getLevelById = (id: string) => mapGet(levelsById, id);
 export const findLevelByValue = (value: number) => levelsByValue.get(value);
-
-function indexBy<Item, Key>(array: readonly Item[], selector: (item: Item) => Key) {
-  const map = new Map<Key, Item>();
-  for (const item of array) {
-    const key = selector(item);
-    map.set(key, item);
-  }
-
-  return map;
-}
-
-function mapGet<Key, Value>(map: Map<Key, Value>, key: Key) {
-  const value = map.get(key);
-  if(value === undefined) {
-    throw new Error(`Item with key '${key}' not found`);
-  }
-  return value;
-}
 
 const LEVEL_COLORS: Record<string, string> = {
   error: '#cd3131', // red
@@ -48,11 +28,15 @@ const LEVEL_COLORS: Record<string, string> = {
   trace: '#555555', // white
 };
 
-export function getLevelStyle(theme: Theme, level: Level | undefined): CSSObject {
-  if (level?.id === 'fatal') {
+export function getLevelColor(theme: Theme, level: Level) {
+  return LEVEL_COLORS[level.id] ?? theme.palette.text.primary;
+}
+
+export function getLevelStyle(theme: Theme, level: Level): CSSObject {
+  if (level.id === 'fatal') {
     // inverse
     return { color: theme.palette.background.default, background: theme.palette.text.primary };
   }
 
-  return { color: level && LEVEL_COLORS[level.id] };
+  return { color: getLevelColor(theme, level) };
 }

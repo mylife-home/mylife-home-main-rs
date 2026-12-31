@@ -12,7 +12,7 @@ use thiserror::Error;
 use crate::web::{DispatcherBuilder, NotifierManager, ServiceRequest, SessionEvent};
 
 const LOGGING_NAME: &str = "logging";
-const LOG_BUFFER_SIZE: usize = 1000;
+const LOG_BUFFER_SIZE: usize = 10_000;
 
 pub async fn init(actors: &mut SpawnedActors, dispatcher: &mut DispatcherBuilder) {
     let (logging, _) = SpawnedActor::start::<Logging>(()).await;

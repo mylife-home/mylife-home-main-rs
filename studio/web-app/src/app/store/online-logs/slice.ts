@@ -1,15 +1,12 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { AppThunk } from '../types';
-import { downloadLogs } from './download';
-import { getItems } from './selectors';
-import { OnlineLogsState, LogItem } from './types';
+import { createSlice, original, PayloadAction } from '@reduxjs/toolkit';
+import { LogItem, OnlineLogsState } from './types';
 
 const initialState: OnlineLogsState = {
   notifierId: null,
   items: []
 };
 
-const MAX_LOGS = 1000; // should match backend
+const MAX_LOGS = 10000; // should match backend
 
 const slice = createSlice({
   name: 'online-logs',
@@ -25,18 +22,15 @@ const slice = createSlice({
     },
 
     addLogItems(state, action: PayloadAction<LogItem[]>) {
-      for (const item of action.payload) {
-        if (state.items.length === MAX_LOGS) {
-          state.items.shift();
-        }
+      // From the original, as changing a long list through the draft is slow
+      state.items = original(state)!.items.concat(action.payload).slice(-MAX_LOGS);
+    },
 
-        state.items.push(item);
-      }
+    clearLogItems(state) {
+      state.items = [];
     },
   },
 });
 
-export const { setNotification, clearNotification, addLogItems } = slice.actions;
+export const { setNotification, clearNotification, addLogItems, clearLogItems } = slice.actions;
 export default slice.reducer;
-
-export const downloadFile = ({ type }: { type: 'csv' | 'jsonl' }): AppThunk<void> => (dispatch, getState) => downloadLogs(type, getItems(getState()));

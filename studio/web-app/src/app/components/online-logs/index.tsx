@@ -1,14 +1,16 @@
 import { FunctionComponent, useMemo, useState } from 'react';
-import { styled } from '@mui/material/styles';
 import { useSelector } from 'react-redux';
-import { isMatch } from 'matcher';
 
-import { useAction } from '../lib/use-actions';
-import { downloadFile } from '../../store/online-logs/slice';
+import { styled } from '@mui/material/styles';
+import Divider from '@mui/material/Divider';
+
+import { matchTextFilter } from '../lib/text-filter';
+import { useAppDispatch } from '../lib/use-app-dispatch';
+import { downloadLogs } from '../../store/online-logs/download';
 import { getItems } from '../../store/online-logs/selectors';
+import { clearLogItems } from '../../store/online-logs/slice';
 import Criteria, { CriteriaDefinition } from './criteria';
-import Console from './console';
-import Table from './table';
+import List from './list';
 
 const Root = styled('div')({
   position: 'absolute',
@@ -18,81 +20,59 @@ const Root = styled('div')({
   bottom: 0,
   display: 'flex',
   flexDirection: 'column',
-
-  // The console or the table
-  '& > :last-child': {
-    flex: 1,
-  },
 });
 
 const defaultCriteria: CriteriaDefinition = {
-  name: null,
-  instance: null,
-  message: null,
-  error: null,
-  levelMin: null,
-  levelMax: null,
-  display: 'console',
+  instance: '',
+  name: '',
+  message: '',
+  levels: [],
 };
 
 const OnlineLogs: FunctionComponent = () => {
+  const dispatch = useAppDispatch();
   const [criteria, setCriteria] = useState(defaultCriteria);
-  const data = useData(criteria);
-  const download = useAction(downloadFile);
+  const { items, levelCounts } = useData(criteria);
 
   return (
     <Root>
-      <Criteria criteria={criteria} setCriteria={setCriteria} onDownload={type => download({ type })}/>
+      <Criteria
+        criteria={criteria}
+        onChange={changes => setCriteria(prevState => ({ ...prevState, ...changes }))}
+        levelCounts={levelCounts}
+        count={items.length}
+        onClear={() => dispatch(clearLogItems())}
+        onDownload={type => downloadLogs(type, items)}
+      />
 
-      {criteria.display === 'console' && (
-        <Console data={data} />
-      )}
+      <Divider />
 
-      {criteria.display === 'table' && (
-        <Table data={data} />
-      )}
+      <List items={items} />
     </Root>
   );
 };
 
 export default OnlineLogs;
 
-function useConnect() {
-  return {
-    data: useSelector(getItems)
-  };
-}
+function useData({ instance, name, message, levels }: CriteriaDefinition) {
+  const all = useSelector(getItems);
 
-function useData({ name, instance, message, error, levelMin, levelMax }: CriteriaDefinition) {
-  const { data } = useConnect();
+  const matching = useMemo(() => all.filter(item =>
+    (!instance || matchTextFilter(item.instanceName, instance)) &&
+    (!name || matchTextFilter(item.name, name)) &&
+    (!message || matchTextFilter(item.msg, message) || (!!item.err && matchTextFilter(item.err.message, message)))
+  ), [all, instance, name, message]);
 
-  return useMemo(() => {
-    let items = data;
-
-    if (name) {
-      items = items.filter(item => isMatch(item.name, name));
+  const levelCounts = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const { level } of matching) {
+      counts.set(level, (counts.get(level) ?? 0) + 1);
     }
 
-    if (instance) {
-      items = items.filter(item => isMatch(item.instanceName, instance));
-    }
+    return counts;
+  }, [matching]);
 
-    if (message) {
-      items = items.filter(item => isMatch(item.msg, message));
-    }
-    
-    if (error !== null) {
-      items = items.filter(item => !!item.err === error);
-    }
+  const items = useMemo(() => levels.length ? matching.filter(item => levels.includes(item.level)) : matching, [matching, levels]);
 
-    if (levelMin !== null) {
-      items = items.filter(item => item.level >= levelMin);
-    }
-
-    if (levelMax !== null) {
-      items = items.filter(item => item.level <= levelMax);
-    }
-
-    return items;
-  }, [data, name, instance, message, error, levelMin, levelMax]);
+  return { items, levelCounts };
 }
