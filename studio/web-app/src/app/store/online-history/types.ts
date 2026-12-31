@@ -1,42 +1,53 @@
-import { Table } from '../common/types';
+export type HistoryItem = InstanceHistoryItem | ComponentHistoryItem | StateHistoryItem;
+export type HistoryItemType = HistoryItem['type'];
 
-export interface OnlineHistoryState {
-  notifierId: string | null;
-  items: Table<HistoryItem>;
+interface BaseHistoryItem {
+  id: number; // grows with time
+  timestamp: number;
+  instanceName: string;
 }
 
-export type HistoryItemType = 'instance-set' | 'instance-clear' | 'component-set' | 'component-clear' | 'state-set';
-
-export interface HistoryItem {
-  id: string;
-  timestamp: Date;
-  type: HistoryItemType;
-}
-
-export interface InstanceHistoryItem extends HistoryItem {
+export interface InstanceHistoryItem extends BaseHistoryItem {
   type: 'instance-set' | 'instance-clear';
-  instanceName: string;
 }
 
-export interface ComponentHistoryItem extends HistoryItem {
+export interface ComponentHistoryItem extends BaseHistoryItem {
   type: 'component-set' | 'component-clear';
-  instanceName: string;
   componentId: string;
+  values: ArrivalValue[]; // received with the arrival, ordered by name
 }
 
-export interface StateHistoryItem extends HistoryItem {
+export interface ArrivalValue {
+  name: string;
+  value: any;
+}
+
+export interface StateHistoryItem extends BaseHistoryItem {
   type: 'state-set';
-  instanceName: string;
   componentId: string;
   stateName: string;
-  stateValue: any;
-  initial: boolean;
-  previousItemId?: string; // previous state history item change of this state (if initial === false)
+  value: any;
+  previous: StateValue | null; // null for the first value known
 }
 
-export interface CriteriaDefinition {
-  types: HistoryItemType[] | null;
-  instance: string | null;
-  component: string | null;
-  state: string | null;
+export interface StateValue {
+  value: any;
+  changedAt: number;
+  receivedAt: number; // after changedAt if the same value was received again
+}
+
+/** What is known of a component after the last item */
+export interface ComponentStatus {
+  arrival: { id: number; timestamp: number } | null; // null if it arrived before the history
+  states: { [name: string]: StateValue };
+}
+
+export interface History {
+  nextId: number;
+  items: HistoryItem[]; // the newest last
+  components: { [key: string]: ComponentStatus }; // by instance:component
+}
+
+export interface OnlineHistoryState extends History {
+  notifierId: string | null;
 }

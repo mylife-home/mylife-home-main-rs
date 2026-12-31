@@ -1,149 +1,217 @@
-import { FunctionComponent } from 'react';
-import { useSelector } from 'react-redux';
-import { TableCellDataGetterParams } from 'react-virtualized';
-import Tooltip from '@mui/material/Tooltip';
+import { FunctionComponent, memo, MouseEvent } from 'react';
+import { styled } from '@mui/material/styles';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 
 import { humanizeDuration } from '../lib/durations';
-import VirtualizedTable, { ColumnDefinition } from '../lib/virtualized-table';
-import { AppState } from '../../store/types';
-import { ComponentHistoryItem, HistoryItem, InstanceHistoryItem, StateHistoryItem } from '../../store/online-history/types';
-import { getItem } from '../../store/online-history/selectors';
-import { TypeIcon, TypeLabel } from './types';
+import { isUnchanged } from '../../store/online-history/history';
+import { ComponentHistoryItem, HistoryItem, StateHistoryItem } from '../../store/online-history/types';
+import { getTypeLabel, TypeIcon } from './types';
+import { ROW_HEIGHT, useScroll } from './use-scroll';
 
-const List: FunctionComponent<{ itemsIds: string[]; }> = ({ itemsIds }) => (
-  <VirtualizedTable data={itemsIds} columns={columns} />
-);
+const Root = styled('div')({
+  flex: 1,
+  minHeight: 0,
+  position: 'relative',
+});
 
-export default List;
+const Scroller = styled(TableContainer)(({ theme }) => ({
+  height: '100%',
+  overflowAnchor: 'none', // useScroll does it
 
-const Type: FunctionComponent<{ id: string }> = ({ id }) => {
-  const item = useItem(id);
+  '& .MuiTable-root': {
+    tableLayout: 'fixed',
+  },
+
+  '& .MuiTableCell-root': {
+    height: ROW_HEIGHT,
+    paddingTop: 0,
+    paddingBottom: 0,
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  },
+
+  '& .spacer .MuiTableCell-root': {
+    border: 0,
+  },
+
+  '& .type': { width: theme.spacing(14) },
+  '& .time': { width: theme.spacing(33) },
+  '& .instance': { width: '16%' },
+  '& .component': { width: '18%' },
+  '& .state': { width: '14%' },
+
+  '& .MuiTableCell-root .MuiSvgIcon-root': {
+    display: 'block',
+    fontSize: 16,
+  },
+
+  '& .MuiLink-root': {
+    maxWidth: '100%',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    fontSize: 'inherit',
+  },
+
+  '& .secondary': {
+    color: theme.palette.text.secondary,
+  },
+
+  '& .new-value': {
+    fontWeight: theme.typography.fontWeightMedium,
+  },
+
+  '& .arrival': {
+    color: theme.palette.success.main,
+  },
+
+  '& .departure': {
+    color: theme.palette.error.main,
+  },
+}));
+
+const StartButton = styled(Button)(({ theme }) => ({
+  position: 'absolute',
+  top: `calc(${ROW_HEIGHT}px + ${theme.spacing(2)})`, // under the header
+  left: '50%',
+  transform: 'translateX(-50%)',
+  borderRadius: theme.spacing(4),
+  textTransform: 'none',
+}));
+
+/** A click shows the history of this instance or this component */
+export type ListTarget = { instance: string } | { component: string };
+
+interface ListProps {
+  items: HistoryItem[]; // the newest first
+  onSelect: (target: ListTarget) => void; // must be stable
+}
+
+const List: FunctionComponent<ListProps> = ({ items, onSelect }) => {
+  const { scrollerRef, start, end, newCount, handleScroll, goToStart } = useScroll(items);
 
   return (
-    <Tooltip title={<TypeLabel type={item.type} />}>
-      <div>
-        <TypeIcon type={item.type} />
-      </div>
-    </Tooltip>
+    <Root>
+      <Scroller ref={scrollerRef} onScroll={handleScroll}>
+        <Table stickyHeader>
+
+          <colgroup>
+            <col className="type" />
+            <col className="time" />
+            <col className="instance" />
+            <col className="component" />
+            <col className="state" />
+            <col />
+          </colgroup>
+
+          <TableHead>
+            <TableRow>
+              <TableCell />
+              <TableCell>{'Date/Heure'}</TableCell>
+              <TableCell>{'Instance'}</TableCell>
+              <TableCell>{'Composant'}</TableCell>
+              <TableCell>{'État'}</TableCell>
+              <TableCell>{'Valeur'}</TableCell>
+            </TableRow>
+          </TableHead>
+
+          <TableBody>
+            <Spacer rows={start} />
+            {items.slice(start, end).map(item => (
+              <Row key={item.id} item={item} onSelect={onSelect} />
+            ))}
+            <Spacer rows={items.length - end} />
+          </TableBody>
+
+        </Table>
+      </Scroller>
+
+      {newCount !== null && (
+        <StartButton variant="contained" color="primary" startIcon={<ArrowUpwardIcon />} onClick={goToStart}>
+          {newCount === 0 ? 'Revenir au début' : newCount === 1 ? '1 nouvelle ligne' : `${newCount} nouvelles lignes`}
+        </StartButton>
+      )}
+    </Root>
   );
 };
 
-const Timestamp: FunctionComponent<{ id: string; }> = ({ id }) => {
-  const item = useItem(id);
-  const value = item.timestamp.toLocaleString('fr-FR');
-  return (<>{value}</>);
-};
+export default List;
 
-const InstanceName: FunctionComponent<{ id: string; }> = ({ id }) => {
-  const item = useItem(id);
+/** Takes the place of the rows which are not drawn */
+const Spacer: FunctionComponent<{ rows: number }> = ({ rows }) => rows > 0 && (
+  <TableRow className="spacer">
+    <TableCell colSpan={6} style={{ height: rows * ROW_HEIGHT }} />
+  </TableRow>
+);
 
+const TIME_FORMAT: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+const timeFormat = new Intl.DateTimeFormat('fr-FR', TIME_FORMAT);
+const fullTimeFormat = new Intl.DateTimeFormat('fr-FR', { ...TIME_FORMAT, year: 'numeric' });
+
+const Row = memo<{ item: HistoryItem; onSelect: (target: ListTarget) => void }>(({ item, onSelect }) => (
+  <TableRow hover>
+    <TableCell title={getTypeLabel(item.type)}><TypeIcon type={item.type} /></TableCell>
+    <TableCell className="secondary" title={fullTimeFormat.format(item.timestamp)}>{timeFormat.format(item.timestamp)}</TableCell>
+    <TableCell><FilterLink text={item.instanceName} onClick={() => onSelect({ instance: item.instanceName })} /></TableCell>
+    <TableCell>
+      {'componentId' in item && <FilterLink text={item.componentId} onClick={() => onSelect({ component: item.componentId })} />}
+    </TableCell>
+    <Details item={item} />
+  </TableRow>
+));
+
+const FilterLink: FunctionComponent<{ text: string; onClick: (e: MouseEvent) => void }> = ({ text, onClick }) => (
+  <Link component="button" variant="body2" align="left" color="inherit" underline="hover" title={text} onClick={onClick}>{text}</Link>
+);
+
+const Details: FunctionComponent<{ item: HistoryItem }> = ({ item }) => {
   switch (item.type) {
     case 'instance-set':
-    case 'instance-clear':
-      return (<>{(item as InstanceHistoryItem).instanceName}</>);
+      return <><TableCell className="arrival">{getTypeLabel(item.type)}</TableCell><TableCell /></>;
     case 'component-set':
-    case 'component-clear':
-      return (<>{(item as ComponentHistoryItem).instanceName}</>);
-    case 'state-set':
-      return (<>{(item as StateHistoryItem).instanceName}</>);
-  }
-};
-
-const ComponentId: FunctionComponent<{ id: string; }> = ({ id }) => {
-  const item = useItem(id);
-
-  switch (item.type) {
-    case 'instance-set':
+      return <><TableCell className="arrival">{getTypeLabel(item.type)}</TableCell><ArrivalValues item={item} /></>;
     case 'instance-clear':
-      return null;
-    case 'component-set':
     case 'component-clear':
-      return (<>{(item as ComponentHistoryItem).componentId}</>);
+      return <><TableCell className="departure">{getTypeLabel(item.type)}</TableCell><TableCell /></>;
     case 'state-set':
-      return (<>{(item as StateHistoryItem).componentId}</>);
+      return <><TableCell title={item.stateName}>{item.stateName}</TableCell><StateChange item={item} /></>;
   }
 };
 
-const StateName: FunctionComponent<{ id: string; }> = ({ id }) => {
-  const item = useItem(id);
+const ArrivalValues: FunctionComponent<{ item: ComponentHistoryItem }> = ({ item: { values } }) => (
+  <TableCell title={values.map(({ name, value }) => `${name} : ${JSON.stringify(value)}`).join('\n')}>
+    {values.map(({ name, value }, index) => (
+      <span key={name}>
+        <span className="secondary">{index > 0 && ' · '}{name} </span>
+        {JSON.stringify(value)}
+      </span>
+    ))}
+  </TableCell>
+);
 
-  if (item.type !== 'state-set') {
-    return null;
-  }
+const StateChange: FunctionComponent<{ item: StateHistoryItem }> = ({ item }) => {
+  const { timestamp, value, previous } = item;
+  const unchanged = isUnchanged(item);
 
-  const typedItem = item as StateHistoryItem;
-  return (<>{typedItem.stateName}</>);
+  return (
+    <TableCell>
+      {previous && !unchanged && <span className="secondary">{JSON.stringify(previous.value)} → </span>}
+      <span className={unchanged ? undefined : 'new-value'}>{JSON.stringify(value)}</span>
+      {previous && (
+        <span className="secondary">
+          {unchanged
+            ? ` · inchangée, reçue après ${humanizeDuration(timestamp - previous.receivedAt)}`
+            : ` · après ${humanizeDuration(timestamp - previous.changedAt)}`}
+        </span>
+      )}
+    </TableCell>
+  );
 };
-
-const StateValue: FunctionComponent<{ id: string; }> = ({ id }) => {
-  const item = useItem(id);
-
-  if (item.type !== 'state-set') {
-    return null;
-  }
-
-  const typedItem = item as StateHistoryItem;
-  const value = JSON.stringify(typedItem.stateValue);
-  return (<>{value}</>);
-};
-
-const PreviousValue: FunctionComponent<{ id: string; }> = ({ id }) => {
-  const { previousItem } = useStateItemAndPrev(id);
-
-  if (!previousItem) {
-    return null;
-  }
-
-  const value = JSON.stringify(previousItem.stateValue);
-  return (<>{value}</>);
-};
-
-const ValueDuration: FunctionComponent<{ id: string; }> = ({ id }) => {
-  const { item, previousItem } = useStateItemAndPrev(id);
-
-  if (!item || !previousItem) {
-    return null;
-  }
-
-  const duration = item.timestamp.valueOf() - previousItem.timestamp.valueOf();
-  const value = humanizeDuration(duration);
-  return (<>{value}</>);
-};
-
-const renderers = {
-  type: (id: string) => (<Type id={id} />),
-  timestamp: (id: string) => (<Timestamp id={id} />),
-  instanceName: (id: string) => (<InstanceName id={id} />),
-  componentId: (id: string) => (<ComponentId id={id} />),
-  stateName: (id: string) => (<StateName id={id} />),
-  stateValue: (id: string) => (<StateValue id={id} />),
-  previousValue: (id: string) => (<PreviousValue id={id} />),
-  valueDuration: (id: string) => (<ValueDuration id={id} />),
-};
-
-const cellDataGetter = ({ rowData }: TableCellDataGetterParams) => rowData;
-
-const columns: ColumnDefinition[] = [
-  { dataKey: 'type', width: 50, headerRenderer: 'Type', cellDataGetter, cellRenderer: renderers.type },
-  { dataKey: 'timestamp', width: 150, headerRenderer: 'Date/Heure', cellDataGetter, cellRenderer: renderers.timestamp },
-  { dataKey: 'instanceName', headerRenderer: 'Instance', cellDataGetter, cellRenderer: renderers.instanceName },
-  { dataKey: 'componentId', headerRenderer: 'Composant', cellDataGetter, cellRenderer: renderers.componentId },
-  { dataKey: 'stateName', headerRenderer: 'État', cellDataGetter, cellRenderer: renderers.stateName },
-  { dataKey: 'stateValue', headerRenderer: 'Nouvelle valeur', cellDataGetter, cellRenderer: renderers.stateValue },
-  { dataKey: 'previousValue', headerRenderer: 'Ancienne valeur', cellDataGetter, cellRenderer: renderers.previousValue },
-  { dataKey: 'valueDuration', headerRenderer: 'Durée', cellDataGetter, cellRenderer: renderers.valueDuration },
-];
-
-function useItem(id: string): HistoryItem;
-function useItem(id: string | null): HistoryItem | null;
-function useItem(id: string | null) {
-  return useSelector((appState: AppState) => id ? getItem(appState, id) : null);
-}
-
-function useStateItemAndPrev(id: string) {
-  const rawItem = useItem(id);
-  const item = rawItem.type === 'state-set' ? rawItem as StateHistoryItem : null;
-  const prevItemId = item && item.previousItemId || null;
-  const previousItem = useItem(prevItemId) as StateHistoryItem | null; // cannot call this in a if
-  return { item, previousItem };
-}

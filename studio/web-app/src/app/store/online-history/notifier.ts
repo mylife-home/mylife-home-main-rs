@@ -1,7 +1,6 @@
-import type { ComponentSetHistoryRecord, HistoryRecord, StateHistoryRecord } from '../../api/online';
-import { setNotification, clearNotification, addHistoryItems } from './slice';
+import type { HistoryRecord } from '../../api/online';
+import { setNotification, clearNotification, addHistoryRecords } from './slice';
 import { hasOnlineHistoryTab, getNotifierId } from './selectors';
-import { HistoryItem, StateHistoryItem, ComponentHistoryItem } from './types';
 import { createNotifier } from '../common/notifier';
 
 export default createNotifier({
@@ -12,42 +11,6 @@ export default createNotifier({
   hasTypedTab: hasOnlineHistoryTab,
   setNotification,
   clearNotification,
-  applyUpdates: addHistoryItems,
-  parseUpdate: parseHistoryRecord,
+  applyUpdates: addHistoryRecords,
+  parseUpdate: (record: HistoryRecord) => record,
 });
-
-let idGenerator = 0;
-
-function parseHistoryRecord(record: HistoryRecord): HistoryItem[] {
-  switch (record.type) {
-    case 'component-set': {
-      const { timestamp, states, ...data } = record as ComponentSetHistoryRecord;
-      const result: HistoryItem[] = [];
-
-      result.push({ ...data, id: `${++idGenerator}`, timestamp: new Date(record.timestamp) } as ComponentHistoryItem);
-      for (const [stateName, stateValue] of Object.entries(states ?? {})) {
-        result.push({
-          id: `${++idGenerator}`,
-          timestamp: new Date(record.timestamp),
-          type: 'state-set',
-          instanceName: data.instanceName,
-          componentId: data.componentId,
-          stateName, stateValue,
-          initial: true
-        } as StateHistoryItem);
-      }
-
-      return result;
-    }
-
-    case 'state-set': {
-      const { timestamp, ...data } = record as StateHistoryRecord;
-      return [{ ...data, id: `${++idGenerator}`, timestamp: new Date(record.timestamp), initial: false } as StateHistoryItem];
-    }
-
-    default: {
-      const { timestamp, ...data } = record;
-      return [{ ...data, id: `${++idGenerator}`, timestamp: new Date(record.timestamp) }];
-    }
-  }
-}

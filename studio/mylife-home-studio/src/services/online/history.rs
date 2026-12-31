@@ -16,7 +16,7 @@ use thiserror::Error;
 use crate::web::{DispatcherBuilder, NotifierManager, ServiceRequest, SessionEvent};
 
 const ONLINE_HISTORY_NAME: &str = "online-history";
-const HISTORY_SIZE: usize = 1000;
+const HISTORY_SIZE: usize = 10_000;
 
 pub async fn init(actors: &mut SpawnedActors, dispatcher: &mut DispatcherBuilder) {
     let (online_history, _) = SpawnedActor::start::<OnlineHistory>(()).await;

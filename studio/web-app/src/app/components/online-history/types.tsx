@@ -7,6 +7,28 @@ import ArrowLeftIcon from '@mui/icons-material/ArrowLeft';
 import { InstanceIcon, ComponentIcon, StateIcon } from '../lib/icons';
 import { HistoryItemType } from '../../store/online-history/types';
 
+/** What an item is about */
+export type Subject = 'instance' | 'component' | 'state';
+
+export const SUBJECTS: { id: Subject; label: string }[] = [
+  { id: 'instance', label: 'Instances' },
+  { id: 'component', label: 'Composants' },
+  { id: 'state', label: 'États' },
+];
+
+export function getSubject(type: HistoryItemType): Subject {
+  switch (type) {
+    case 'instance-set':
+    case 'instance-clear':
+      return 'instance';
+    case 'component-set':
+    case 'component-clear':
+      return 'component';
+    case 'state-set':
+      return 'state';
+  }
+}
+
 const BADGE_BY_MOVE = {
   set: { BadgeIcon: ArrowRightIcon, color: 'success.main' },
   clear: { BadgeIcon: ArrowLeftIcon, color: 'error.main' },
@@ -28,14 +50,9 @@ export const TypeIcon: FunctionComponent<{ type: HistoryItemType }> = ({ type })
   );
 };
 
-export const TypeLabel: FunctionComponent<{ type: HistoryItemType }> = ({ type }) => {
-  const { label } = getTypeInfos(type);
-  return (
-    <>
-      {label}
-    </>
-  )
-};
+export function getTypeLabel(type: HistoryItemType) {
+  return getTypeInfos(type).label;
+}
 
 function getTypeInfos(value: HistoryItemType): { Icon: typeof SvgIcon; move: 'set' | 'clear' | 'none'; label: string; } {
   switch (value) {
