@@ -1,10 +1,8 @@
 import { FunctionComponent } from 'react';
 import Chip from '@mui/material/Chip';
 import LinearProgress from '@mui/material/LinearProgress';
-import MenuItem from '@mui/material/MenuItem';
-import TextField from '@mui/material/TextField';
 
-import CriteriaBar, { CriteriaChips, CriteriaSummary } from '../lib/criteria-bar';
+import CriteriaBar, { CriteriaChips, CriteriaSelector, CriteriaSummary } from '../lib/criteria-bar';
 import DebouncedTextField from '../lib/debounced-text-field';
 import { VersionGroup } from './versions';
 
@@ -36,10 +34,10 @@ interface CriteriaProps {
 const Criteria: FunctionComponent<CriteriaProps> = ({ criteria, onChange, options, versionGroups, count }) => (
   <CriteriaBar>
     <DebouncedTextField label="Rechercher" sx={{ width: '25ch' }} value={criteria.text} onChange={text => onChange({ text })} />
-    <Selector label="Type" emptyLabel="Tous" options={options.types} value={criteria.type} onChange={type => onChange({ type })} />
-    <Selector label="Matériel" emptyLabel="Tous" options={options.hardwares} value={criteria.hardware} onChange={hardware => onChange({ hardware })} />
-    <Selector label="Fonctionnalité" emptyLabel="Toutes" options={options.capabilities} value={criteria.capability} onChange={capability => onChange({ capability })} />
-    <Selector label="Suivre une version" emptyLabel="-" options={options.versionNames} value={criteria.followed} onChange={followed => onChange({ followed, versionGroup: null })} />
+    <CriteriaSelector label="Type" emptyLabel="Tous" options={options.types} value={criteria.type} onChange={type => onChange({ type })} />
+    <CriteriaSelector label="Matériel" emptyLabel="Tous" options={options.hardwares} value={criteria.hardware} onChange={hardware => onChange({ hardware })} />
+    <CriteriaSelector label="Fonctionnalité" emptyLabel="Toutes" options={options.capabilities} value={criteria.capability} onChange={capability => onChange({ capability })} />
+    <CriteriaSelector label="Suivre une version" emptyLabel="-" options={options.versionNames} value={criteria.followed} onChange={followed => onChange({ followed, versionGroup: null })} />
 
     <CriteriaChips>
       {versionGroups.map(group => (
@@ -63,30 +61,6 @@ const Criteria: FunctionComponent<CriteriaProps> = ({ criteria, onChange, option
 );
 
 export default Criteria;
-
-interface SelectorProps {
-  label: string;
-  emptyLabel: string;
-  options: string[];
-  value: string | null;
-  onChange: (value: string | null) => void;
-}
-
-const Selector: FunctionComponent<SelectorProps> = ({ label, emptyLabel, options, value, onChange }) => (
-  <TextField
-    select
-    label={label}
-    sx={{ width: '20ch' }}
-    value={value ?? ''}
-    onChange={e => onChange(e.target.value || null)}
-    slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}
-  >
-    <MenuItem value="">{emptyLabel}</MenuItem>
-    {options.map(option => (
-      <MenuItem key={option} value={option}>{option}</MenuItem>
-    ))}
-  </TextField>
-);
 
 const VersionGroupChip: FunctionComponent<{ group: VersionGroup; selected: boolean; onSelect: (selected: boolean) => void }> = ({ group, selected, onSelect }) => (
   <Chip

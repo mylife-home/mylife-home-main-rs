@@ -1,80 +1,59 @@
 import { FunctionComponent } from 'react';
 import { useSelector } from 'react-redux';
 
-import Box from '@mui/material/Box';
-
 import { AppState } from '../../../store/types';
-import { type ConfigItem, Plugin, type Component } from '../../../store/online-components-view/types';
-import { getPlugin, getComponent, getState } from '../../../store/online-components-view/selectors';
-import { StateIcon, ActionIcon, ConfigIcon } from '../../lib/icons';
-import { Title, SectionDivider, SectionTitle, Count, NameValue } from './layout';
+import { getPlugin, getComponent } from '../../../store/online-components-view/selectors';
+import { StateIcon, ActionIcon } from '../../lib/icons';
+import { Selection } from '../common';
+import SelectionLink from '../selection-link';
+import StateValue from '../state-value';
+import { Title, Section, Fields, Info, Item } from './layout';
 import ExecuteComponentAction from './execute-component-action';
 
-const Component: FunctionComponent<{ id: string }> = ({ id }) => {
+const Component: FunctionComponent<{ id: string; onSelect: (selection: Selection) => void }> = ({ id, onSelect }) => {
   const component = useSelector((state: AppState) => getComponent(state, id));
   const plugin = useSelector((state: AppState) => getPlugin(state, component.plugin));
+  const { display, instance } = component;
+  const { stateIds, actionIds, members } = plugin;
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Title type="component" title={component.display} />
+    <>
+      <Title type="component" title={display} usage={plugin.usage} />
 
-      <NameValue name="ID" value={component.display} />
-      <NameValue name="Plugin" value={plugin.display} />
-      <NameValue name="Utilisation" value={plugin.usage} />
-      <NameValue name="Instance" value={component.instance} />
-      <NameValue name="Plugin version" value={plugin.version} />
+      <Fields>
+        <Info name="Instance" value={<SelectionLink target={{ type: 'instance', id: instance, display: instance }} onSelect={onSelect} />} />
+        <Info name="Plugin" value={<SelectionLink target={{ type: 'plugin', id: plugin.id, display: plugin.display }} onSelect={onSelect} />} />
+        <Info name="Version" value={plugin.version} />
+        {plugin.description && <Info name="Description" value={plugin.description} />}
+      </Fields>
 
-      <SectionDivider />
+      <Section icon={StateIcon} title="États" count={stateIds.length}>
+        {stateIds.map(name => (
+          // The key resets the value with the component, for it not to flash
+          <Item
+            key={`${id}:${name}`}
+            name={name}
+            valueType={members[name].valueType}
+            description={members[name].description}
+            value={<StateValue component={id} name={name} />}
+            strong
+          />
+        ))}
+      </Section>
 
-      <SectionTitle icon={ConfigIcon} value="Configuration" />
-
-      {plugin.configIds.map((id) => (
-        <ConfigItem key={id} component={component} plugin={plugin} id={id} />
-      ))}
-
-      <SectionDivider />
-
-      <SectionTitle icon={StateIcon} value="États" />
-
-      {plugin.stateIds.map((id) => (
-        <StateItem key={id} component={component} plugin={plugin} id={id} />
-      ))}
-
-      <SectionDivider />
-
-      <SectionTitle icon={ActionIcon} value="Actions" />
-
-      {plugin.actionIds.map((id) => (
-        <ActionItem key={id} component={component} plugin={plugin} id={id} />
-      ))}
-
-      <SectionDivider />
-
-      <Count value={plugin.components.length} singular="component" plural="components" />
-    </Box>
+      <Section icon={ActionIcon} title="Actions" count={actionIds.length}>
+        {actionIds.map(name => (
+          <Item
+            key={`${id}:${name}`}
+            name={name}
+            valueType={members[name].valueType}
+            description={members[name].description}
+            value={<ExecuteComponentAction componentId={display} action={name} valueType={members[name].valueType} />}
+          />
+        ))}
+      </Section>
+    </>
   );
 };
 
 export default Component;
-
-const ConfigItem: FunctionComponent<{ component: Component; plugin: Plugin; id: string }> = ({ component, plugin, id }) => {
-  const item = plugin.config[id];
-  return <NameValue name={id} value={`<unknown> (${item.valueType})`} />;
-};
-
-const StateItem: FunctionComponent<{ component: Component; plugin: Plugin; id: string }> = ({ component, plugin, id }) => {
-  const state = useSelector((state: AppState) => getState(state, `${component.id}:${id}`));
-  const item = plugin.members[id];
-  return <NameValue name={id} value={` ${JSON.stringify(state.value)} (${item.valueType})`} />;
-};
-
-const ActionItem: FunctionComponent<{ component: Component; plugin: Plugin; id: string }> = ({ component, plugin, id }) => {
-  const item = plugin.members[id];
-
-  return (
-    <>
-      <NameValue name={id} value={` (${item.valueType})`} />
-      <ExecuteComponentAction componentId={component.display} action={id} valueType={item.valueType} />
-    </>
-  );
-};

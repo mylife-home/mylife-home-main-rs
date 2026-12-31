@@ -1,17 +1,13 @@
-import SvgIcon from '@mui/material/SvgIcon';
+export type SelectionType = 'instance' | 'plugin' | 'component';
 
-import { InstanceIcon, PluginIcon, ComponentIcon, StateIcon } from '../lib/icons';
-
-export type NodeType = 'instance' | 'plugin' | 'component' | 'state';
-
+/** What the detail panel shows. It can go offline while it is selected */
 export interface Selection {
-  type: NodeType;
+  type: SelectionType;
   id: string;
+  display: string;
 }
 
-export const ICONS_BY_TYPE: { [type in NodeType]: typeof SvgIcon } = {
-  instance: InstanceIcon,
-  plugin: PluginIcon,
-  component: ComponentIcon,
-  state: StateIcon,
-};
+/** What a link can show */
+export interface LinkTarget extends Selection {
+  type: 'instance' | 'plugin';
+}

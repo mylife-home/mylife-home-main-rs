@@ -1,4 +1,5 @@
 import type { NamedInstanceInfo } from '../../store/online-instances-view/types';
+import { compareText } from '../lib/compare-text.ts'; // the extension is needed by the tests, run by Node
 
 const BUILD = 'build'; // build time of the ESPHome instances: 2026-12-31 14:10:12 +0100
 const MAIN_VERSIONS = ['esphome', 'mylife', BUILD, 'core', 'ui', 'studio', 'common']; // shown first
@@ -8,12 +9,6 @@ export interface VersionGroup {
   key: string;
   count: number;
   upToDate: boolean | null; // null if it has no meaning
-}
-
-const collator = new Intl.Collator('fr', { numeric: true }); // 2026.9 is before 2026.11
-
-export function compareText(a: string, b: string) {
-  return collator.compare(a, b);
 }
 
 export function sortVersionNames(names: Iterable<string>) {

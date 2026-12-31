@@ -1,10 +1,10 @@
 import { FunctionComponent, useCallback, useEffect, useState, useMemo } from 'react';
 import { styled } from '@mui/material/styles';
-import FormControl from '@mui/material/FormControl';
+import Button from '@mui/material/Button';
+import ButtonGroup from '@mui/material/ButtonGroup';
 import IconButton from '@mui/material/IconButton';
 import FlashOnIcon from '@mui/icons-material/FlashOn';
 import Tooltip from '@mui/material/Tooltip';
-import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
@@ -15,14 +15,36 @@ import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { parseType, Type, Range, Enum } from '../../lib/member-types';
 
 // An editor and the button which executes the action
-const EditorRoot = styled('div')({
+const EditorRoot = styled('div')(({ theme }) => ({
   display: 'flex',
-  flexDirection: 'row',
+  alignItems: 'center',
 
   '& > :not(button)': {
-    width: 200,
+    width: 110,
+    margin: 0,
   },
-});
+
+  '& > .datetime': {
+    width: 170,
+  },
+
+  '& > button': {
+    padding: theme.spacing(1),
+  },
+}));
+
+// A button for each value, a click executes the action
+const ChoicesRoot = styled(ButtonGroup)(({ theme }) => ({
+  flexWrap: 'wrap',
+
+  '& .MuiButton-root': {
+    minWidth: 0,
+    padding: theme.spacing(0, 2),
+    textTransform: 'none',
+  },
+}));
+
+const MAX_CHOICES = 6; // an enum with more values is a list
 
 const ExecuteComponentAction: FunctionComponent<{ componentId: string; action: string; valueType: string }> = ({ componentId, action, valueType }) => {
   const execute = useActionConnect(componentId, action);
@@ -31,7 +53,7 @@ const ExecuteComponentAction: FunctionComponent<{ componentId: string; action: s
 
   switch (type.typeId) {
     case 'bool':
-      return <BoolEditor uniqueId={uniqueId} type={type} onExecute={execute} />;
+      return <Choices values={[true, false]} onExecute={execute} />;
 
     case 'range':
       return <RangeEditor uniqueId={uniqueId} type={type} onExecute={execute} />;
@@ -45,8 +67,14 @@ const ExecuteComponentAction: FunctionComponent<{ componentId: string; action: s
     case 'datetime':
       return <DatetimeEditor uniqueId={uniqueId} type={type} onExecute={execute} />;
 
-    case 'enum':
-      return <EnumEditor uniqueId={uniqueId} type={type} onExecute={execute} />;
+    case 'enum': {
+      const { values } = type as Enum;
+      return values.length <= MAX_CHOICES ? (
+        <Choices values={values} onExecute={execute} />
+      ) : (
+        <EnumEditor uniqueId={uniqueId} type={type} onExecute={execute} />
+      );
+    }
 
     default:
       // Unhandled case, no execution possible => do not show anything.
@@ -70,24 +98,18 @@ interface EditorProps {
 const ExecuteButton: FunctionComponent<{ onClick: () => void }> = ({ onClick }) => (
   <Tooltip title="Executer l'action sur le composant">
     <IconButton onClick={onClick}>
-      <FlashOnIcon />
+      <FlashOnIcon fontSize="small" />
     </IconButton>
   </Tooltip>
 );
 
-const BoolEditor: FunctionComponent<EditorProps> = ({ uniqueId, onExecute }) => {
-  const [value, setValue] = useState(false);
-  useEffect(() => setValue(false), [uniqueId]);
-
-  return (
-    <EditorRoot>
-      <FormControl>
-        <Checkbox color="primary" checked={value} onChange={() => setValue(!value)} />
-      </FormControl>
-      <ExecuteButton onClick={() => onExecute(value)} />
-    </EditorRoot>
-  );
-};
+const Choices: FunctionComponent<{ values: (string | boolean)[]; onExecute: (value: any) => void }> = ({ values, onExecute }) => (
+  <ChoicesRoot size="small">
+    {values.map(value => (
+      <Button key={`${value}`} onClick={() => onExecute(value)}>{`${value}`}</Button>
+    ))}
+  </ChoicesRoot>
+);
 
 const RangeEditor: FunctionComponent<EditorProps> = ({ uniqueId, type, onExecute }) => {
   const onError = useReportError();
@@ -175,7 +197,7 @@ const DatetimeEditor: FunctionComponent<EditorProps> = ({ uniqueId, onExecute })
 
   return (
     <EditorRoot>
-      <TextField value={value} onChange={(e) => setValue(e.target.value)} type="datetime-local" />
+      <TextField value={value} onChange={(e) => setValue(e.target.value)} type="datetime-local" className="datetime" />
       <ExecuteButton onClick={execute} />
     </EditorRoot>
   );

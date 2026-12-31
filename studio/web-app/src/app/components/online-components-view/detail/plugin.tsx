@@ -1,89 +1,45 @@
-import { FunctionComponent, useMemo } from 'react';
+import { FunctionComponent, ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 
-import Box from '@mui/material/Box';
-
 import { AppState } from '../../../store/types';
-import { type ConfigItem, Member, type Plugin } from '../../../store/online-components-view/types';
 import { getPlugin } from '../../../store/online-components-view/selectors';
 import { StateIcon, ActionIcon, ConfigIcon } from '../../lib/icons';
-import { Title, SectionDivider, SectionTitle, Count, NameValue } from './layout';
+import { LinkTarget } from '../common';
+import { Title, Section, Fields, Info, Item } from './layout';
 
-type UiConfigItem = { name: string } & ConfigItem;
-type UiMember = { name: string } & Omit<Member, 'memberType'>;
+interface PluginProps {
+  id: string;
+  renderLink: (target: LinkTarget) => ReactNode;
+}
 
-const Plugin: FunctionComponent<{ id: string }> = ({ id }) => {
+const Plugin: FunctionComponent<PluginProps> = ({ id, renderLink }) => {
   const plugin = useSelector((state: AppState) => getPlugin(state, id));
-  const { config, states, actions } = usePluginProps(plugin);
+  const { instance, configIds, stateIds, actionIds, config, members } = plugin;
+
   return (
-    <Box sx={{ p: 3 }}>
-      <Title type="plugin" title={plugin.display} />
+    <>
+      <Title type="plugin" title={plugin.display} usage={plugin.usage} />
 
-      <NameValue name="Nom" value={plugin.name} />
-      <NameValue name="Module" value={plugin.module} />
-      <NameValue name="Utilisation" value={plugin.usage} />
-      <NameValue name="Instance" value={plugin.instance} />
-      <NameValue name="Version" value={plugin.version} />
-      <NameValue name="Description" value={plugin.description} />
+      <Fields>
+        <Info name="Instance" value={renderLink({ type: 'instance', id: instance, display: instance })} />
+        <Info name="Version" value={plugin.version} />
+        <Info name="Description" value={plugin.description} />
+        <Info name="Composants" value={`${plugin.components.length}`} />
+      </Fields>
 
-      <SectionDivider />
+      <Section icon={ConfigIcon} title="Configuration" count={configIds.length}>
+        {configIds.map(name => <Item key={name} name={name} valueType={config[name].valueType} description={config[name].description} />)}
+      </Section>
 
-      <SectionTitle icon={ConfigIcon} value="Configuration" />
+      <Section icon={StateIcon} title="États" count={stateIds.length}>
+        {stateIds.map(name => <Item key={name} name={name} valueType={members[name].valueType} description={members[name].description} />)}
+      </Section>
 
-      {config.map((configItem) => (
-        <ConfigItem key={configItem.name} configItem={configItem} />
-      ))}
-
-      <SectionDivider />
-
-      <SectionTitle icon={StateIcon} value="États" />
-
-      {states.map((member) => (
-        <MemberItem key={member.name} member={member} />
-      ))}
-
-      <SectionDivider />
-
-      <SectionTitle icon={ActionIcon} value="Actions" />
-
-      {actions.map((member) => (
-        <MemberItem key={member.name} member={member} />
-      ))}
-
-      <SectionDivider />
-
-      <Count value={plugin.components.length} singular="component" plural="components" />
-    </Box>
+      <Section icon={ActionIcon} title="Actions" count={actionIds.length}>
+        {actionIds.map(name => <Item key={name} name={name} valueType={members[name].valueType} description={members[name].description} />)}
+      </Section>
+    </>
   );
 };
 
 export default Plugin;
-
-const ConfigItem: FunctionComponent<{ configItem: UiConfigItem }> = ({ configItem }) => {
-  let value = configItem.valueType as string;
-  if (configItem.description) {
-    value += ` (${configItem.description})`;
-  }
-
-  return <NameValue name={configItem.name} value={value} />;
-};
-
-const MemberItem: FunctionComponent<{ member: UiMember }> = ({ member }) => {
-  let value = member.valueType as string;
-  if (member.description) {
-    value += ` (${member.description})`;
-  }
-
-  return <NameValue name={member.name} value={value} />;
-};
-
-function usePluginProps(plugin: Plugin) {
-  return useMemo(
-    () => ({
-      config: plugin.configIds.map((name) => ({ name, ...plugin.config[name] })),
-      states: plugin.stateIds.map((name) => ({ name, ...plugin.members[name] })),
-      actions: plugin.actionIds.map((name) => ({ name, ...plugin.members[name] })),
-    }),
-    [plugin]
-  );
-}

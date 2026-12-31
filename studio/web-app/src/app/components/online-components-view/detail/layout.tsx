@@ -1,53 +1,103 @@
-import { FunctionComponent } from 'react';
+import { FunctionComponent, PropsWithChildren, ReactNode } from 'react';
 import { styled } from '@mui/material/styles';
-import Typography from '@mui/material/Typography';
-import Divider from '@mui/material/Divider';
+import Chip from '@mui/material/Chip';
 import SvgIcon from '@mui/material/SvgIcon';
+import Typography from '@mui/material/Typography';
 
-import { Title as BaseTitle } from '../../lib/main-view-layout';
-import { NodeType, ICONS_BY_TYPE } from '../common';
+import { InstanceIcon, PluginIcon, ComponentIcon } from '../../lib/icons';
+import { SelectionType } from '../common';
 
-export const Title: FunctionComponent<{ type?: NodeType; title: string; }> = ({ type, title }) => (
-  <BaseTitle icon={type && ICONS_BY_TYPE[type]} text={title} />
-);
+const ICONS_BY_TYPE: { [type in SelectionType]: typeof SvgIcon } = {
+  instance: InstanceIcon,
+  plugin: PluginIcon,
+  component: ComponentIcon,
+};
 
-export const SectionDivider: FunctionComponent = () => <Divider sx={{ my: 2 }} />;
-
-const ItemRoot = styled('div')(({ theme }) => ({
+const TitleRoot = styled('div')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
-
-  '&& *': {
-    marginRight: theme.spacing(1),
-  },
-}));
-
-interface ItemProps {
-  className?: string;
-  icon?: typeof SvgIcon;
-  value: string; 
-};
-
-const Item: FunctionComponent<ItemProps> = ({ className, icon, value }) => {
-  const Icon = icon;
-  return (
-    <ItemRoot className={className}>
-      {Icon && (<Icon fontSize='small' />)}
-      <Typography>
-        {value}
-      </Typography>
-    </ItemRoot>
-  );
-};
-
-export const SectionTitle = styled(Item)(({ theme }) => ({
+  gap: theme.spacing(2),
   marginBottom: theme.spacing(2),
 }));
 
-export const Count: FunctionComponent<{ icon?: typeof SvgIcon; value: number; singular: string; plural: string; }> = ({ icon, value, singular, plural }) => (
-  <Item icon={icon} value={`${value} ${value > 1 ? plural : singular}`} />
+export const Title: FunctionComponent<{ type: SelectionType; title: string; usage?: string }> = ({ type, title, usage }) => {
+  const Icon = ICONS_BY_TYPE[type];
+
+  return (
+    <TitleRoot>
+      <Icon />
+      <Typography variant="h6">{title}</Typography>
+      {usage && <Chip size="small" label={usage} />}
+    </TitleRoot>
+  );
+};
+
+const SectionTitle = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  marginTop: theme.spacing(4),
+  color: theme.palette.primary.main,
+  fontWeight: theme.typography.fontWeightMedium,
+}));
+
+/** Rows of a name, a value and a comment, aligned in columns */
+export const Fields = styled('div')(({ theme }) => ({
+  display: 'grid',
+  gridTemplateColumns: `max-content minmax(${theme.spacing(28)}, max-content) minmax(${theme.spacing(25)}, 1fr)`,
+  columnGap: theme.spacing(6),
+  alignItems: 'center',
+  overflowWrap: 'anywhere',
+
+  '& > *': {
+    minHeight: theme.spacing(6),
+    display: 'flex',
+    alignItems: 'center',
+  },
+
+  '& > .secondary': {
+    color: theme.palette.text.secondary,
+  },
+
+  '& > .strong': {
+    fontWeight: theme.typography.fontWeightBold,
+  },
+
+  '& > .wide': {
+    gridColumn: 'span 2',
+  },
+}));
+
+/** Not shown when it is empty */
+export const Section: FunctionComponent<PropsWithChildren<{ icon: typeof SvgIcon; title: string; count: number }>> = ({ icon: Icon, title, count, children }) => count > 0 && (
+  <>
+    <SectionTitle>
+      <Icon fontSize="small" />
+      {title}
+    </SectionTitle>
+
+    <Fields>{children}</Fields>
+  </>
 );
 
-export const NameValue: FunctionComponent<{ icon?: typeof SvgIcon; name: string; value: string | null; }> = ({ icon, name, value }) => (
-  <Item icon={icon} value={`${name} : ${value || '<non défini>'}`} />
+/** Information about the selected item */
+export const Info: FunctionComponent<{ name: string; value: ReactNode }> = ({ name, value }) => (
+  <>
+    <span className="secondary">{name}</span>
+    <span className="wide">{value || '-'}</span>
+  </>
 );
+
+/** Name, type and description of a state, an action or a configuration item, with its value if any */
+export const Item: FunctionComponent<{ name: string; valueType: string; description: string | null; value?: ReactNode; strong?: boolean }> = ({ name, valueType, description, value, strong }) => {
+  const type = valueType.replace(/,/g, ',\u200b'); // a long enum is cut between its values
+  const comment = description ? `${type} - ${description}` : type;
+
+  return (
+    <>
+      <span>{name}</span>
+      {value !== undefined && <span className={strong ? 'strong' : undefined}>{value}</span>}
+      <span className={value === undefined ? 'secondary wide' : 'secondary'}>{comment}</span>
+    </>
+  );
+};

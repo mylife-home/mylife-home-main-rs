@@ -4,11 +4,12 @@ import { useSelector } from 'react-redux';
 import { styled } from '@mui/material/styles';
 import Divider from '@mui/material/Divider';
 
+import { findOption, listOptions } from '../lib/criteria-options';
 import { matchTextFilter } from '../lib/text-filter';
 import { getInstancesInfos } from '../../store/online-instances-view/selectors';
 import Criteria, { CriteriaDefinition, CriteriaOptions } from './criteria';
 import List, { FollowedVersion } from './list';
-import { compareText, findNewestVersion, getVersionGroupKey, groupByVersion, sortVersionNames } from './versions';
+import { findNewestVersion, getVersionGroupKey, groupByVersion, sortVersionNames } from './versions';
 
 const Root = styled('div')({
   position: 'absolute',
@@ -58,9 +59,9 @@ function useData(selectedCriteria: CriteriaDefinition) {
 
   return useMemo(() => {
     const options: CriteriaOptions = {
-      types: listValues(all.map(instance => instance.type)),
-      hardwares: listValues(all.map(instance => instance.hardware.main)),
-      capabilities: listValues(all.flatMap(instance => instance.capabilities)),
+      types: listOptions(all.map(instance => instance.type)),
+      hardwares: listOptions(all.map(instance => instance.hardware.main)),
+      capabilities: listOptions(all.flatMap(instance => instance.capabilities)),
       versionNames: sortVersionNames(all.flatMap(instance => Object.keys(instance.versions))),
     };
 
@@ -92,12 +93,4 @@ function useData(selectedCriteria: CriteriaDefinition) {
 
     return { criteria, options, versionGroups, instances, followedVersion };
   }, [all, selectedCriteria]);
-}
-
-function listValues(values: string[]) {
-  return Array.from(new Set(values.filter(value => value))).sort(compareText);
-}
-
-function findOption(options: string[], value: string | null) {
-  return value !== null && options.includes(value) ? value : null;
 }
