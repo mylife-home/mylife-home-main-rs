@@ -391,29 +391,25 @@ enum OpenedProjectHandle {
     Ui(UiProjectHandle),
 }
 
+/// What one operation changed in an opened project, or the whole of it. Sent as
+/// one message: applied in part, the project would not hold together.
+type ProjectUpdates = Vec<project_manager::UpdateProjectNotification>;
+
 /// Represents an emitter that initially sends a set of notifications for an opened project.
 #[derive(Debug)]
 struct InitialEmitter {
-    notifier: Notifier<project_manager::UpdateProjectNotification>,
-    notifications: Vec<project_manager::UpdateProjectNotification>,
+    notifier: Notifier<ProjectUpdates>,
+    updates: ProjectUpdates,
 }
 
 impl InitialEmitter {
-    /// Creates a new instance of `InitialEmitter` with the specified notifier and initial notifications.
-    pub fn new(
-        notifier: Notifier<project_manager::UpdateProjectNotification>,
-        notifications: Vec<project_manager::UpdateProjectNotification>,
-    ) -> Self {
-        Self {
-            notifier,
-            notifications,
-        }
+    /// Creates a new instance of `InitialEmitter` with the specified notifier and initial updates.
+    pub fn new(notifier: Notifier<ProjectUpdates>, updates: ProjectUpdates) -> Self {
+        Self { notifier, updates }
     }
 
     pub fn emit_notifications(self) {
-        for notification in self.notifications {
-            self.notifier.notify(&notification);
-        }
+        self.notifier.notify(&self.updates);
     }
 }
 

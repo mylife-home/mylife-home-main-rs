@@ -85,7 +85,9 @@ export function createProjectConnection({ projectType, tabType, hasOpenedProject
         for (const { notifierId, data } of notifications) {
           const tabId = getOpenedProjectIdByNotifierId(getState(), notifierId);
           if (tabId) { // else project not found => closed, or opened by another designer
-            updates.push({ tabId, update: data });
+            for (const update of data as UpdateProjectNotification[]) {
+              updates.push({ tabId, update });
+            }
           }
         }
 

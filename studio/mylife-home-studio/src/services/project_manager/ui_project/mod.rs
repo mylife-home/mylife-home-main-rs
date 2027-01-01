@@ -10,7 +10,7 @@ use crate::{
         online::OnlineInstancesHandle,
         project_manager::{
             InitialEmitter, PendingCall, ProjectManagerActorError, ProjectManagerHandler,
-            ProjectModel,
+            ProjectModel, ProjectUpdates,
         },
     },
     utils::fs_collection::{self, FsCollectionHandle, Update},
@@ -163,7 +163,7 @@ struct UiProjectArgs {
 #[derive(Debug)]
 struct UiProject {
     name: String,
-    notifiers: NotifierManager<project_manager::UpdateProjectNotification>,
+    notifiers: NotifierManager<ProjectUpdates>,
     /// The stored project, and the domain model of it.
     ///
     /// Two views of one project, replaced together and never apart, so nothing
@@ -435,12 +435,11 @@ impl message::Message<Update<project_manager::UiProject>> for UiProject {
 
                 tracing::debug!(old_name, new_name = self.name, "project renamed");
 
-                self.notifiers
-                    .notify_all(&project_manager::UpdateProjectNotification::SetName(
-                        project_manager::SetNameProjectNotification {
-                            name: self.name.clone(),
-                        },
-                    ));
+                self.notify_all(&vec![project_manager::UpdateProjectNotification::SetName(
+                    project_manager::SetNameProjectNotification {
+                        name: self.name.clone(),
+                    },
+                )]);
             }
         }
     }
@@ -486,9 +485,9 @@ impl UiProject {
         self.notify_all(&model::wire::notifications(&changes));
     }
 
-    fn notify_all(&mut self, notifications: &[project_manager::UpdateProjectNotification]) {
-        for notification in notifications {
-            self.notifiers.notify_all(notification);
+    fn notify_all(&mut self, updates: &ProjectUpdates) {
+        if !updates.is_empty() {
+            self.notifiers.notify_all(updates);
         }
     }
 
