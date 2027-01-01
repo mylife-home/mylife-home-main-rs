@@ -16,6 +16,7 @@ use tokio::task::JoinHandle;
 use tokio::time::{self, MissedTickBehavior, interval, timeout};
 use tokio_stream::StreamExt;
 use tokio_util::codec::{Decoder, Encoder, Framed};
+use tokio_util::sync::CancellationToken;
 
 /// Keep-alive interval for the MQTT connection. The client will send a ping at
 /// half this interval and expect the broker to respond within the full interval.
@@ -35,6 +36,10 @@ const RECONNECT_BASE_DELAY: Duration = Duration::from_secs(1);
 /// Maximum delay for reconnection attempts. The client doubles the delay after
 /// each failed attempt, up to this ceiling.
 const RECONNECT_MAX_DELAY: Duration = Duration::from_secs(30);
+
+/// How long a shutdown may take to send what is still queued. A broker that
+/// reads nothing would hold it forever.
+const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Capacity for the command channel used to send work from the public client to
 /// the internal worker task.
@@ -154,6 +159,7 @@ pub struct MqttClient {
     command_tx: mpsc::Sender<MqttCommand>,
     events_tx: broadcast::Sender<MqttEvent>,
     worker_handle: JoinHandle<()>,
+    stopping: CancellationToken,
 }
 
 impl MqttClient {
@@ -182,6 +188,8 @@ impl MqttClient {
         let (command_tx, command_rx) = mpsc::channel(COMMAND_QUEUE_CAPACITY);
         let (events_tx, _) = broadcast::channel(EVENT_QUEUE_CAPACITY);
         let worker_events = events_tx.clone();
+        let stopping = CancellationToken::new();
+        let worker_stopping = stopping.clone();
 
         let worker_handle = tokio::spawn(async move {
             let mut worker = IoWorker::new(
@@ -190,6 +198,7 @@ impl MqttClient {
                 last_will,
                 command_rx,
                 worker_events,
+                worker_stopping,
             );
             worker.run().await;
         });
@@ -198,6 +207,7 @@ impl MqttClient {
             command_tx,
             events_tx,
             worker_handle,
+            stopping,
         })
     }
 
@@ -229,10 +239,25 @@ impl MqttClient {
     }
 
     /// Gracefully shuts down the client and waits for the worker task to exit.
-    pub async fn shutdown(self) {
-        let _ = self.command_tx.send(MqttCommand::Shutdown).await;
+    ///
+    /// While connected, what is already queued is sent first. Otherwise there
+    /// is nobody to send it to, and the worker exits at once.
+    pub async fn shutdown(mut self) {
+        // Before the command: the worker drops the queue when it connects
+        self.stopping.cancel();
 
-        if let Err(err) = self.worker_handle.await {
+        let exit = async {
+            let _ = self.command_tx.send(MqttCommand::Shutdown).await;
+            (&mut self.worker_handle).await
+        };
+
+        let Ok(result) = timeout(SHUTDOWN_TIMEOUT, exit).await else {
+            tracing::warn!("mqtt worker could not send what was queued, dropping it");
+            self.worker_handle.abort();
+            return;
+        };
+
+        if let Err(err) = result {
             if err.is_panic() {
                 std::panic::resume_unwind(err.into_panic());
             }
@@ -266,6 +291,9 @@ struct IoWorker {
     pending_subscription_paths: Option<Vec<String>>,
     connected: bool,
     shutting_down: bool,
+    /// Set once a shutdown is requested. Read while there is no connection,
+    /// when commands are not.
+    stopping: CancellationToken,
     reconnect_delay: Duration,
 }
 
@@ -276,6 +304,7 @@ impl IoWorker {
         last_will: Option<LastWill>,
         command_rx: mpsc::Receiver<MqttCommand>,
         events_tx: broadcast::Sender<MqttEvent>,
+        stopping: CancellationToken,
     ) -> Self {
         Self {
             instance_name,
@@ -286,6 +315,7 @@ impl IoWorker {
             pending_subscription_paths: None,
             connected: false,
             shutting_down: false,
+            stopping,
             reconnect_delay: Duration::ZERO,
         }
     }
@@ -308,19 +338,35 @@ impl IoWorker {
                 self.close_stream(&mut stream).await;
                 self.pending_subscription_paths = None;
 
-                match self.connect_once().await {
+                let stopping = self.stopping.clone();
+
+                let Some(result) = stopping.run_until_cancelled(self.connect_once()).await else {
+                    break;
+                };
+
+                match result {
                     Ok(new_stream) => {
                         stream = Some(new_stream);
                         self.connected = true;
                         // Clear command queue on reconnect to avoid processing stale commands that may have been enqueued during downtime
                         self.clear_command_queue();
+
+                        if stopping.is_cancelled() {
+                            // The shutdown command may have been among them
+                            break;
+                        }
+
                         self.reconnect_delay = Duration::ZERO;
                         self.emit_event(MqttEvent::Connected);
                     }
                     Err(error) => {
                         self.emit_event(MqttEvent::Error(Arc::new(error)));
                         self.reconnect_delay = self.next_reconnect_delay();
-                        time::sleep(self.reconnect_delay).await;
+
+                        // Stopping ends the wait, and the next attempt with it
+                        let _ = stopping
+                            .run_until_cancelled(time::sleep(self.reconnect_delay))
+                            .await;
                         continue;
                     }
                 }
@@ -627,5 +673,141 @@ impl Encoder<Packet> for PacketCodec {
         }?;
 
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::net::TcpListener;
+
+    /// More than a stop needs, and less than any delay it must not wait for.
+    const AT_ONCE: Duration = Duration::from_millis(500);
+
+    fn client(address: String) -> MqttClient {
+        MqttClient::create(String::from("test"), address, None).unwrap()
+    }
+
+    async fn listen() -> (TcpListener, String) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap().to_string();
+        (listener, address)
+    }
+
+    async fn stops_at_once(client: MqttClient) {
+        timeout(AT_ONCE, client.shutdown())
+            .await
+            .expect("the client did not stop");
+    }
+
+    async fn accept(listener: &TcpListener) -> Framed<TcpStream, PacketCodec> {
+        let (stream, _) = listener.accept().await.unwrap();
+        let mut stream = Framed::new(stream, PacketCodec);
+        let packet = stream.next().await.unwrap().unwrap();
+        assert!(matches!(packet, Packet::Connect(_)));
+        stream
+    }
+
+    async fn acknowledge(stream: &mut Framed<TcpStream, PacketCodec>) {
+        let connack = mqttbytes::v4::ConnAck::new(ConnectReturnCode::Success, false);
+        stream.send(Packet::ConnAck(connack)).await.unwrap();
+    }
+
+    async fn wait_connected(events: &mut broadcast::Receiver<MqttEvent>) {
+        while !matches!(events.recv().await.unwrap(), MqttEvent::Connected) {}
+    }
+
+    #[tokio::test]
+    async fn stops_while_waiting_to_reconnect() {
+        // Nobody listens there any more
+        let (listener, address) = listen().await;
+        drop(listener);
+
+        let client = client(address);
+        let event = client.events().recv().await.unwrap();
+        assert!(matches!(event, MqttEvent::Error(_)));
+
+        stops_at_once(client).await;
+    }
+
+    #[tokio::test]
+    async fn stops_while_the_broker_does_not_answer() {
+        let (listener, address) = listen().await;
+        let client = client(address);
+        let _stream = accept(&listener).await;
+
+        stops_at_once(client).await;
+    }
+
+    #[tokio::test]
+    async fn stops_after_the_connection_is_lost() {
+        let (listener, address) = listen().await;
+        let client = client(address);
+        let mut events = client.events();
+
+        let mut stream = accept(&listener).await;
+        acknowledge(&mut stream).await;
+        wait_connected(&mut events).await;
+
+        drop((stream, listener));
+        while !matches!(events.recv().await.unwrap(), MqttEvent::Error(_)) {}
+
+        stops_at_once(client).await;
+    }
+
+    #[tokio::test]
+    async fn sends_what_is_queued_before_it_stops() {
+        let (listener, address) = listen().await;
+        let client = client(address);
+        let mut events = client.events();
+
+        let mut stream = accept(&listener).await;
+        acknowledge(&mut stream).await;
+        wait_connected(&mut events).await;
+
+        for index in 0..100 {
+            client
+                .publish(format!("topic/{index}"), Bytes::new(), true)
+                .unwrap();
+        }
+
+        stops_at_once(client).await;
+
+        let mut published = 0;
+        let mut disconnected = false;
+
+        while let Some(packet) = stream.next().await {
+            match packet.unwrap() {
+                Packet::Publish(_) => published += 1,
+                Packet::Disconnect => disconnected = true,
+                _ => {}
+            }
+        }
+
+        assert_eq!(published, 100);
+        assert!(disconnected);
+    }
+
+    #[tokio::test]
+    async fn gives_up_on_a_broker_which_reads_nothing() {
+        let (listener, address) = listen().await;
+        let client = client(address);
+        let mut events = client.events();
+
+        let mut stream = accept(&listener).await;
+        acknowledge(&mut stream).await;
+        wait_connected(&mut events).await;
+
+        // More than the sockets hold
+        for _ in 0..64 {
+            client
+                .publish(String::from("topic"), vec![0; 1024 * 1024].into(), false)
+                .unwrap();
+        }
+
+        time::pause();
+        timeout(Duration::from_secs(60), client.shutdown())
+            .await
+            .expect("the client did not stop");
     }
 }
