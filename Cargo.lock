@@ -311,7 +311,7 @@ checksum = "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570"
 
 [[package]]
 name = "common"
-version = "3.0.7"
+version = "3.0.8"
 dependencies = [
  "async-trait",
  "bytes",
@@ -1639,7 +1639,7 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
 name = "mylife-home-core"
-version = "3.0.8"
+version = "3.0.9"
 dependencies = [
  "async-trait",
  "clap",
@@ -1669,7 +1669,7 @@ dependencies = [
 
 [[package]]
 name = "mylife-home-studio"
-version = "3.0.10"
+version = "3.0.11"
 dependencies = [
  "async-trait",
  "axum",
@@ -1693,7 +1693,7 @@ dependencies = [
 
 [[package]]
 name = "mylife-home-ui"
-version = "3.0.15"
+version = "3.0.16"
 dependencies = [
  "axum",
  "base64 0.22.1",
