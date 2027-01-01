@@ -6,25 +6,40 @@
 //! `Send` but not `Sync`, and a long-lived handle caches an index that does
 //! not notice writes made behind it.
 
-use std::path::{Path, PathBuf};
+use std::{
+    cell::RefCell,
+    path::{Path, PathBuf},
+    sync::Arc,
+};
 
 use git2::{
-    AutotagOption, BranchType, CertificateCheckStatus, Cred, CredentialType, Diff, DiffOptions,
-    FetchOptions, Patch, PushOptions, RemoteCallbacks, StatusOptions,
+    AutotagOption, BranchType, CertificateCheckStatus, CheckoutNotificationType, Cred,
+    CredentialType, Diff, DiffOptions, ErrorCode, FetchOptions, Patch, PushOptions,
+    RemoteCallbacks, Signature, StatusOptions, build::CheckoutBuilder,
 };
 use studio_web_api::git as wire;
 use thiserror::Error;
+use tokio::sync::Mutex;
 
 /// Reaches the repository, on the blocking pool.
 #[derive(Debug, Clone)]
 pub struct Repository {
     root: PathBuf,
     credentials: Credentials,
+    author: Option<Author>,
+    /// Held by whatever talks to the remote. The background fetch runs beside
+    /// the calls, and two of them at once fight over the same refs.
+    remote_access: Arc<Mutex<()>>,
 }
 
 impl Repository {
-    pub fn new(root: PathBuf, credentials: Credentials) -> Self {
-        Self { root, credentials }
+    pub fn new(root: PathBuf, credentials: Credentials, author: Option<Author>) -> Self {
+        Self {
+            root,
+            credentials,
+            author,
+            remote_access: Arc::default(),
+        }
     }
 
     /// The working tree, for making sense of the paths git reports.
@@ -42,9 +57,17 @@ impl Repository {
         run(move || diff(&root)).await
     }
 
-    pub async fn commit(&self, message: String, files: Vec<String>) -> Result<(), RepoError> {
+    /// Takes what the remote has, commits the named files, and pushes.
+    pub async fn commit(
+        &self,
+        message: String,
+        files: Vec<String>,
+    ) -> Result<Committed, RepoError> {
+        let _guard = self.remote_access.lock().await;
         let root = self.root.clone();
-        run(move || commit(&root, &message, &files)).await
+        let credentials = self.credentials.clone();
+        let author = self.author.clone();
+        run(move || commit_and_push(&root, credentials, author.as_ref(), &message, &files)).await
     }
 
     pub async fn restore(&self, files: Vec<String>) -> Result<(), RepoError> {
@@ -53,18 +76,21 @@ impl Repository {
     }
 
     pub async fn fetch(&self) -> Result<(), RepoError> {
+        let _guard = self.remote_access.lock().await;
         let root = self.root.clone();
         let credentials = self.credentials.clone();
         run(move || fetch(&root, credentials)).await
     }
 
     pub async fn pull(&self) -> Result<(), RepoError> {
+        let _guard = self.remote_access.lock().await;
         let root = self.root.clone();
         let credentials = self.credentials.clone();
         run(move || pull(&root, credentials)).await
     }
 
     pub async fn push(&self) -> Result<(), RepoError> {
+        let _guard = self.remote_access.lock().await;
         let root = self.root.clone();
         let credentials = self.credentials.clone();
         run(move || push(&root, credentials)).await
@@ -77,13 +103,37 @@ pub enum RepoError {
     Git(#[from] git2::Error),
     #[error("git task failed: {0}")]
     TaskFailed(#[from] tokio::task::JoinError),
+    #[error("the branch has diverged from its upstream, merge it outside the studio")]
+    Diverged,
+    #[error("the remote has changes on files with uncommitted edits, undo these edits first: {}", .0.join(", "))]
+    WouldOverwrite(Vec<String>),
+    #[error("the remote refused the push: {0}")]
+    PushRefused(String),
+}
+
+/// A commit that was made, whatever became of its push.
+#[derive(Debug)]
+pub struct Committed {
+    pub push_error: Option<RepoError>,
+}
+
+/// Who the commits are signed by.
+#[derive(Debug, Clone)]
+pub struct Author {
+    pub name: String,
+    pub email: String,
 }
 
 /// Runs one blocking git call off the caller's thread, with the join failure
 /// and the git failure folded into one error.
-async fn run<T: Send + 'static>(
-    operation: impl FnOnce() -> Result<T, git2::Error> + Send + 'static,
-) -> Result<T, RepoError> {
+async fn run<T, E>(
+    operation: impl FnOnce() -> Result<T, E> + Send + 'static,
+) -> Result<T, RepoError>
+where
+    T: Send + 'static,
+    E: Send + 'static,
+    RepoError: From<E>,
+{
     Ok(tokio::task::spawn_blocking(operation).await??)
 }
 
@@ -244,8 +294,60 @@ fn path_of(path: Option<&Path>) -> Option<String> {
     path.map(|path| path.to_string_lossy().into_owned())
 }
 
+/// Commits on top of what the remote has, and sends the result. A branch that
+/// tracks nothing is only committed to.
+fn commit_and_push(
+    root: &Path,
+    credentials: Credentials,
+    author: Option<&Author>,
+    message: &str,
+    files: &[String],
+) -> Result<Committed, RepoError> {
+    if !has_upstream(root)? {
+        commit(root, author, message, files)?;
+        return Ok(Committed { push_error: None });
+    }
+
+    // An unreachable remote does not prevent the commit, but there is no point
+    // in waiting for it again to push.
+    let fetched = fetch(root, credentials.clone());
+
+    fast_forward(root)?;
+    commit(root, author, message, files)?;
+
+    let pushed = match fetched {
+        Ok(()) => push(root, credentials),
+        Err(error) => Err(error.into()),
+    };
+
+    Ok(Committed {
+        push_error: pushed.err(),
+    })
+}
+
+fn has_upstream(root: &Path) -> Result<bool, git2::Error> {
+    let repo = git2::Repository::open(root)?;
+
+    let Ok(head) = repo.head() else {
+        return Ok(false);
+    };
+
+    let branch = head.shorthand().unwrap_or_default();
+
+    Ok(repo
+        .find_branch(branch, BranchType::Local)
+        .and_then(|branch| branch.upstream().map(|_| ()))
+        .is_ok())
+}
+
 /// Stages the named files and commits them. Paths are relative to the root.
-fn commit(root: &Path, message: &str, files: &[String]) -> Result<(), git2::Error> {
+/// Without an author, the one of the git config signs.
+fn commit(
+    root: &Path,
+    author: Option<&Author>,
+    message: &str,
+    files: &[String],
+) -> Result<(), git2::Error> {
     let repo = git2::Repository::open(root)?;
     let mut index = repo.index()?;
 
@@ -262,7 +364,10 @@ fn commit(root: &Path, message: &str, files: &[String]) -> Result<(), git2::Erro
     index.write()?;
 
     let tree = repo.find_tree(index.write_tree()?)?;
-    let signature = repo.signature()?;
+    let signature = match author {
+        Some(author) => Signature::now(&author.name, &author.email)?,
+        None => repo.signature()?,
+    };
     let parent = repo.head().and_then(|head| head.peel_to_commit()).ok();
     let parents: Vec<_> = parent.iter().collect();
 
@@ -282,7 +387,7 @@ fn commit(root: &Path, message: &str, files: &[String]) -> Result<(), git2::Erro
 fn restore(root: &Path, files: &[String]) -> Result<(), git2::Error> {
     let repo = git2::Repository::open(root)?;
 
-    let mut checkout = git2::build::CheckoutBuilder::new();
+    let mut checkout = CheckoutBuilder::new();
     checkout.force();
 
     for file in files {
@@ -303,11 +408,15 @@ fn fetch(root: &Path, credentials: Credentials) -> Result<(), git2::Error> {
     remote.fetch::<&str>(&[], Some(&mut options), None)
 }
 
-/// Fast forward onto the upstream. A branch that has diverged is left alone:
-/// merging is the user's call, not the studio's.
-fn pull(root: &Path, credentials: Credentials) -> Result<(), git2::Error> {
+fn pull(root: &Path, credentials: Credentials) -> Result<(), RepoError> {
     fetch(root, credentials)?;
+    fast_forward(root)
+}
 
+/// Moves the branch onto its upstream. A branch that has diverged is left
+/// alone: merging is the user's call, not the studio's. So is a working tree
+/// whose uncommitted edits would be overwritten.
+fn fast_forward(root: &Path) -> Result<(), RepoError> {
     let repo = git2::Repository::open(root)?;
     let head = repo.head()?;
     let branch = head.shorthand().unwrap_or_default().to_owned();
@@ -316,38 +425,79 @@ fn pull(root: &Path, credentials: Credentials) -> Result<(), git2::Error> {
     let upstream = local.upstream()?;
     let target = upstream.get().peel_to_commit()?;
 
-    let analysis = repo.merge_analysis(&[&repo.find_annotated_commit(target.id())?])?;
+    let (analysis, _) = repo.merge_analysis(&[&repo.find_annotated_commit(target.id())?])?;
 
-    if analysis.0.is_up_to_date() {
+    if analysis.is_up_to_date() {
         return Ok(());
     }
 
-    if !analysis.0.is_fast_forward() {
-        return Err(git2::Error::from_str(
-            "the branch has diverged from its upstream, merge it outside the studio",
-        ));
+    if !analysis.is_fast_forward() {
+        return Err(RepoError::Diverged);
     }
 
-    let mut reference = repo.find_reference(&format!("refs/heads/{branch}"))?;
-    reference.set_target(target.id(), "fast forward")?;
-    repo.set_head(&format!("refs/heads/{branch}"))?;
-    repo.checkout_head(Some(git2::build::CheckoutBuilder::new().force()))
+    // The files move before the branch does: a checkout which is refused
+    // changes nothing at all.
+    let mut conflicts = Vec::new();
+
+    let mut checkout = CheckoutBuilder::new();
+    checkout
+        .safe()
+        .notify_on(CheckoutNotificationType::CONFLICT)
+        .notify(|_, path, _, _, _| {
+            conflicts.extend(path_of(path));
+            true
+        });
+
+    let result = repo.checkout_tree(target.as_object(), Some(&mut checkout));
+    drop(checkout);
+
+    match result {
+        Err(error) if error.code() == ErrorCode::Conflict => {
+            return Err(RepoError::WouldOverwrite(conflicts));
+        }
+        result => result?,
+    }
+
+    repo.find_reference(&format!("refs/heads/{branch}"))?
+        .set_target(target.id(), "fast forward")?;
+
+    Ok(())
 }
 
-fn push(root: &Path, credentials: Credentials) -> Result<(), git2::Error> {
+fn push(root: &Path, credentials: Credentials) -> Result<(), RepoError> {
     let repo = git2::Repository::open(root)?;
     let head = repo.head()?;
     let branch = head.shorthand().unwrap_or_default().to_owned();
 
     let mut remote = repo.find_remote("origin")?;
 
+    // A remote that refuses a branch says so here, and the push itself still
+    // succeeds.
+    let refused = RefCell::new(None);
+
+    let mut callbacks = callbacks(credentials);
+    callbacks.push_update_reference(|_, reason| {
+        if let Some(reason) = reason {
+            refused.replace(Some(reason.to_owned()));
+        }
+
+        Ok(())
+    });
+
     let mut options = PushOptions::new();
-    options.remote_callbacks(callbacks(credentials));
+    options.remote_callbacks(callbacks);
 
     remote.push(
         &[format!("refs/heads/{branch}:refs/heads/{branch}")],
         Some(&mut options),
-    )
+    )?;
+
+    drop(options);
+
+    match refused.into_inner() {
+        Some(reason) => Err(RepoError::PushRefused(reason)),
+        None => Ok(()),
+    }
 }
 
 /// What the remotes are reached with.
@@ -498,7 +648,7 @@ fn ssh_attempts(key: Option<SshKey>) -> Vec<SshAttempt> {
 /// Credentials for the remote, and the host check. Git's own credential
 /// helpers are deliberately not consulted: they are external processes, which
 /// is what this service avoids.
-fn callbacks(credentials: Credentials) -> RemoteCallbacks<'static> {
+pub(super) fn callbacks<'a>(credentials: Credentials) -> RemoteCallbacks<'a> {
     let mut callbacks = RemoteCallbacks::new();
 
     if credentials.accept_unknown_host {
@@ -516,34 +666,53 @@ fn callbacks(credentials: Credentials) -> RemoteCallbacks<'static> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use std::{fs, time::SystemTime};
 
-    /// A repository with one committed file, in a directory of its own.
-    struct Fixture {
-        root: PathBuf,
+    /// A directory of its own, removed with everything in it.
+    pub struct TempDir {
+        pub path: PathBuf,
     }
 
-    impl Fixture {
-        fn new(name: &str) -> Self {
+    impl TempDir {
+        pub fn new(name: &str) -> Self {
             let nanos = SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)
                 .unwrap()
                 .as_nanos();
 
-            let root = std::env::temp_dir().join(format!("mylife-git-{name}-{nanos}"));
-            fs::create_dir_all(&root).unwrap();
+            let path = std::env::temp_dir().join(format!("mylife-git-{name}-{nanos}"));
+            fs::create_dir_all(&path).unwrap();
 
-            let repo = git2::Repository::init(&root).unwrap();
+            Self { path }
+        }
+    }
 
-            let mut config = repo.config().unwrap();
-            config.set_str("user.name", "test").unwrap();
-            config.set_str("user.email", "test@example.com").unwrap();
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.path);
+        }
+    }
 
-            let fixture = Self { root };
+    /// A repository with one committed file.
+    pub struct Fixture {
+        pub root: PathBuf,
+        _dir: TempDir,
+    }
+
+    impl Fixture {
+        pub fn new(name: &str) -> Self {
+            let dir = TempDir::new(name);
+            let repo = git2::Repository::init(&dir.path).unwrap();
+            sign_as_test(&repo);
+
+            let fixture = Self {
+                root: dir.path.clone(),
+                _dir: dir,
+            };
             fixture.write("tracked.txt", "one\ntwo\nthree\n");
-            commit(&fixture.root, "initial", &[String::from("tracked.txt")]).unwrap();
+            commit_files(&fixture.root, "initial", &["tracked.txt"]);
 
             fixture
         }
@@ -553,10 +722,80 @@ mod tests {
         }
     }
 
-    impl Drop for Fixture {
-        fn drop(&mut self) {
-            let _ = fs::remove_dir_all(&self.root);
+    fn sign_as_test(repo: &git2::Repository) {
+        let mut config = repo.config().unwrap();
+        config.set_str("user.name", "test").unwrap();
+        config.set_str("user.email", "test@example.com").unwrap();
+    }
+
+    fn commit_files(root: &Path, message: &str, files: &[&str]) {
+        let files: Vec<_> = files.iter().map(|&file| file.to_owned()).collect();
+        commit(root, None, message, &files).unwrap();
+    }
+
+    /// Two clones of one bare repository: the studio's, and the one of
+    /// somebody working elsewhere.
+    struct Shared {
+        studio: PathBuf,
+        elsewhere: PathBuf,
+        bare: PathBuf,
+        _dir: TempDir,
+    }
+
+    impl Shared {
+        fn new(name: &str) -> Self {
+            let origin = Fixture::new(&format!("{name}-origin"));
+            let dir = TempDir::new(name);
+            let bare = dir.path.join("bare");
+
+            git2::build::RepoBuilder::new()
+                .bare(true)
+                .clone(origin.root.to_str().unwrap(), &bare)
+                .unwrap();
+
+            let clone = |name: &str| {
+                let root = dir.path.join(name);
+                let repo = git2::Repository::clone(bare.to_str().unwrap(), &root).unwrap();
+                sign_as_test(&repo);
+                root
+            };
+
+            Self {
+                studio: clone("studio"),
+                elsewhere: clone("elsewhere"),
+                bare,
+                _dir: dir,
+            }
         }
+
+        /// Changes a file on the remote, behind the studio's back.
+        fn change_elsewhere(&self, file: &str, content: &str) {
+            fs::write(self.elsewhere.join(file), content).unwrap();
+            commit_files(&self.elsewhere, "from elsewhere", &[file]);
+            push(&self.elsewhere, Credentials::default()).unwrap();
+        }
+
+        fn commit_in_studio(&self, file: &str) -> Result<Committed, RepoError> {
+            commit_and_push(
+                &self.studio,
+                Credentials::default(),
+                Some(&Author {
+                    name: String::from("studio"),
+                    email: String::from("studio@example.com"),
+                }),
+                "from the studio",
+                &[String::from(file)],
+            )
+        }
+
+        fn read(&self, file: &str) -> String {
+            fs::read_to_string(self.studio.join(file)).unwrap()
+        }
+    }
+
+    fn head_of(root: &Path) -> git2::Oid {
+        let repo = git2::Repository::open(root).unwrap();
+        repo.head().unwrap().target().unwrap()
     }
 
     /// The bug this guards against hung the whole service: libgit2 asks again
@@ -689,7 +928,7 @@ mod tests {
     fn restoring_puts_back_the_named_file_and_leaves_the_others() {
         let fixture = Fixture::new("restore");
         fixture.write("other.txt", "other\n");
-        commit(&fixture.root, "add other", &[String::from("other.txt")]).unwrap();
+        commit_files(&fixture.root, "add other", &["other.txt"]);
 
         fixture.write("tracked.txt", "wrecked\n");
         fixture.write("other.txt", "also wrecked\n");
@@ -716,7 +955,7 @@ mod tests {
         let fixture = Fixture::new("commit");
         fixture.write("tracked.txt", "one\ntwo\nthree\nfour\n");
 
-        commit(&fixture.root, "add a line", &[String::from("tracked.txt")]).unwrap();
+        commit_files(&fixture.root, "add a line", &["tracked.txt"]);
 
         assert!(status(&fixture.root).unwrap().changed_files.is_empty());
         assert!(diff(&fixture.root).unwrap().is_empty());
@@ -727,8 +966,128 @@ mod tests {
         let fixture = Fixture::new("delete");
         fs::remove_file(fixture.root.join("tracked.txt")).unwrap();
 
-        commit(&fixture.root, "remove it", &[String::from("tracked.txt")]).unwrap();
+        commit_files(&fixture.root, "remove it", &["tracked.txt"]);
 
+        assert!(status(&fixture.root).unwrap().changed_files.is_empty());
+    }
+
+    #[test]
+    fn pulling_takes_the_changes_and_keeps_the_edits_on_other_files() {
+        let shared = Shared::new("pull");
+        shared.change_elsewhere("new.txt", "new\n");
+        fs::write(shared.studio.join("tracked.txt"), "edited\n").unwrap();
+
+        pull(&shared.studio, Credentials::default()).unwrap();
+
+        assert_eq!(shared.read("new.txt"), "new\n");
+        assert_eq!(shared.read("tracked.txt"), "edited\n");
+
+        let status = status(&shared.studio).unwrap();
+        assert_eq!(status.changed_files, vec![String::from("tracked.txt")]);
+        assert_eq!((status.ahead, status.behind), (Some(0), Some(0)));
+    }
+
+    #[test]
+    fn pulling_never_overwrites_an_edit() {
+        let shared = Shared::new("overwrite");
+        shared.change_elsewhere("tracked.txt", "theirs\n");
+        shared.change_elsewhere("new.txt", "theirs\n");
+        fs::write(shared.studio.join("tracked.txt"), "mine\n").unwrap();
+        fs::write(shared.studio.join("new.txt"), "mine\n").unwrap();
+        let before = head_of(&shared.studio);
+
+        let error = pull(&shared.studio, Credentials::default()).unwrap_err();
+
+        let RepoError::WouldOverwrite(mut files) = error else {
+            panic!("unexpected error: {error}");
+        };
+        files.sort();
+        assert_eq!(files, ["new.txt", "tracked.txt"]);
+        assert_eq!(shared.read("tracked.txt"), "mine\n");
+        assert_eq!(shared.read("new.txt"), "mine\n");
+        assert_eq!(head_of(&shared.studio), before);
+    }
+
+    #[test]
+    fn a_commit_lands_on_top_of_the_remote_and_is_pushed() {
+        let shared = Shared::new("commit-push");
+        shared.change_elsewhere("new.txt", "new\n");
+        fs::write(shared.studio.join("tracked.txt"), "edited\n").unwrap();
+
+        let committed = shared.commit_in_studio("tracked.txt").unwrap();
+
+        assert!(committed.push_error.is_none());
+        assert_eq!(shared.read("new.txt"), "new\n");
+        assert_eq!(head_of(&shared.bare), head_of(&shared.studio));
+
+        let repo = git2::Repository::open(&shared.bare).unwrap();
+        let commit = repo.head().unwrap().peel_to_commit().unwrap();
+        assert_eq!(commit.author().name().unwrap(), "studio");
+        assert_eq!(commit.parent_count(), 1);
+    }
+
+    #[test]
+    fn a_commit_is_refused_when_the_remote_changed_the_same_file() {
+        let shared = Shared::new("commit-conflict");
+        shared.change_elsewhere("tracked.txt", "theirs\n");
+        fs::write(shared.studio.join("tracked.txt"), "mine\n").unwrap();
+        let before = head_of(&shared.studio);
+
+        let error = shared.commit_in_studio("tracked.txt").unwrap_err();
+
+        assert!(matches!(error, RepoError::WouldOverwrite(_)));
+        assert_eq!(shared.read("tracked.txt"), "mine\n");
+        assert_eq!(head_of(&shared.studio), before);
+    }
+
+    #[test]
+    fn a_commit_is_kept_when_the_remote_is_unreachable_and_pushed_later() {
+        let shared = Shared::new("commit-offline");
+        let away = shared.bare.with_file_name("away");
+        fs::rename(&shared.bare, &away).unwrap();
+        fs::write(shared.studio.join("tracked.txt"), "edited\n").unwrap();
+
+        let committed = shared.commit_in_studio("tracked.txt").unwrap();
+
+        assert!(committed.push_error.is_some());
+        let offline = status(&shared.studio).unwrap();
+        assert!(offline.changed_files.is_empty());
+        assert_eq!(offline.ahead, Some(1));
+
+        fs::rename(&away, &shared.bare).unwrap();
+        push(&shared.studio, Credentials::default()).unwrap();
+        assert_eq!(status(&shared.studio).unwrap().ahead, Some(0));
+    }
+
+    #[test]
+    fn a_diverged_branch_is_left_alone() {
+        let shared = Shared::new("diverged");
+        shared.change_elsewhere("tracked.txt", "theirs\n");
+        fs::write(shared.studio.join("new.txt"), "mine\n").unwrap();
+        commit_files(&shared.studio, "mine", &["new.txt"]);
+        let before = head_of(&shared.studio);
+
+        let error = pull(&shared.studio, Credentials::default()).unwrap_err();
+
+        assert!(matches!(error, RepoError::Diverged));
+        assert_eq!(head_of(&shared.studio), before);
+    }
+
+    #[test]
+    fn a_branch_without_upstream_is_only_committed_to() {
+        let fixture = Fixture::new("no-upstream");
+        fixture.write("tracked.txt", "edited\n");
+
+        let committed = commit_and_push(
+            &fixture.root,
+            Credentials::default(),
+            None,
+            "edit",
+            &[String::from("tracked.txt")],
+        )
+        .unwrap();
+
+        assert!(committed.push_error.is_none());
         assert!(status(&fixture.root).unwrap().changed_files.is_empty());
     }
 }

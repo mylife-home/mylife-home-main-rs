@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use common::utils::config;
 use common::{InitData, utils::actors::SpawnedActors};
 
-use crate::services::git::{Credentials, GitBuilder, SshKey, UserPass};
+use crate::services::git::{Author, Credentials, GitBuilder, SshKey, UserPass};
 use crate::services::project_manager::ProjectManagerConfig;
 use crate::web::DispatcherBuilder;
 
@@ -19,7 +19,16 @@ use serde::Deserialize;
 /// The remote settings, each of them optional so that a deployment can leave
 /// the ones it does not use to an unset environment variable.
 struct GitConfig {
-    pub app_url: String,
+    /// Cloned at startup when the root is missing or empty. Without one, the
+    /// root is used as it is.
+    #[serde(default, deserialize_with = "config::empty_as_none")]
+    pub url: Option<String>,
+    /// Set together to sign the commits. Without them, the git config of the
+    /// repository does.
+    #[serde(default, deserialize_with = "config::empty_as_none")]
+    pub author_name: Option<String>,
+    #[serde(default, deserialize_with = "config::empty_as_none")]
+    pub author_email: Option<String>,
     /// Set together to reach an https remote.
     #[serde(default, deserialize_with = "config::empty_as_none")]
     pub username: Option<String>,
@@ -37,6 +46,30 @@ struct GitConfig {
     pub accept_unknown_host: bool,
 }
 
+impl GitConfig {
+    fn credentials(&self) -> Credentials {
+        Credentials {
+            userpass: self
+                .username
+                .clone()
+                .zip(self.token.clone())
+                .map(|(username, token)| UserPass { username, token }),
+            ssh_key: self.ssh_key.clone().map(|path| SshKey {
+                path,
+                passphrase: self.ssh_key_passphrase.clone(),
+            }),
+            accept_unknown_host: self.accept_unknown_host,
+        }
+    }
+
+    fn author(&self) -> Option<Author> {
+        self.author_name
+            .clone()
+            .zip(self.author_email.clone())
+            .map(|(name, email)| Author { name, email })
+    }
+}
+
 #[derive(Debug, Clone, Deserialize)]
 struct PathsConfig {
     pub root: PathBuf,
@@ -44,7 +77,13 @@ struct PathsConfig {
 }
 
 impl PathsConfig {
-    pub fn resolve(&mut self) {
+    fn load() -> Self {
+        let mut paths: Self = config::section("paths");
+        paths.resolve();
+        paths
+    }
+
+    fn resolve(&mut self) {
         self.root = Self::resolve_path(
             &env::current_dir().expect("failed to get current directory"),
             &self.root,
@@ -69,36 +108,33 @@ struct ProjectManagerPaths {
     pub core: PathBuf,
 }
 
+/// Brings the projects in when the studio starts without them. To be done
+/// before anything reads them.
+pub async fn clone_projects() -> Result<(), git::CloneError> {
+    let git_config: GitConfig = config::section("git");
+    let credentials = git_config.credentials();
+
+    match git_config.url {
+        Some(url) => git::clone_if_missing(PathsConfig::load().root, url, credentials).await,
+        None => Ok(()),
+    }
+}
+
 pub async fn init(
     actors: &mut SpawnedActors,
     dispatcher: &mut DispatcherBuilder,
     init_data: &InitData,
 ) {
     let git_config: GitConfig = config::section("git");
-    let mut paths: PathsConfig = config::section("paths");
-    paths.resolve();
+    let paths = PathsConfig::load();
 
     // Git is started last: the services register the paths they own on the
     // builder as they come up, and the actor is built knowing all of them.
-    let mut git_builder = GitBuilder::new(paths.root.clone(), Some(git_config.app_url));
-
-    let mut credentials = Credentials {
-        accept_unknown_host: git_config.accept_unknown_host,
-        ..Credentials::default()
-    };
-
-    if let (Some(username), Some(token)) = (git_config.username, git_config.token) {
-        credentials.userpass = Some(UserPass { username, token });
-    }
-
-    if let Some(path) = git_config.ssh_key {
-        credentials.ssh_key = Some(SshKey {
-            path,
-            passphrase: git_config.ssh_key_passphrase,
-        });
-    }
-
-    git_builder.credentials(credentials);
+    let mut git_builder = GitBuilder::new(
+        paths.root.clone(),
+        git_config.credentials(),
+        git_config.author(),
+    );
 
     online::init(actors, dispatcher, init_data).await;
     logging::init(actors, dispatcher).await;

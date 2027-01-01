@@ -28,12 +28,11 @@ import { useFireAsync } from '../../lib/use-error-handling';
 import { useAppDispatch } from '../../lib/use-app-dispatch';
 import { AppState } from '../../../store/types';
 import { gitCommit, gitRestore, gitDiff, gitDiffDataClear, gitDiffStage } from '../../../store/git/slice';
-import { getGitAppUrl, makeGetGitStagingFeatures, makeGetGitStagingFiles, getGitDiffFeature, getGitDiffFile, hasGitDiffStaging, makeGetGitDiffDiscardFiles } from '../../../store/git/selectors';
+import { makeGetGitStagingFeatures, makeGetGitStagingFiles, getGitDiffFeature, getGitDiffFile, hasGitDiffStaging, makeGetGitDiffDiscardFiles } from '../../../store/git/selectors';
 import DiffView from './git-diff-view';
 
 export function useShowGitDialog() {
   const [onResult, setOnResult] = useState<() => void>(); // set before the dialog is shown
-  const appUrl = useSelector(getGitAppUrl);
 
   const [showModal, hideModal] = useModal(
     ({ in: open, onExited }: TransitionProps) => {
@@ -50,10 +49,6 @@ export function useShowGitDialog() {
         }
       };
 
-      const openApp = () => {
-        window.open(appUrl ?? undefined, "_blank");
-      };
-
       return (
         <Dialog aria-labelledby="dialog-title" open={open} slotProps={{ transition: { onExited } }} onClose={close} scroll="paper" maxWidth="lg" fullWidth onKeyDown={handleKeyDown}>
           <DialogTitle id="dialog-title">Git</DialogTitle>
@@ -61,10 +56,6 @@ export function useShowGitDialog() {
           <GitDialogContent />
     
           <DialogActions>
-            <Button onClick={openApp}>
-              GitConvex
-            </Button>
-
             <Button color="primary" onClick={close}>
               Fermer
             </Button>
@@ -72,7 +63,7 @@ export function useShowGitDialog() {
         </Dialog>
       );
     },
-    [onResult, appUrl]
+    [onResult]
   );
 
   return useCallback(
@@ -117,9 +108,14 @@ const CommitPanel: FunctionComponent = () => {
   const commit = () => fireAsync(async () => {
     setWorking(true);
     try {
-      await dispatch(gitCommit({ message }));
+      const { pushError } = await dispatch(gitCommit({ message }));
       setMessage('');
-      enqueueSnackbar('Commit effectué', { variant: 'success' });
+
+      if (pushError) {
+        enqueueSnackbar(`Commit effectué, mais pas envoyé : ${pushError}`, { variant: 'warning' });
+      } else {
+        enqueueSnackbar('Commit effectué et envoyé', { variant: 'success' });
+      }
     } finally {
       setWorking(false);
     }

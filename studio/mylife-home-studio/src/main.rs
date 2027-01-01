@@ -25,6 +25,11 @@ async fn main() {
     config::init(&cli.config);
     logger::init();
 
+    if let Err(error) = services::clone_projects().await {
+        tracing::error!(%error, "could not get the projects repository");
+        std::process::exit(1);
+    }
+
     let mut actors = SpawnedActors::new().await;
 
     let init_data = common::init(

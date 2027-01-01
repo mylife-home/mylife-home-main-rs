@@ -9,7 +9,9 @@ server_address = "%{BUS_SERVER|localhost:1883}"
 listen_address = "0.0.0.0:%{WEB_PORT|80}"
 
 [git]
-app_url = "%{GIT_APP_URL|}"
+url = "%{GIT_URL|}"
+author_name = "%{GIT_AUTHOR_NAME|}"
+author_email = "%{GIT_AUTHOR_EMAIL|}"
 
 ssh_key = "%{GIT_SSH_KEY|/ssh_key}"
 ssh_key_passphrase = "%{GIT_SSH_KEY_PASSPHRASE|}"

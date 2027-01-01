@@ -1,8 +1,9 @@
-import { FunctionComponent, PropsWithChildren } from 'react';
+import { FunctionComponent, PropsWithChildren, ReactNode } from 'react';
 import { styled } from '@mui/material/styles';
 
 import Toolbar from '@mui/material/Toolbar';
 import Button from '@mui/material/Button';
+import Tooltip from '@mui/material/Tooltip';
 
 const STATUS_HEIGHT = 24;
 
@@ -37,8 +38,16 @@ export const StatusItem = styled('div')({
   height: '100%',
 });
 
-export const StatusButton: FunctionComponent<PropsWithChildren<{ onClick?: () => void; }>> = ({ onClick, children }) => (
-  <Button color="inherit" onClick={onClick} sx={{ textTransform: 'none' }}>
-    {children}
-  </Button>
+interface StatusButtonProps {
+  onClick?: () => void;
+  /** Draw attention, with the reason in a tooltip. */
+  warning?: ReactNode;
+}
+
+export const StatusButton: FunctionComponent<PropsWithChildren<StatusButtonProps>> = ({ onClick, warning, children }) => (
+  <Tooltip title={warning}>
+    <Button color={warning ? 'warning' : 'inherit'} variant={warning ? 'contained' : 'text'} disableElevation onClick={onClick} sx={{ textTransform: 'none' }}>
+      {children}
+    </Button>
+  </Tooltip>
 );

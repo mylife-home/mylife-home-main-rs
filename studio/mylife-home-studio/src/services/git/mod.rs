@@ -1,14 +1,15 @@
 //! Git over the studio's data root.
 //!
 //! The service watches one repository: the directory the projects are stored
-//! in. It fetches on a timer, recomputes status when files move, and offers
-//! the designer commit, restore and diff.
+//! in, cloned at startup when it is missing. It fetches on a timer, recomputes
+//! status when files move, and offers the designer commit, restore and diff.
 //!
 //! A changed file is reported under a *feature*, the name a service gives to
 //! the paths it owns. Features are collected by [`GitBuilder`] while the other
 //! services start, in the same way the dispatcher collects its handlers, so
 //! the actor is built once knowing all of them.
 
+mod clone;
 mod repo;
 
 use std::{collections::BTreeSet, path::PathBuf, time::Duration};
@@ -19,7 +20,8 @@ use studio_web_api::{git as wire, protocol};
 
 use crate::web::{DispatcherBuilder, NotifierManager, ServiceRequest, SessionEvent};
 
-pub use repo::{Credentials, SshKey, UserPass};
+pub use clone::{CloneError, clone_if_missing};
+pub use repo::{Author, Credentials, SshKey, UserPass};
 
 const GIT_NAME: &str = "git";
 
@@ -40,24 +42,19 @@ struct PathFeature {
 #[derive(Debug)]
 pub struct GitBuilder {
     root: PathBuf,
-    app_url: Option<String>,
     credentials: Credentials,
+    author: Option<Author>,
     features: Vec<PathFeature>,
 }
 
 impl GitBuilder {
-    pub fn new(root: PathBuf, app_url: Option<String>) -> Self {
+    pub fn new(root: PathBuf, credentials: Credentials, author: Option<Author>) -> Self {
         Self {
             root,
-            app_url,
-            credentials: Credentials::default(),
+            credentials,
+            author,
             features: Vec::new(),
         }
-    }
-
-    /// What the remotes are reached with.
-    pub fn credentials(&mut self, credentials: Credentials) {
-        self.credentials = credentials;
     }
 
     /// Names the paths a feature owns. A changed file is reported under the
@@ -149,6 +146,10 @@ struct RefreshRes;
 #[serde(transparent)]
 struct CommitReq(wire::GitCommit);
 
+#[derive(Debug, serde::Serialize)]
+#[serde(transparent)]
+struct CommitRes(wire::GitCommitResult);
+
 #[derive(Debug, serde::Deserialize)]
 #[serde(transparent)]
 struct RestoreReq(wire::GitRestore);
@@ -213,11 +214,10 @@ impl Actor for Git {
         });
 
         Ok(Self {
-            repo: repo::Repository::new(args.root, args.credentials),
+            repo: repo::Repository::new(args.root, args.credentials, args.author),
             features: args.features,
             notifiers: NotifierManager::new("git/status"),
             status: wire::GitStatus {
-                app_url: args.app_url,
                 branch: String::from("<unknown>"),
                 changed_features: Vec::new(),
                 ahead: None,
@@ -249,7 +249,6 @@ impl Git {
             .collect();
 
         let updated = wire::GitStatus {
-            app_url: self.status.app_url.clone(),
             branch: status.branch,
             changed_features,
             ahead: status.ahead,
@@ -477,15 +476,23 @@ impl message::Message<ServiceRequest<CommitReq>> for Git {
             .commit(data.message.clone(), data.files.clone())
             .await;
 
-        if let Err(error) = result {
-            call.reply_error(error);
-            return;
-        }
-
+        // Even a refused commit may have taken what the remote had.
         self.schedule_status(ctx.actor_ref().clone());
 
+        let push_error = match result {
+            Ok(committed) => committed.push_error.map(|error| error.to_string()),
+            Err(error) => {
+                call.reply_error(error);
+                return;
+            }
+        };
+
+        if let Some(error) = &push_error {
+            tracing::error!(error, "could not push the commit");
+        }
+
         match self.diff().await {
-            Ok(diff) => call.reply_ok(DiffRes(diff)),
+            Ok(diff) => call.reply_ok(CommitRes(wire::GitCommitResult { diff, push_error })),
             Err(error) => call.reply_error(error),
         }
     }

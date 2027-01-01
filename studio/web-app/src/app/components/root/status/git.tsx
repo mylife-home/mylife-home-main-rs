@@ -21,6 +21,7 @@ const rotate = keyframes({
 const Git: FunctionComponent = () => {
   const branch = useSelector(getGitBranch);
   const changedFeatures = useSelector(getGitChangedFeatures);
+  const { ahead } = useSelector(getGitCommitsCount);
   const showGitDialog = useShowGitDialog();
 
   let text = branch;
@@ -30,7 +31,7 @@ const Git: FunctionComponent = () => {
 
   return (
     <StatusItem>
-      <StatusButton onClick={showGitDialog}>
+      <StatusButton onClick={showGitDialog} warning={getUnsavedWork(changedFeatures, ahead ?? 0)}>
         <GitBranchIcon sx={{ p: 0.5, mr: 1 }} />
         <Typography>{text}</Typography>
       </StatusButton>
@@ -41,6 +42,20 @@ const Git: FunctionComponent = () => {
 };
 
 export default Git;
+
+/** What the remote repository does not have yet, or null. */
+function getUnsavedWork(changedFeatures: string[], ahead: number) {
+  if (changedFeatures.length === 0 && ahead === 0) {
+    return null;
+  }
+
+  return (
+    <>
+      {changedFeatures.length > 0 && <div>{`Modifications sans commit : ${changedFeatures.join(', ')}`}</div>}
+      {ahead > 0 && <div>{ahead > 1 ? `${ahead} commits pas encore envoyés` : '1 commit pas encore envoyé'}</div>}
+    </>
+  );
+}
 
 // from https://github.com/microsoft/vscode-icons/blob/main/icons/light/source-control.svg
 const GitBranchIcon = createSvgIcon(

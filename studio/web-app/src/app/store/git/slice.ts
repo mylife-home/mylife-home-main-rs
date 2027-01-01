@@ -3,7 +3,7 @@ import { arrayAdd, createTable, tableClear, tableSet } from '../common/reducer-t
 import type { GitCommit, GitRestore } from '../../api/git';
 import { createSocketCall } from '../common/socket-call';
 import { getGitDiffStagingFiles, getGitDiffDiscardFiles } from './selectors';
-import { GitState, GitStatus, DEFAULT_STATUS, GitDiff, Feature, File, Chunk, GitDiffFile, GitDiffChunk } from './types';
+import { GitState, GitStatus, DEFAULT_STATUS, GitCommitResult, GitDiff, Feature, File, Chunk, GitDiffFile, GitDiffChunk } from './types';
 
 const initialState: GitState = {
   notifierId: null,
@@ -132,9 +132,9 @@ function createChunk(state: GitState, id: string, chunk: GitDiffChunk) {
 export const gitRefresh = createSocketCall('git/gitRefresh', 'git/refresh');
 export const gitDiff = createSocketCall<void, GitDiff>('git/gitDiff', 'git/diff', { resultAction: gitDiffDataSet });
 
-export const gitCommit = createSocketCall<{ message: string }, GitDiff>('git/gitCommit', 'git/commit', {
+export const gitCommit = createSocketCall<{ message: string }, GitCommitResult>('git/gitCommit', 'git/commit', {
   mapper: ({ message }, state): GitCommit => ({ message, files: getGitDiffStagingFiles(state) }),
-  resultAction: gitDiffDataSet,
+  resultAction: ({ diff }) => gitDiffDataSet(diff),
 });
 
 export const gitRestore = createSocketCall<{ type: 'all' | 'feature' | 'file'; id?: string; }, GitDiff>('git/gitRestore', 'git/restore', {

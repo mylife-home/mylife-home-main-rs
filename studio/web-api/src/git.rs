@@ -7,7 +7,6 @@ use crate::register_ts;
 #[serde(rename_all = "camelCase")]
 #[ts(export_to = "git.ts")]
 pub struct GitStatus {
-    pub app_url: Option<String>,
     pub branch: String,
     pub changed_features: Vec<String>,
     pub ahead: Option<i32>,
@@ -34,6 +33,18 @@ pub struct GitCommit {
 }
 
 register_ts!(GitCommit);
+
+/// The working tree after a commit. The commit is made even when `push_error`
+/// says why it could not be sent.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export_to = "git.ts")]
+pub struct GitCommitResult {
+    pub diff: GitDiff,
+    pub push_error: Option<String>,
+}
+
+register_ts!(GitCommitResult);
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]

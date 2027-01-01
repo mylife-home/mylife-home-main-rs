@@ -9,7 +9,6 @@ const getStatus = (state: AppState) => getGit(state).status;
 
 export const getGitBranch = (state: AppState) => getStatus(state).branch;
 export const getGitChangedFeatures = (state: AppState) => getStatus(state).changedFeatures;
-export const getGitAppUrl = (state: AppState) => getStatus(state).appUrl;
 export const getGitCommitsCount = createSelector(getStatus, (status) => ({ ahead: status.ahead, behind: status.behind }));
 
 const getGitDiffFeaturesTable = (state: AppState) => getGit(state).features;

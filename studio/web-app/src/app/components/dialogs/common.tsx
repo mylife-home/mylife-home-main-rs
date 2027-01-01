@@ -10,8 +10,8 @@ export const DialogText: FunctionComponent<{ value?: string; }> = ({ value }) =>
   return (
     <>
       {lines.map((line, index) => (
-        <Typography gutterBottom key={`${index}-${line}`}>
-          {line.replace(/ /g, '\u00a0')}
+        <Typography gutterBottom key={`${index}-${line}`} sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+          {line}
         </Typography>
       ))}
     </>

@@ -1,9 +1,8 @@
-import type { GitStatus, GitDiff, GitDiffFile, GitDiffChunk, GitDiffChange } from '../../api/git';
+import type { GitStatus, GitCommitResult, GitDiff, GitDiffFile, GitDiffChunk, GitDiffChange } from '../../api/git';
 import { Table } from '../common/types';
-export type { GitStatus, GitDiff, GitDiffFile, GitDiffChunk, GitDiffChange };
+export type { GitStatus, GitCommitResult, GitDiff, GitDiffFile, GitDiffChunk, GitDiffChange };
 
 export const DEFAULT_STATUS: GitStatus = {
-  appUrl: null,
   branch: '<unknown>',
   changedFeatures: [],
   ahead: null,
